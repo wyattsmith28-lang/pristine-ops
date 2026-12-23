@@ -67,6 +67,65 @@ label.f{display:block;font-size:13px;color:var(--text2);margin:14px 0 6px}
 .main-col{flex:1;min-width:0;display:flex;flex-direction:column}
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;background:rgba(8,8,7,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .top .wordmark{font-size:22px;margin-right:auto}
+.top{gap:8px}
+.top .seg button{padding:6px 10px}
+.gear{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);color:var(--text2);flex-shrink:0;text-align:center}
+.gear svg{width:19px;height:19px}
+@media(min-width:900px){.gear{display:none}}
+
+/* shop: check-ins + complaints */
+.back{display:inline-flex;align-items:center;gap:4px;color:var(--text2);font-size:14px;min-height:36px;margin-bottom:8px}
+.ph-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:600px){.ph-grid{grid-template-columns:repeat(4,1fr)}}
+.ph{position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:var(--bg2);border:1px dashed var(--line2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--text2);font-size:12px;text-align:center;padding:8px;cursor:pointer}
+.ph svg{width:24px;height:24px;color:var(--text3)}
+.ph.has{border:1px solid var(--line);padding:0}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+.ph .cap{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 6px;background:linear-gradient(transparent,rgba(0,0,0,.8));color:#fff;font-size:11px;text-align:left;pointer-events:none}
+.ph .retake{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.65);color:#fff;border-radius:99px;padding:5px 10px;font-size:11px;cursor:pointer}
+.ph.busy{pointer-events:none}
+.ph.busy::after{content:'Saving…';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);color:#fff;font-size:13px}
+.qc-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.qc-row:first-child{border-top:0}
+.qc-row .m{flex:1;min-width:0}
+.qc-seg{display:flex;gap:4px;flex-shrink:0}
+.qc-seg button{min-width:46px;height:36px;border-radius:8px;border:1px solid var(--line2);font-size:12px;font-weight:600;color:var(--text3);text-align:center}
+.qc-seg button.on.pass{background:var(--green-lt);border-color:var(--green);color:var(--green)}
+.qc-seg button.on.fail{background:var(--red-lt);border-color:var(--red);color:var(--red)}
+.qc-seg button.on.na{background:var(--bg4);border-color:var(--text3);color:var(--text)}
+.steps{display:flex;gap:6px;overflow-x:auto;margin:14px 0 20px;padding-bottom:2px;scrollbar-width:none}
+.steps::-webkit-scrollbar{display:none}
+.step{flex-shrink:0;padding:8px 12px;border-radius:99px;border:1px solid var(--line2);font-size:13px;color:var(--text2);font-weight:500;white-space:nowrap}
+.step .num{color:var(--text3);margin-left:2px}
+.step.on{background:var(--gold-lt);border-color:var(--gold-mid);color:var(--gold2)}
+.step.done{color:var(--green);border-color:rgba(61,184,112,.35)}
+.step-nav{display:flex;gap:8px;margin-top:24px}
+.step-nav .btn{flex:1;min-height:50px}
+.toptabs{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);margin:-6px -16px 18px;padding:0 10px;scrollbar-width:none}
+.toptabs::-webkit-scrollbar{display:none}
+.toptab{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;padding:12px 10px 11px;font-size:15px;font-weight:600;color:var(--text3);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.toptab.on{color:var(--text);border-bottom-color:var(--gold)}
+.toptab .c{font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;background:var(--bg4);color:var(--text2)}
+.toptab .c.red{background:var(--red-lt);color:var(--red)}
+@media(min-width:900px){.toptabs{margin:-10px 0 20px;padding:0}}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);font-size:14px;font-weight:500;color:var(--text2);text-align:center}
+.opt.sm{min-height:36px;padding:0 12px;font-size:13px}
+.opt.on{font-weight:600}
+.opt.on.green{background:var(--green-lt);border-color:var(--green);color:var(--green)}
+.opt.on.red{background:var(--red-lt);border-color:var(--red);color:var(--red)}
+.opt.on.amber{background:var(--amber-lt);border-color:var(--amber);color:var(--amber)}
+.opt.on.gold{background:var(--gold-lt);border-color:var(--gold);color:var(--gold2)}
+.opt.on.blue{background:var(--blue-lt);border-color:var(--blue);color:var(--blue)}
+.opt.on.na{background:var(--bg4);border-color:var(--text3);color:var(--text)}
+.ck-row{padding:12px 0;border-top:1px solid var(--line)}
+.ck-row:first-child{border-top:0}
+.ck-name{font-size:15px;margin-bottom:8px}
+.ck-issue{margin-top:10px;padding-left:10px;border-left:2px solid var(--amber)}
+.req{margin-bottom:10px}
+.req-head{display:flex;align-items:center;justify-content:space-between;font-weight:600}
+.lightbox{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+.lightbox img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
 main{width:100%;max-width:920px;margin:0 auto;padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 96px)}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:rgba(13,12,10,.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 8px;color:var(--text3);font-size:11px;font-weight:500;text-align:center}
@@ -183,6 +242,30 @@ details.edit summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--t
 .hist-row.h{color:var(--text3);font-size:12px;border-top:0}
 .t-green{color:var(--green)}.t-amber{color:var(--amber)}.t-red{color:var(--red)}
 
+/* dashboard */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(min-width:700px){.kpis{grid-template-columns:repeat(3,1fr)}}
+.kpi{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:3px;min-width:0;text-align:left}
+button.kpi:hover{border-color:var(--line2)}
+.kpi.wide{grid-column:1/-1}
+.kpi .k{font-size:13px;color:var(--text2)}
+.kpi .v{font-family:var(--serif);font-size:32px;line-height:1.1;letter-spacing:-.01em}
+.kpi.wide .v{font-size:52px}
+.kpi .s{font-size:12px;color:var(--text3)}
+.kpi .s.t-red{color:var(--red)}.kpi .s.t-green{color:var(--green)}
+.kpi .v.green{color:var(--green)}.kpi .v.amber{color:var(--amber)}.kpi .v.red{color:var(--red)}
+.ppl-row{grid-template-columns:1fr 54px 78px 64px}
+
+/* checks */
+.pick{display:flex;gap:12px;align-items:center;padding:11px 2px;border-top:1px solid var(--line);cursor:pointer;font-size:14px}
+.pick:first-child{border-top:0}
+.pick input[type=checkbox]{width:20px;height:20px;padding:0;flex-shrink:0;-webkit-appearance:checkbox;appearance:auto;accent-color:var(--gold)}
+.pick .m{flex:1;min-width:0}
+.pick-box{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:2px 12px;max-height:300px;overflow-y:auto}
+.warn{color:var(--amber)}
+details.more{margin-top:24px}
+details.more summary{cursor:pointer;font-weight:600;font-size:16px;padding:6px 0;list-style-position:inside}
+
 /* cash */
 .month-nav{display:flex;align-items:center;gap:8px;margin-bottom:14px}
 .month-nav .lbl{font-family:var(--serif);font-size:26px;flex:1}
@@ -267,6 +350,7 @@ details.edit summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--t
     <header class="top">
       <div class="wordmark">Pristine</div>
       <div class="seg" id="loc-seg" role="group" aria-label="Location"></div>
+      <button id="gear" class="gear" onclick="go('settings')" aria-label="Settings"></button>
     </header>
     <main id="view"></main>
   </div>
@@ -296,7 +380,7 @@ const CONFIG = {
 // ── constants ──────────────────────────────────────────────────
 const TZ = {oahu:'Pacific/Honolulu', tucson:'America/Phoenix'};
 const LOC_NAME = {oahu:'Oahu', tucson:'Tucson', both:'Both'};
-const KIND_NAME = {dealer:'Dealer', auction:'Auction', fleet:'Fleet', other:'Other'};
+const KIND_NAME = {dealer:'Dealer', auction:'Auction', fleet:'Fleet', commercial:'Commercial', other:'Other'};
 const STATUS = {
   needs_quote:{label:'Needs quote', color:'amber'},
   quoted:     {label:'Quoted',      color:'blue'},
@@ -319,16 +403,22 @@ const CAR_FILTERS = [
 ];
 const CASH_CATS = {in:['Customer','Dealer','Auction','Other'], out:['Bills','Supplies','Payroll','Other']};
 const ICONS = {
+  dash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="9" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.5"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.5"/><rect x="3.5" y="15.5" width="7" height="5" rx="1.5"/></svg>',
   cars:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/><circle cx="7.5" cy="13" r=".6" fill="currentColor"/><circle cx="16.5" cy="13" r=".6" fill="currentColor"/></svg>',
   labor:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>',
+  shop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>',
+  checks:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 14l2 2 4-4"/></svg>',
   cash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/></svg>',
   settings:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
 };
 const TABS = [
+  {id:'dash', label:'Dashboard', mgmt:true},
   {id:'cars', label:'Cars'},
+  {id:'shop', label:'Shop'},
   {id:'labor', label:'Labor', mgmt:true},
+  {id:'checks', label:'Invoices', mgmt:true},
   {id:'cash', label:'Cash'},
-  {id:'settings', label:'Settings'},
+  {id:'settings', label:'Settings', railOnly:true},
 ];
 
 // ── helpers ────────────────────────────────────────────────────
@@ -453,6 +543,7 @@ async function startApp(){
   await loadTeam();
   drawShell();
   subscribe();
+  photoCleanup().catch(() => {});
   go(TABS.find(t => t.id === S.tab && (!t.mgmt || isMgmt())) ? S.tab : 'cars');
 }
 
@@ -463,9 +554,10 @@ async function loadTeam(){
 
 function drawShell(){
   const tabs = TABS.filter(t => !t.mgmt || isMgmt());
-  const html = tabs.map(t => `<button class="tab" data-tab="${t.id}" onclick="go('${t.id}')">${ICONS[t.id]}<span>${t.label}</span></button>`).join('');
-  $('#tabbar').innerHTML = html;
-  $('#rail').innerHTML = '<div class="wordmark">Pristine</div>' + html;
+  const btn = t => `<button class="tab" data-tab="${t.id}" onclick="go('${t.id}')">${ICONS[t.id]}<span>${t.label}</span></button>`;
+  $('#tabbar').innerHTML = tabs.filter(t => !t.railOnly).map(btn).join('');   // Settings lives on the gear button on phones
+  $('#rail').innerHTML = '<div class="wordmark">Pristine</div>' + tabs.map(btn).join('');
+  $('#gear').innerHTML = ICONS.settings;
   drawLocSeg();
 }
 function drawLocSeg(){
@@ -475,10 +567,11 @@ function drawLocSeg(){
 function setLoc(l){ S.loc = l; localStorage.setItem('ops-loc', l); drawLocSeg(); go(S.tab); }
 
 function go(tab){
+  if(tab === 'shop' && S.tab === 'shop'){ S.ciOpen = null; S.formOpen = null; rememberCi(); rememberForm(); }   // tapping Shop again goes back to the list
   S.tab = tab; localStorage.setItem('ops-tab', tab);
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   window.scrollTo(0,0);
-  ({cars:renderCars, labor:renderLabor, cash:renderCash, settings:renderSettings})[tab]();
+  ({dash:renderDash, cars:renderCars, shop:renderShop, labor:renderLabor, checks:renderChecks, cash:renderCash, settings:renderSettings})[tab]();
 }
 
 function subscribe(){
@@ -971,6 +1064,1205 @@ async function deleteCash(id){
 }
 
 // ═══════════════════════════════════════════════════════════════
+// DASHBOARD (owner/manager) — weekly KPIs, Monday to Sunday
+// ═══════════════════════════════════════════════════════════════
+const addDays = (d, n) => { const t = new Date(d+'T12:00:00'); t.setDate(t.getDate()+n);
+  return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`; };
+const weekStart = d => addDays(d, -((new Date(d+'T12:00:00').getDay()+6) % 7));
+const localDateOf = (ts, loc) => new Intl.DateTimeFormat('en-CA',{timeZone:TZ[loc]||TZ.oahu}).format(new Date(ts));
+S.dashWeek = 0;
+
+async function renderDash(){
+  if(!isMgmt()){ go('cars'); return; }
+  $('#view').innerHTML = '<div class="loading">Loading dashboard…</div>';
+  const locs = locList(), base = todayIn(locs[0]);
+  const start = addDays(weekStart(base), 7*S.dashWeek), end = addDays(start, 7);
+  const monthStart = base.slice(0,7) + '-01';
+  const [days, open, recentPaid, cashM] = await Promise.all([
+    q(sb.from('labor_days').select('id,work_date,location,expected_revenue,actual_revenue').in('location', locs).gte('work_date', addDays(start,-7)).lt('work_date', end)),
+    q(sb.from('vehicles').select('status,quote_amount,invoiced_at,accounts(name)').in('location', locs).in('status', ['needs_quote','quoted','in_shop','done','picked_up','invoiced'])),
+    q(sb.from('vehicles').select('location,quote_amount,invoiced_at,paid_at,accounts(name)').in('location', locs).eq('status','paid').gte('paid_at', new Date(Date.now() - 100*86400000).toISOString())),
+    q(sb.from('cash_monthly').select('*').in('location', locs).eq('month', monthStart)),
+  ]);
+  const shifts = days.length ? await q(sb.from('labor_shifts').select('labor_day_id,hourly_rate,expected_hours,actual_hours,staff(name)').in('labor_day_id', days.map(d => d.id))) : [];
+  if(S.tab !== 'dash') return;
+
+  // Labor: uses actuals on days that were filled in, planned numbers otherwise
+  const stats = list => {
+    const ids = new Set(list.map(d => d.id)), dm = {};
+    list.forEach(d => dm[d.id] = {...d, shifts:[], hasAct:false});
+    shifts.forEach(s => { if(!ids.has(s.labor_day_id)) return; const d = dm[s.labor_day_id]; d.shifts.push(s); if(s.actual_hours != null) d.hasAct = true; });
+    const o = {rev:0, lab:0, hrs:0, nDays:0, nAct:0, actRev:0, fcRev:0, ppl:{}};
+    Object.values(dm).forEach(d => {
+      const useAct = d.hasAct && d.actual_revenue != null;
+      const r = Number(useAct ? d.actual_revenue : d.expected_revenue) || 0;
+      if(!r && !d.shifts.length) return;
+      o.nDays++; o.rev += r;
+      if(useAct){ o.nAct++; o.actRev += Number(d.actual_revenue)||0; o.fcRev += Number(d.expected_revenue)||0; }
+      d.shifts.forEach(s => {
+        const h = Number(useAct ? (s.actual_hours ?? 0) : s.expected_hours) || 0, c = h * Number(s.hourly_rate);
+        o.lab += c; o.hrs += h; const n = s.staff?.name || '—'; o.ppl[n] ||= {h:0, c:0}; o.ppl[n].h += h; o.ppl[n].c += c;
+      });
+    });
+    return o;
+  };
+  const prevStart = addDays(start, -7);
+  const dayIdx = S.dashWeek === 0 ? (new Date(base+'T12:00:00').getDay()+6) % 7 : 6;   // compare same days of the week
+  const cur = stats(days.filter(d => d.work_date >= start));
+  const prev = stats(days.filter(d => d.work_date >= prevStart && d.work_date <= addDays(prevStart, dayIdx)));
+  const {rev, lab, nDays, nAct, ppl} = cur;
+  const pct = rev > 0 ? Math.round(lab / rev * 1000) / 10 : null;
+  const pplRows = Object.entries(ppl).sort((a,b) => b[1].c - a[1].c);
+  const revChg = prev.rev > 0 ? Math.round((rev - prev.rev) / prev.rev * 100) : null;
+  const fcDiff = cur.fcRev > 0 ? Math.round((cur.actRev - cur.fcRev) / cur.fcRev * 100) : null;
+  const rph = cur.hrs > 0 ? rev / cur.hrs : null, prevRph = prev.hrs > 0 ? prev.rev / prev.hrs : null;
+
+  const r1 = n => Math.round(n*10)/10;
+
+  // Billed invoices still waiting on a check (Checks tab). Skipped quietly if that table isn't set up yet.
+  const {data: waitInv} = await sb.from('billed_invoices').select('amount,invoice_date').in('location', locs).is('check_id', null);
+  if(S.tab !== 'dash') return;
+  const wait = waitInv || [];
+  const waitTotal = wait.reduce((a,i) => a + Number(i.amount), 0);
+  const waitOldest = wait.length ? Math.max(...wait.map(i => daysSince(i.invoice_date))) : 0;
+
+  // Shop: open complaints + recent check-ins waiting for approval (skipped quietly if not set up yet)
+  const [cpRes, ciRes] = await Promise.all([
+    sb.from('complaints').select('id', {count:'exact', head:true}).in('location', locs).neq('status', 'resolved'),
+    sb.from('checkins').select('before_count,after_count,qc,approved_at,ready').in('location', locs).is('approved_at', null).gte('created_at', new Date(Date.now() - 14*86400000).toISOString()),
+  ]);
+  if(S.tab !== 'dash') return;
+  const openCp = cpRes.error ? null : (cpRes.count || 0);
+  const needAppr = (ciRes.data || []).filter(c => ciStatus(c).t === 'Needs approval').length;
+
+  // Money
+  const inv = open.filter(c => c.status === 'invoiced');
+  const ageOf = c => c.invoiced_at ? Math.round((Date.now() - new Date(c.invoiced_at)) / 86400000) : 0;
+  const late = inv.filter(c => ageOf(c) > 14);
+  const oldest = inv.length ? Math.max(...inv.map(ageOf)) : 0;
+  const ready = open.filter(c => c.status === 'done' || c.status === 'picked_up');
+  const working = open.filter(c => ['quoted','in_shop'].includes(c.status));
+  const needQ = open.filter(c => c.status === 'needs_quote');
+  const paidWk = recentPaid.filter(c => { if(!c.paid_at) return false; const d = localDateOf(c.paid_at, c.location); return d >= start && d < end; });
+  const cashNet = cashM.reduce((a, m) => a + Number(m.net), 0);
+  const by = {}; inv.forEach(c => { const n = c.accounts?.name || 'Unknown'; by[n] ||= {t:0, n:0, old:0}; by[n].t += Number(c.quote_amount)||0; by[n].n++; by[n].old = Math.max(by[n].old, ageOf(c)); });
+  S.owedRows = Object.entries(by).sort((a,b) => b[1].t - a[1].t);
+
+  const fmtShort = d => new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short', day:'numeric'});
+  $('#view').innerHTML = `
+    <h1 class="h1">Dashboard</h1>
+    <p class="lede">Week of ${fmtShort(start)} – ${fmtShort(addDays(end,-1))}${S.loc==='both' ? ', both shops' : ', '+LOC_NAME[S.loc]}</p>
+    <div class="seg" style="margin-bottom:14px">
+      <button class="${S.dashWeek===0?'on':''}" onclick="S.dashWeek=0;renderDash()">This week</button>
+      <button class="${S.dashWeek===-1?'on':''}" onclick="S.dashWeek=-1;renderDash()">Last week</button>
+    </div>
+    <div class="kpis">
+      <button class="kpi wide" onclick="go('labor')">
+        <span class="k">Labor % for the week</span>
+        <span class="v num ${pctClass(pct)}">${pct == null ? '—' : pct + '%'}</span>
+        <span class="s num">${nDays ? `${fmtMoney(Math.round(lab))} labor on ${fmtMoney(rev)} revenue · ${nDays} ${plural(nDays,'day')}, ${nAct} with actuals` : 'No labor sheets this week yet'} · goal ${CONFIG.laborTarget}%</span>
+      </button>
+      <button class="kpi" onclick="S.carFilter='unpaid';S.carSearch='';go('cars')">
+        <span class="k">Outstanding</span>
+        <span class="v num">${fmtMoney(sumAmt(inv))}</span>
+        <span class="s">${inv.length} ${plural(inv.length,'invoice')}${inv.length ? ` · oldest ${oldest} ${plural(oldest,'day')}` : ''}</span>
+        ${late.length ? `<span class="s t-red num">${fmtMoney(sumAmt(late))} over 14 days</span>` : ''}
+      </button>
+      <button class="kpi" onclick="S.carFilter='to_invoice';S.carSearch='';go('cars')">
+        <span class="k">Ready to invoice</span>
+        <span class="v num">${fmtMoney(sumAmt(ready))}</span>
+        <span class="s">${ready.length} ${plural(ready.length,'car')}</span>
+      </button>
+      <div class="kpi">
+        <span class="k">Revenue this week</span>
+        <span class="v num">${nDays ? fmtMoney(rev) : '—'}</span>
+        <span class="s ${revChg==null?'':revChg<0?'t-red':'t-green'}">${revChg==null ? 'No sheets last week to compare' : `${revChg<0?'▼':'▲'} ${Math.abs(revChg)}% ${S.dashWeek===0?'vs same days last week':'vs the week before'}`}</span>
+        ${fcDiff!=null ? `<span class="s">Actual ran ${Math.abs(fcDiff)}% ${fcDiff<0?'under':'over'} the morning forecast</span>` : ''}
+      </div>
+      <div class="kpi">
+        <span class="k">Revenue per labor hour</span>
+        <span class="v num">${rph==null ? '—' : fmtMoney(Math.round(rph))}</span>
+        <span class="s">${r1(cur.hrs)} hours worked</span>
+        ${prevRph!=null ? `<span class="s">${fmtMoney(Math.round(prevRph))} ${S.dashWeek===0?'same days last week':'the week before'}</span>` : ''}
+      </div>
+      <button class="kpi" onclick="go('checks')">
+        <span class="k">Unpaid invoices</span>
+        <span class="v num">${fmtMoney(waitTotal)}</span>
+        <span class="s">${wait.length} ${plural(wait.length,'invoice')}${wait.length ? ` · oldest ${waitOldest} ${plural(waitOldest,'day')}` : ''}</span>
+      </button>
+      <div class="kpi">
+        <span class="k">Collected this week</span>
+        <span class="v num">${fmtMoney(sumAmt(paidWk))}</span>
+        <span class="s">${paidWk.length} ${plural(paidWk.length,'car')} marked paid</span>
+      </div>
+      <button class="kpi" onclick="S.carFilter='open';S.carSearch='';go('cars')">
+        <span class="k">Cars in progress</span>
+        <span class="v num">${working.length}</span>
+        <span class="s">${needQ.length} ${needQ.length===1?'needs':'need'} a quote</span>
+      </button>
+      <button class="kpi" onclick="S.cashMonth=null;go('cash')">
+        <span class="k">Cash this month</span>
+        <span class="v num" style="${cashNet<0?'color:var(--red)':''}">${cashNet<0?'−':''}${fmtMoney(Math.abs(cashNet))}</span>
+        <span class="s">Net of cash in and out</span>
+      </button>
+      <button class="kpi" onclick="S.shopView='complaints';S.ciOpen=null;go('shop')">
+        <span class="k">Open complaints</span>
+        <span class="v num" style="${openCp?'color:var(--red)':''}">${openCp == null ? '—' : openCp}</span>
+        <span class="s ${needAppr?'t-red':''}">${needAppr} ${plural(needAppr,'check-in')} waiting for approval</span>
+      </button>
+    </div>
+
+    <h2 class="h2">Labor by person</h2>
+    ${pplRows.length ? `<div class="hist">
+      <div class="hist-row ppl-row h"><span>Name</span><span class="r">Hours</span><span class="r">Cost</span><span class="r">% of rev</span></div>
+      ${pplRows.map(([n,v]) => `<div class="hist-row ppl-row"><span>${esc(n)}</span><span class="r num">${Math.round(v.h*10)/10}</span><span class="r num">${fmtMoney(Math.round(v.c))}</span><span class="r num">${rev > 0 ? (Math.round(v.c/rev*1000)/10)+'%' : '—'}</span></div>`).join('')}
+    </div>` : '<div class="empty">Fill in the labor sheet to see this.</div>'}
+
+    <h2 class="h2">Owed by dealer</h2>
+    ${S.owedRows.length ? `<div class="hist">
+      ${S.owedRows.map(([n,v],i) => `<button class="owed-row" style="width:100%" onclick="dashDealer(${i})"><span class="nm">${esc(n)}</span><span class="ct ${v.old>14?'t-red':''}">${v.n} ${plural(v.n,'car')} · oldest ${v.old}d</span><span class="num">${fmtMoney(v.t)}</span></button>`).join('')}
+    </div>` : '<div class="empty">Nothing outstanding.</div>'}`;
+}
+function dashDealer(i){ const n = S.owedRows[i]?.[0]; if(!n) return; S.carFilter = 'unpaid'; S.carSearch = n; go('cars'); }
+
+// ═══════════════════════════════════════════════════════════════
+// SHOP — vehicle check-ins with before/after photos + QC + manager approval,
+// and customer complaints. Photos auto-delete after 60 days (not if a complaint is attached).
+// ═══════════════════════════════════════════════════════════════
+const BUCKET = 'checkin-photos', PHOTO_DAYS = 60;
+const ANGLES = [['front','Front grille'],['dfq','Driver front quarter'],['ds','Driver side'],['drq','Driver rear quarter'],
+  ['rear','Rear / tailgate'],['prq','Passenger rear quarter'],['ps','Passenger side'],['pfq','Passenger front quarter']];
+const QC_ITEMS = ['Dashboard and center console clean','Cupholders and storage compartments clean','Seats and upholstery clean',
+  'Carpets and floor mats vacuumed','Under and between seats clean','Door panels and pockets clean','Interior windows streak-free',
+  'Air vents and crevices dust-free','Trunk and cargo area clean','All purchased interior services completed'];
+const CAM_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>';
+const PLUS_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+S.shopView = 'checkins'; S.ciOpen = null; S.ciData = null; S.ciPhotos = []; S.ciComplaints = []; S.ciList = []; S.ciSearch = '';
+S.complaints = []; S.openComplaints = 0; S.urlCache = {};
+
+function keepFocus(id, draw){
+  const el = document.getElementById(id), pos = el?.selectionStart; draw();
+  const n = document.getElementById(id); if(n){ n.focus(); try{ n.setSelectionRange(pos, pos); }catch(e){} }
+}
+
+function ciStatus(c){
+  if(c.approved_at) return c.ready === false ? {t:'Not ready', c:'red'} : {t:'Approved', c:'green'};
+  if((c.before_count||0) < 8) return {t:'Before photos', c:'blue'};
+  if((c.after_count||0) >= 8 && QC_ITEMS.every(i => c.qc?.[i])) return {t:'Needs approval', c:'amber'};
+  return {t:'In progress', c:'gold'};
+}
+
+async function renderShop(){
+  $('#view').innerHTML = '<div class="loading">Loading…</div>';
+  try{
+    const {count} = await sb.from('complaints').select('id', {count:'exact', head:true}).in('location', locList()).neq('status','resolved');
+    S.openComplaints = count || 0;
+    if(S.formOpen){ await loadForm(); if(S.tab === 'shop') drawForm(); }
+    else if(S.shopView === 'complaints'){ await loadComplaints(); if(S.tab === 'shop') drawComplaints(); }
+    else if(S.shopView === 'audits'){ await loadAudits(); if(S.tab === 'shop') drawAudits(); }
+    else if(S.ciOpen){ await loadCheckin(S.ciOpen); if(S.tab === 'shop') drawCheckin(); }
+    else { await loadCheckinList(); if(S.tab === 'shop') drawCheckinList(); }
+  }catch(e){
+    console.error(e);
+    if(S.tab === 'shop') $('#view').innerHTML = shopTabs() + '<div class="empty">This part isn’t set up yet. Run shop-setup.sql and forms-setup.sql in Supabase (SQL Editor), then reopen this tab.</div>';
+  }
+}
+function shopTabs(){
+  return `<div class="toptabs">${[['checkins','Check-ins'],['complaints','Complaints'],['audits','Weekly audit']].map(([k,l]) =>
+    `<button class="toptab ${S.shopView===k?'on':''}" onclick="shopTab('${k}')">${l}${k==='complaints' && S.openComplaints ? `<span class="c red">${S.openComplaints}</span>` : ''}</button>`).join('')}</div>`;
+}
+function shopTab(k){ S.shopView = k; S.ciOpen = null; S.formOpen = null; rememberCi(); rememberForm(); renderShop(); }
+
+// ── check-in list ──
+async function loadCheckinList(){
+  S.ciList = await q(sb.from('checkins').select('*').in('location', locList()).order('created_at', {ascending:false}).limit(250));
+}
+function drawCheckinList(){
+  const s = S.ciSearch.trim().toLowerCase();
+  const list = S.ciList.filter(c => !s || [c.ymm, c.customer_name, c.customer_phone, c.plate, c.service, c.tech_name].some(v => (v||'').toLowerCase().includes(s)));
+  const waiting = S.ciList.filter(c => ciStatus(c).t === 'Needs approval').length;
+  $('#view').innerHTML = shopTabs() + `
+    <div class="toolbar">
+      <input id="ci-search" type="search" placeholder="Search customer, car, plate" value="${esc(S.ciSearch)}" oninput="S.ciSearch=this.value;keepFocus('ci-search',drawCheckinList)">
+      <button class="btn btn-gold" onclick="openNewCheckin()">New check-in</button>
+    </div>
+    ${waiting && isMgmt() ? `<p class="lede warn">${waiting} ${plural(waiting,'check-in')} waiting for your approval.</p>` : ''}
+    <div class="list">${list.map(ciRow).join('') || `<div class="empty">${s ? 'No check-ins match.' : 'No check-ins yet. Tap New check-in when a car comes in.'}</div>`}</div>`;
+}
+function ciRow(c){
+  const st = ciStatus(c);
+  return `<button class="row" onclick="S.ciOpen='${c.id}';S.ciStep=null;renderShop()">
+    <span class="row-bar" style="background:var(--${st.c})"></span>
+    <span class="row-main">
+      <span class="row-title">${esc(c.ymm || 'Vehicle')}</span>
+      <span class="row-sub">${[c.customer_name, c.plate].filter(Boolean).map(esc).join('  ·  ')}</span>
+      <span class="row-sub">${[c.service, c.tech_name, S.loc==='both' ? LOC_NAME[c.location] : null].filter(Boolean).map(esc).join('  ·  ')}</span>
+    </span>
+    <span class="row-end">
+      <span class="pill pill-${st.c}">${st.t}</span>
+      <span class="row-age">${fmtStamp(c.created_at)}</span>
+      <span class="row-age">${c.photos_deleted_at ? 'Photos cleared' : `Before ${c.before_count||0}/8 · After ${c.after_count||0}/8`}</span>
+    </span>
+  </button>`;
+}
+
+function teamDatalist(){ return `<datalist id="team-names">${Object.values(S.team).map(p => p.full_name).filter(Boolean).map(n => `<option value="${esc(n)}">`).join('')}</datalist>`; }
+function locPicker(id, sel){
+  return S.loc === 'both' ? `<label class="f" for="${id}">Shop</label><select id="${id}">${['oahu','tucson'].map(l => `<option value="${l}" ${l===sel?'selected':''}>${LOC_NAME[l]}</option>`).join('')}</select>` : '';
+}
+
+function openNewCheckin(){
+  sheet(`<h2>New check-in</h2>
+    <p class="sub">Fill this in, then take the 8 before photos.</p>
+    <label class="f" for="nci-cust">Customer name</label><input id="nci-cust" autocomplete="off">
+    <label class="f" for="nci-phone">Customer phone</label><input id="nci-phone" type="tel" placeholder="Optional">
+    <label class="f" for="nci-ymm">Year, make, model</label><input id="nci-ymm" placeholder="2021 Toyota Tacoma">
+    <div class="grid2">
+      <div><label class="f" for="nci-plate">License plate</label><input id="nci-plate" autocapitalize="characters"></div>
+      <div><label class="f" for="nci-tech">Technician</label><input id="nci-tech" list="team-names" value="${esc(S.profile.full_name || '')}"></div>
+    </div>
+    ${teamDatalist()}
+    <label class="f" for="nci-svc">Service purchased</label><input id="nci-svc" placeholder="Full detail, ceramic coating…">
+    ${locPicker('nci-loc', S.profile.location || 'oahu')}
+    <div class="sheet-foot"><button class="btn btn-gold" onclick="createCheckin(this)">Start check-in</button></div>`);
+  setTimeout(() => document.getElementById('nci-cust')?.focus(), 60);
+}
+async function createCheckin(btn){
+  const cust = val('nci-cust'), ymm = val('nci-ymm');
+  if(!cust){ toast('Enter the customer name.', true); return; }
+  if(!ymm){ toast('Enter the year, make and model.', true); return; }
+  btn.disabled = true;
+  try{
+    const d = await q(sb.from('checkins').insert({
+      location: S.loc === 'both' ? val('nci-loc') : S.loc, customer_name: cust, customer_phone: val('nci-phone') || null,
+      ymm, plate: val('nci-plate').toUpperCase() || null, tech_name: val('nci-tech') || null, service: val('nci-svc') || null,
+    }).select('id').single(), 'Check-in started');
+    closeSheet(); S.ciOpen = d.id; S.ciStep = 'before'; S.shopView = 'checkins'; renderShop();
+  }catch(e){ btn.disabled = false; }
+}
+
+// ── one check-in ──
+async function loadCheckin(id){
+  const [c, ph, cp] = await Promise.all([
+    q(sb.from('checkins').select('*').eq('id', id).maybeSingle()),
+    q(sb.from('checkin_photos').select('*').eq('checkin_id', id).order('created_at')),
+    q(sb.from('complaints').select('id,status,description,created_at').eq('checkin_id', id).order('created_at', {ascending:false})),
+  ]);
+  S.ciData = c; S.ciPhotos = ph; S.ciComplaints = cp;
+  const need = ph.map(p => p.path).filter(p => !S.urlCache[p]);
+  if(need.length){
+    const {data} = await sb.storage.from(BUCKET).createSignedUrls(need, 6*3600);
+    (data || []).forEach(d => { if(d.signedUrl) S.urlCache[d.path] = d.signedUrl; });
+  }
+}
+
+function photoGrid(phase, gone){
+  if(gone) return '<div class="empty">Photos were cleared after 60 days.</div>';
+  const ph = S.ciPhotos.filter(p => p.phase === phase);
+  const file = (slot, multi) => `<input type="file" accept="image/*" ${multi ? 'multiple' : ''} hidden onchange="uploadPhotos(this,'${phase}','${slot}')">`;
+  const slot = ([key, label]) => {
+    const p = ph.filter(x => x.slot === key).slice(-1)[0];
+    return p ? `<div class="ph has"><img src="${S.urlCache[p.path] || ''}" alt="${esc(label)}" loading="lazy" onclick="viewPhoto('${p.path}')"><span class="cap">${esc(label)}</span><label class="retake">Retake${file(key)}</label></div>`
+             : `<label class="ph">${CAM_SVG}<span>${esc(label)}</span>${file(key)}</label>`;
+  };
+  const extras = ph.filter(p => p.slot === 'extra');
+  return `<div class="ph-grid">
+    ${ANGLES.map(slot).join('')}
+    ${extras.map((p,i) => `<div class="ph has"><img src="${S.urlCache[p.path] || ''}" alt="Extra photo ${i+1}" loading="lazy" onclick="viewPhoto('${p.path}')"><span class="cap">Extra ${i+1}</span><button class="retake" onclick="removePhoto('${p.id}')">Remove</button></div>`).join('')}
+    <label class="ph">${PLUS_SVG}<span>${phase === 'before' ? 'Add damage close-up' : 'Add extra photo'}</span>${file('extra', true)}</label>
+  </div>`;
+}
+
+function approvalHtml(c){
+  if(c.approved_at) return `<div class="panel">
+      <div style="font-size:15px;font-weight:600" class="${c.ready === false ? 't-red' : 't-green'}">${c.ready === false ? 'Not ready for customer' : 'Ready for customer'}</div>
+      <div class="msg" style="margin-top:4px">Approved by ${esc(who(c.approved_by))} · ${fmtStamp(c.approved_at)}</div>
+      ${isMgmt() ? `<button class="btn btn-sm" style="margin-top:10px" onclick="approveCi(null)">Undo approval</button>` : ''}
+    </div>`;
+  if(!isMgmt()) return '<p class="muted" style="font-size:14px">Waiting for a manager to review and approve.</p>';
+  const miss = [];
+  if((c.after_count||0) < 8) miss.push(`${8 - (c.after_count||0)} after ${plural(8 - (c.after_count||0),'photo')}`);
+  const left = QC_ITEMS.filter(i => !c.qc?.[i]).length; if(left) miss.push(`${left} QC ${plural(left,'item')}`);
+  return `<div class="act">
+    ${miss.length ? `<p class="msg warn" style="margin:0 0 10px">Still missing: ${miss.join(', ')}.</p>` : ''}
+    <label class="f">Vehicle ready for customer?</label>
+    <div class="inline"><button class="btn btn-gold" style="flex:1" onclick="approveCi(true)">Yes, approve</button><button class="btn" style="flex:1" onclick="approveCi(false)">No, not ready</button></div>
+    <p class="msg">Your login is the signature. It records your name and the time.</p>
+  </div>`;
+}
+
+const CI_STEPS = [['info','Info'],['before','Before'],['after','After'],['qc','Interior QC'],['approve','Approval']];
+try{ const sv = JSON.parse(localStorage.getItem('ops-ci') || 'null'); if(sv?.id){ S.ciOpen = sv.id; S.ciStep = sv.step; } }catch(e){}
+function rememberCi(){ try{ if(S.ciOpen) localStorage.setItem('ops-ci', JSON.stringify({id:S.ciOpen, step:S.ciStep})); else localStorage.removeItem('ops-ci'); }catch(e){} }
+function firstOpenStep(c){
+  if((c.before_count||0) < 8) return 'before';
+  if((c.after_count||0) < 8) return 'after';
+  if(!QC_ITEMS.every(i => c.qc?.[i])) return 'qc';
+  return 'approve';
+}
+function goStep(s){ S.ciStep = s; rememberCi(); drawCheckin(); window.scrollTo(0,0); }
+function closeCheckin(){ S.ciOpen = null; S.ciStep = null; rememberCi(); renderShop(); }
+
+function drawCheckin(){
+  const c = S.ciData;
+  if(!c){ S.ciOpen = null; S.ciStep = null; rememberCi(); renderShop(); return; }
+  if(!CI_STEPS.some(s => s[0] === S.ciStep)) S.ciStep = firstOpenStep(c);
+  rememberCi();
+  const st = ciStatus(c), qc = c.qc || {}, gone = !!c.photos_deleted_at;
+  const qcDone = QC_ITEMS.filter(i => qc[i]).length, fails = QC_ITEMS.filter(i => qc[i] === 'fail');
+  const daysLeft = PHOTO_DAYS - Math.floor((Date.now() - new Date(c.created_at)) / 86400000);
+  const prog = {info:'', before:` ${c.before_count||0}/8`, after:` ${c.after_count||0}/8`, qc:` ${qcDone}/${QC_ITEMS.length}`, approve:''};
+  const done = {info:true, before:(c.before_count||0)>=8, after:(c.after_count||0)>=8, qc:qcDone===QC_ITEMS.length, approve:!!c.approved_at};
+  const ix = CI_STEPS.findIndex(s => s[0] === S.ciStep), prev = CI_STEPS[ix-1], next = CI_STEPS[ix+1];
+
+  let body = '';
+  if(S.ciStep === 'info') body = `
+    ${gone ? '<p class="msg">Photos were cleared after 60 days.</p>' : c.keep_photos ? '<p class="msg">Photos are kept and won’t auto-delete.</p>'
+      : daysLeft <= 14 ? `<p class="msg warn">Photos auto-delete in ${Math.max(daysLeft,0)} ${plural(Math.max(daysLeft,0),'day')}.</p>` : ''}
+    <label class="f" for="ec-cust">Customer name</label><input id="ec-cust" value="${esc(c.customer_name || '')}">
+    <label class="f" for="ec-phone">Customer phone</label><input id="ec-phone" type="tel" value="${esc(c.customer_phone || '')}">
+    <label class="f" for="ec-ymm">Year, make, model</label><input id="ec-ymm" value="${esc(c.ymm || '')}">
+    <div class="grid2">
+      <div><label class="f" for="ec-plate">License plate</label><input id="ec-plate" value="${esc(c.plate || '')}"></div>
+      <div><label class="f" for="ec-tech">Technician</label><input id="ec-tech" list="team-names" value="${esc(c.tech_name || '')}"></div>
+    </div>
+    ${teamDatalist()}
+    <label class="f" for="ec-svc">Service purchased</label><input id="ec-svc" value="${esc(c.service || '')}">
+    ${isMgmt() && !gone ? `<label class="f" for="ec-keep">Photos</label><select id="ec-keep"><option value="no" ${c.keep_photos?'':'selected'}>Auto-delete after ${PHOTO_DAYS} days</option><option value="yes" ${c.keep_photos?'selected':''}>Keep</option></select>` : ''}
+    <div style="margin-top:14px"><button class="btn" onclick="saveCiDetails()">Save changes</button></div>
+    <h2 class="h2">Complaints</h2>
+    ${S.ciComplaints.length ? `<div class="list">${S.ciComplaints.map(x => `<button class="row" onclick="openComplaint('${x.id}')">
+        <span class="row-bar" style="background:var(--${x.status==='open'?'red':'green'})"></span>
+        <span class="row-main"><span class="row-title">${fmtStamp(x.created_at)}</span><span class="row-sub">${esc(x.description || '')}</span></span>
+        <span class="row-end"><span class="pill pill-${x.status==='open'?'red':'green'}">${x.status==='open'?'Open':'Resolved'}</span></span></button>`).join('')}</div>`
+      : '<p class="muted" style="font-size:14px">None.</p>'}
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" onclick="openComplaint(null,'${c.id}')">Log a complaint for this car</button>
+      ${isOwner() ? `<button class="btn btn-danger" onclick="deleteCheckin()">Delete check-in</button>` : ''}
+    </div>`;
+  else if(S.ciStep === 'before') body = `
+    <p class="lede">Tap each spot to take the photo. Each one saves the moment it’s taken.</p>
+    ${photoGrid('before', gone)}
+    <label class="f" for="ci-damage">Existing damage notes</label>
+    <textarea id="ci-damage" placeholder="Scratch on driver door, chip in windshield…" oninput="debounce('dmg', () => saveCi({damage_notes: val('ci-damage') || null}), 700)" onchange="saveCi({damage_notes:this.value.trim()||null})">${esc(c.damage_notes || '')}</textarea>`;
+  else if(S.ciStep === 'after') body = `
+    <p class="lede">Same angles after the detail. Each one saves the moment it’s taken.</p>
+    ${photoGrid('after', gone)}`;
+  else if(S.ciStep === 'qc') body = `
+    <div class="panel" style="padding:4px 14px">${QC_ITEMS.map((it, i) => `<div class="qc-row"><span class="m">${esc(it)}</span><span class="qc-seg">
+      ${['pass','fail','na'].map(v => `<button class="${qc[it]===v ? 'on '+v : ''}" onclick="setQc(${i},'${v}')" aria-pressed="${qc[it]===v}">${v==='na' ? 'N/A' : v[0].toUpperCase()+v.slice(1)}</button>`).join('')}
+      </span></div>`).join('')}</div>
+    ${fails.length ? `<p class="msg warn">${fails.length} failed: ${fails.map(esc).join(', ')}.</p>` : ''}`;
+  else body = approvalHtml(c);
+
+  $('#view').innerHTML = `
+    <button class="back" onclick="closeCheckin()">‹ All check-ins</button>
+    <h1 class="h1">${esc(c.ymm || 'Vehicle')}</h1>
+    <p class="lede" style="margin-bottom:8px">${[c.customer_name, c.plate, c.service].filter(Boolean).map(esc).join('  ·  ')}</p>
+    <span class="pill pill-${st.c}">${st.t}</span>
+    <div class="steps" role="tablist">${CI_STEPS.map(([k,l]) => `<button class="step ${k===S.ciStep?'on':''} ${done[k]&&k!==S.ciStep&&k!=='info'?'done':''}" onclick="goStep('${k}')" role="tab" aria-selected="${k===S.ciStep}">${done[k]&&k!=='info'?'✓ ':''}${l}<span class="num">${prog[k]}</span></button>`).join('')}</div>
+    <h2 class="h2" style="margin-top:0">${CI_STEPS[ix][1] === 'Before' ? 'Before photos' : CI_STEPS[ix][1] === 'After' ? 'After photos' : CI_STEPS[ix][1] === 'Info' ? 'Customer and car' : CI_STEPS[ix][1] === 'Approval' ? 'Manager approval' : 'Interior quality control'}</h2>
+    ${body}
+    <div class="step-nav">
+      ${prev ? `<button class="btn" onclick="goStep('${prev[0]}')">‹ ${prev[1]}</button>` : ''}
+      ${next ? `<button class="btn btn-gold" onclick="goStep('${next[0]}')">Next: ${next[1]} ›</button>` : `<button class="btn" onclick="closeCheckin()">Done</button>`}
+    </div>`;
+  const on = document.querySelector('.step.on'), bar = document.querySelector('.steps');
+  if(on && bar) bar.scrollLeft = on.offsetLeft - bar.offsetLeft - 16;
+}
+
+async function saveCi(patch, msg){
+  await q(sb.from('checkins').update(patch).eq('id', S.ciData.id), msg);
+  Object.assign(S.ciData, patch);
+}
+async function saveCiDetails(){
+  const patch = {customer_name: val('ec-cust') || null, customer_phone: val('ec-phone') || null, ymm: val('ec-ymm') || null,
+    plate: val('ec-plate').toUpperCase() || null, tech_name: val('ec-tech') || null, service: val('ec-svc') || null};
+  if(document.getElementById('ec-keep')) patch.keep_photos = val('ec-keep') === 'yes';
+  await saveCi(patch, 'Saved'); drawCheckin();
+}
+async function setQc(ix, v){
+  const it = QC_ITEMS[ix], qc = {...(S.ciData.qc || {})};
+  if(qc[it] === v) delete qc[it]; else qc[it] = v;
+  S.ciData.qc = qc; drawCheckin();
+  await q(sb.from('checkins').update({qc}).eq('id', S.ciData.id));
+}
+async function approveCi(ready){
+  const patch = ready === null ? {ready:null, approved_by:null, approved_at:null}
+    : {ready, approved_by: S.user.id, approved_at: new Date().toISOString()};
+  await saveCi(patch, ready === null ? 'Approval removed' : ready ? 'Approved' : 'Marked not ready');
+  drawCheckin();
+}
+async function deleteCheckin(){
+  if(!confirm('Delete this check-in and all its photos for good?')) return;
+  const paths = S.ciPhotos.map(p => p.path);
+  if(paths.length) await sb.storage.from(BUCKET).remove(paths);
+  await q(sb.from('checkins').delete().eq('id', S.ciData.id), 'Check-in deleted');
+  S.ciOpen = null; S.ciStep = null; rememberCi(); renderShop();
+}
+
+// Shrinks a phone photo to ~1280px on the long side (about 150 KB) before upload
+async function compressImage(file, max = 1280, quality = 0.65){
+  let img;
+  try{ img = await createImageBitmap(file, {imageOrientation:'from-image'}); }
+  catch(e){ img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Couldn’t read that photo')); i.src = URL.createObjectURL(file); }); }
+  const w = img.width, h = img.height, s = Math.min(1, max / Math.max(w, h));
+  const cv = document.createElement('canvas'); cv.width = Math.round(w*s); cv.height = Math.round(h*s);
+  cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+  const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', quality));
+  if(!blob) throw new Error('Couldn’t process that photo');
+  return blob;
+}
+
+async function uploadPhotos(input, phase, slot){
+  const files = [...(input.files || [])]; if(!files.length) return;
+  const box = input.closest('.ph'); box?.classList.add('busy');
+  const ci = S.ciData;
+  try{
+    for(const f of files){
+      const blob = await compressImage(f);
+      const path = `${ci.id}/${phase}-${slot}-${Date.now()}-${Math.random().toString(36).slice(2,7)}.jpg`;
+      const {error} = await sb.storage.from(BUCKET).upload(path, blob, {contentType:'image/jpeg'});
+      if(error) throw error;
+      await q(sb.from('checkin_photos').insert({checkin_id: ci.id, phase, slot, path}));
+      if(slot !== 'extra'){   // a retake replaces the old photo in that spot
+        const old = S.ciPhotos.filter(p => p.phase === phase && p.slot === slot);
+        if(old.length){ await sb.storage.from(BUCKET).remove(old.map(p => p.path)); await sb.from('checkin_photos').delete().in('id', old.map(p => p.id)); }
+      }
+    }
+    await loadCheckin(ci.id);
+    toast(files.length > 1 ? `${files.length} photos saved` : 'Photo saved');
+    if(S.tab === 'shop' && S.ciOpen === ci.id) drawCheckin();
+  }catch(e){
+    toast('Photo didn’t save: ' + (e.message || 'try again'), true);
+    box?.classList.remove('busy'); input.value = '';
+  }
+}
+async function removePhoto(id){
+  const p = S.ciPhotos.find(x => x.id === id); if(!p || !confirm('Remove this photo?')) return;
+  await sb.storage.from(BUCKET).remove([p.path]);
+  await q(sb.from('checkin_photos').delete().eq('id', id), 'Photo removed');
+  await loadCheckin(S.ciData.id); drawCheckin();
+}
+function viewPhoto(path){
+  const url = S.urlCache[path]; if(!url) return;
+  const lb = document.createElement('div'); lb.className = 'lightbox';
+  lb.innerHTML = `<img src="${url}" alt="Photo">`; lb.onclick = () => lb.remove();
+  document.body.appendChild(lb);
+}
+
+// Runs once a day when an owner/manager opens the app: clears photos older than 60 days
+// (check-in records stay; check-ins marked Keep or with a complaint are skipped).
+async function photoCleanup(){
+  if(!isMgmt()) return;
+  const key = 'ops-photo-cleanup', today = todayIn('oahu');
+  try{ if(localStorage.getItem(key) === today) return; }catch(e){}
+  const cutoff = new Date(Date.now() - PHOTO_DAYS*86400000).toISOString();
+  const {data: old, error} = await sb.from('checkins').select('id').lt('created_at', cutoff).eq('keep_photos', false).is('photos_deleted_at', null).limit(100);
+  if(error) return;
+  for(const c of old || []){
+    const {data: ph} = await sb.from('checkin_photos').select('id,path').eq('checkin_id', c.id);
+    if(ph?.length){
+      const {error: e1} = await sb.storage.from(BUCKET).remove(ph.map(p => p.path));
+      if(e1) return;
+      await sb.from('checkin_photos').delete().eq('checkin_id', c.id);
+    }
+    await sb.from('checkins').update({photos_deleted_at: new Date().toISOString()}).eq('id', c.id);
+  }
+  try{ localStorage.setItem(key, today); }catch(e){}
+}
+
+// ── complaints list ──
+async function loadComplaints(){
+  S.complaints = await q(sb.from('complaints').select('*').in('location', locList()).order('created_at', {ascending:false}).limit(400));
+  S.openComplaints = S.complaints.filter(c => c.status !== 'resolved').length;
+}
+const CP_STATUS = {open:{t:'Open', c:'red'}, in_progress:{t:'In progress', c:'amber'}, resolved:{t:'Resolved', c:'green'}};
+function cpRow(c){
+  const st = CP_STATUS[c.status] || CP_STATUS.open, age = Math.floor((Date.now() - new Date(c.created_at)) / 86400000);
+  const sev = (FORMS.complaint.steps[1].fields.find(f => f.k === 'severity').opts.find(o => o[0] === c.severity) || [])[2];
+  return `<button class="row" onclick="openForm('complaint','${c.id}')">
+    <span class="row-bar" style="background:var(--${st.c})"></span>
+    <span class="row-main">
+      <span class="row-title">${esc(c.customer_name || 'Customer')}</span>
+      <span class="row-sub">${[c.ymm, c.complaint_type, S.loc==='both' ? LOC_NAME[c.location] : null].filter(Boolean).map(esc).join('  ·  ')}</span>
+      <span class="row-sub">${esc(c.description || 'No details yet')}</span>
+    </span>
+    <span class="row-end">
+      <span class="pill pill-${st.c}">${st.t}</span>
+      ${c.severity ? `<span class="pill pill-${sev === 'red' ? 'red' : sev === 'amber' ? 'amber' : 'text3'}">${esc(c.severity)}</span>` : ''}
+      <span class="row-age ${c.status !== 'resolved' && age > 3 ? 'late' : ''}">${fmtStamp(c.created_at)}</span>
+    </span>
+  </button>`;
+}
+function drawComplaints(){
+  const open = S.complaints.filter(c => c.status !== 'resolved'), done = S.complaints.filter(c => c.status === 'resolved');
+  $('#view').innerHTML = shopTabs() + `
+    <button class="btn btn-gold" onclick="openComplaint()">New complaint report</button>
+    <h2 class="h2">Open (${open.length})</h2>
+    <div class="list">${open.map(cpRow).join('') || '<div class="empty">No open complaints.</div>'}</div>
+    ${done.length ? `<details class="more"><summary>Resolved (${done.length})</summary><div class="list" style="margin-top:10px">${done.map(cpRow).join('')}</div></details>` : ''}`;
+}
+
+// New complaint: a few basics, then the step-by-step report
+async function openComplaint(id, checkinId){
+  if(id){ openForm('complaint', id); return; }
+  const src = checkinId && S.ciData?.id === checkinId ? S.ciData : null;
+  const recent = await q(sb.from('checkins').select('id,ymm,customer_name,created_at').in('location', locList())
+    .gte('created_at', new Date(Date.now() - 90*86400000).toISOString()).order('created_at', {ascending:false}).limit(150));
+  sheet(`<h2>New complaint report</h2>
+    <p class="sub">Start with the basics. The rest of the report saves as you go.</p>
+    <label class="f" for="nc2-cust">Customer name</label><input id="nc2-cust" value="${esc(src?.customer_name || '')}">
+    <div class="grid2">
+      <div><label class="f" for="nc2-phone">Phone</label><input id="nc2-phone" type="tel" value="${esc(src?.customer_phone || '')}"></div>
+      <div><label class="f" for="nc2-ymm">Car</label><input id="nc2-ymm" value="${esc(src?.ymm || '')}"></div>
+    </div>
+    <label class="f" for="nc2-ci">Check-in for this car</label>
+    <select id="nc2-ci"><option value="">Not linked</option>${recent.map(r => `<option value="${r.id}" ${r.id===checkinId?'selected':''}>${esc([r.ymm, r.customer_name].filter(Boolean).join(', '))} · ${new Date(r.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</option>`).join('')}</select>
+    <p class="msg">Linking the check-in pulls in its details and keeps its photos from auto-deleting.</p>
+    ${locPicker('nc2-loc', src?.location || S.profile.location || 'oahu')}
+    <div class="sheet-foot"><button class="btn btn-gold" onclick="createComplaint(this)">Start report</button></div>`);
+}
+async function createComplaint(btn){
+  const cust = val('nc2-cust'); if(!cust){ toast('Enter the customer name.', true); return; }
+  const ciId = val('nc2-ci') || null;
+  btn.disabled = true;
+  try{
+    const ci = ciId ? await q(sb.from('checkins').select('location,service,tech_name,customer_phone,ymm').eq('id', ciId).maybeSingle()) : null;
+    const d = await q(sb.from('complaints').insert({
+      location: ci?.location || (S.loc === 'both' ? val('nc2-loc') : S.loc), customer_name: cust,
+      customer_phone: val('nc2-phone') || ci?.customer_phone || null, ymm: val('nc2-ymm') || ci?.ymm || null,
+      checkin_id: ciId, service: ci?.service || null, tech_name: ci?.tech_name || null,
+      complaint_date: todayIn(ci?.location || 'oahu'), description: '', status: 'open',
+    }).select('id').single(), 'Complaint started');
+    if(ciId) await sb.from('checkins').update({keep_photos: true}).eq('id', ciId);
+    closeSheet(); S.shopView = 'complaints'; S.formStep = 'details'; openForm('complaint', d.id, 'details');
+  }catch(e){ btn.disabled = false; }
+}
+
+// ═══ Step-by-step report forms (complaint report, weekly audit) ═══
+const YNNA = [['Yes','Yes','green'],['No','No','red'],['N/A','N/A','na']];
+const CHEMS = ['Car wash soap','Degreaser','Tire dressing','Glass cleaner','Leather cleaner and conditioner','Carpet and upholstery cleaner',
+  'Iron remover','Acid','Cut polish','Finishing polish','Ceramic coatings','S003'];
+const SUPPLIES = ['Microfiber towels','Drying towels','Glass towels','Polishing pads','Applicator pads','Detailing brushes','Clay bars',
+  'Nitrile gloves','Spray bottles','Masking tape','Trash bags'];
+const EQUIP = ['Pressure washers','Vacuums','Steam cleaners','Polishers','Air compressors','Air blowers','Hoses and fittings','Extension cords'];
+const STOCK = [['good','Good','green'],['order','Need to order','red'],['na','N/A','na']];
+const EQ_OPTS = [['good','Good','green'],['maint','Needs maintenance','amber'],['broken','Broken','red'],['missing','Missing','red']];
+const EQ_ISSUE = ['maint','broken','missing'];
+
+const FORMS = {
+  complaint: {
+    table:'complaints', photoTable:'complaint_photos', fk:'complaint_id', back:'All complaints', view:'complaints',
+    signBy:'reviewed_by', signAt:'reviewed_at', signText:'Sign off this review',
+    title: r => r.customer_name || 'Complaint',
+    sub: r => [r.ymm, r.service, LOC_NAME[r.location]].filter(Boolean).join('  ·  '),
+    status: r => CP_STATUS[r.status] || CP_STATUS.open,
+    steps: [
+      {k:'info', label:'Info', title:'Customer and car', fields:[
+        {k:'complaint_date', label:'Date of complaint', type:'date'},
+        {k:'location', label:'Shop', type:'loc'},
+        {k:'customer_name', label:'Customer name', type:'text'},
+        {k:'customer_phone', label:'Customer phone', type:'tel'},
+        {k:'ymm', label:'Vehicle year, make and model', type:'text'},
+        {k:'service', label:'Service purchased', type:'text'},
+        {k:'tech_name', label:'Technician responsible for service', type:'person'},
+        {k:'checkin_id', label:'Check-in for this car', type:'checkin'}]},
+      {k:'details', label:'Complaint', title:'Complaint details', fields:[
+        {k:'description', label:'Original customer complaint', type:'textarea'},
+        {k:'complaint_type', label:'Complaint type', type:'choice', opts:['Workmanship','Missed areas','Damage to vehicle','Product or chemical issue','Timeliness','Customer service','Other'].map(o => [o,o,'gold'])},
+        {k:'severity', label:'Severity', type:'choice', opts:[['Minor','Minor','green'],['Moderate','Moderate','amber'],['Serious','Serious','red'],['Critical','Critical','red']]},
+        {k:'complaint', label:'Photos or screenshots of the complaint', type:'photos'},
+        {k:'requested_resolution', label:'Customer’s requested resolution', type:'textarea'}]},
+      {k:'investigation', label:'Investigation', title:'Investigation', fields:[
+        {type:'cihint'},
+        {k:'photos_taken', label:'Were before-and-after photos taken?', type:'choice', opts:YNNA},
+        {k:'approved_before_release', label:'Was the vehicle approved before release?', type:'choice', opts:YNNA},
+        {k:'justified', label:'Was the complaint justified?', type:'choice', opts:[['Yes','Yes','red'],['No','No','green'],['Undetermined','Undetermined','na']]},
+        {k:'cause', label:'What caused the complaint?', type:'textarea'},
+        {k:'evidence', label:'Supporting photographic evidence', type:'photos'},
+        {k:'responsible', label:'Employee or process responsible, if established', type:'text'}]},
+      {k:'resolution', label:'Resolution', title:'Resolution', fields:[
+        {k:'resolution_type', label:'Resolution', type:'choice', opts:['Redo','Partial refund','Full refund','Store credit','No action needed','Other'].map(o => [o,o,'gold'])},
+        {k:'resolution', label:'Corrective action taken', type:'textarea'},
+        {k:'refund_amount', label:'Refund amount, if any', type:'money'},
+        {k:'cost_total', label:'Total estimated cost to the company', type:'money'},
+        {k:'customer_satisfied', label:'Customer satisfied with the resolution?', type:'choice', opts:[['Yes','Yes','green'],['No','No','red'],['Pending','Pending','amber']]},
+        {k:'status', label:'Complaint status', type:'choice', required:true, opts:[['open','Open','red'],['in_progress','In progress','amber'],['resolved','Resolved','green']]}]},
+      {k:'review', label:'Review', title:'Management review', fields:[
+        {k:'prevention', label:'How could this complaint have been prevented?', type:'textarea'},
+        {k:'changes_needed', label:'What changes need to be made?', type:'textarea'},
+        {k:'training_needed', label:'Additional employee training required?', type:'choice', opts:YNNA},
+        {k:'manager_comments', label:'Manager comments', type:'textarea'},
+        {type:'signoff'}]},
+    ]},
+  audit: {
+    table:'audits', photoTable:'audit_photos', fk:'audit_id', back:'All audits', view:'audits',
+    signBy:'approved_by', signAt:'approved_at', signText:'Sign off this audit',
+    title: () => 'Weekly audit',
+    sub: r => [fmtDay(r.audit_date), LOC_NAME[r.location], r.employee].filter(Boolean).join('  ·  '),
+    status: r => auditStatus(r),
+    steps: [
+      {k:'info', label:'Info', title:'Audit details', fields:[
+        {k:'audit_date', label:'Inspection date', type:'date'},
+        {k:'location', label:'Shop', type:'loc'},
+        {k:'employee', label:'Employee completing audit', type:'person'}]},
+      {k:'chem', label:'Chemicals', title:'Chemical inventory', fields:[
+        {k:'chem', type:'checklist', list:CHEMS, opts:STOCK},
+        {k:'other_chemicals', label:'Other chemicals (name and amount left)', type:'textarea'}]},
+      {k:'supp', label:'Supplies', title:'Supplies inventory', fields:[
+        {k:'supp', type:'checklist', list:SUPPLIES, opts:STOCK}]},
+      {k:'equip', label:'Equipment', title:'Equipment', fields:[
+        {k:'equip', type:'checklist', list:EQUIP, opts:EQ_OPTS, issue:EQ_ISSUE},
+        {k:'equipment_concerns', label:'Anything not listed above that’s broken, missing, needs maintenance or needs replacing', type:'textarea'}]},
+      {k:'buy', label:'Purchasing', title:'Purchasing requests', fields:[{type:'orderlist'}, {type:'requests'}]},
+      {k:'sign', label:'Sign-off', title:'Manager sign-off', fields:[
+        {k:'additional_concerns', label:'Additional concerns', type:'textarea'},
+        {k:'recommended_solutions', label:'Recommended solutions', type:'textarea'},
+        {type:'signoff'}]},
+    ]},
+};
+
+S.formOpen = null; S.formStep = null; S.form = null;
+try{ const fv = JSON.parse(localStorage.getItem('ops-form') || 'null'); if(fv?.id && FORMS[fv.kind]){ S.formOpen = {kind:fv.kind, id:fv.id}; S.formStep = fv.step; S.shopView = FORMS[fv.kind].view; } }catch(e){}
+function rememberForm(){ try{ if(S.formOpen) localStorage.setItem('ops-form', JSON.stringify({...S.formOpen, step:S.formStep})); else localStorage.removeItem('ops-form'); }catch(e){} }
+function openForm(kind, id, step){ S.formOpen = {kind, id}; S.formStep = step || null; S.shopView = FORMS[kind].view; rememberForm(); if(S.tab !== 'shop') go('shop'); else { closeSheet(); renderShop(); } }
+function closeForm(){ const v = S.formOpen ? FORMS[S.formOpen.kind].view : 'checkins'; S.formOpen = null; S.formStep = null; S.shopView = v; rememberForm(); renderShop(); }
+function fStep(k){ S.formStep = k; rememberForm(); drawForm(); window.scrollTo(0,0); }
+function fieldDef(k){ for(const st of S.form.cfg.steps) for(const f of st.fields) if(f.k === k) return f; }
+const slug = t => String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+async function loadForm(){
+  const {kind, id} = S.formOpen, cfg = FORMS[kind];
+  const [rec, photos] = await Promise.all([
+    q(sb.from(cfg.table).select('*').eq('id', id).maybeSingle()),
+    q(sb.from(cfg.photoTable).select('*').eq(cfg.fk, id).order('created_at')),
+  ]);
+  S.form = {kind, cfg, rec, photos, recent: [], ci: null};
+  if(rec && kind === 'complaint'){
+    S.form.recent = await q(sb.from('checkins').select('id,ymm,customer_name,created_at').in('location', [rec.location])
+      .gte('created_at', new Date(Date.now() - 90*86400000).toISOString()).order('created_at', {ascending:false}).limit(150));
+    if(rec.checkin_id){
+      S.form.ci = await q(sb.from('checkins').select('id,ymm,customer_name,created_at,before_count,after_count,approved_at,approved_by,ready,photos_deleted_at').eq('id', rec.checkin_id).maybeSingle());
+      if(S.form.ci && !S.form.recent.some(r => r.id === S.form.ci.id)) S.form.recent.unshift(S.form.ci);
+    }
+  }
+  const need = photos.map(p => p.path).filter(p => !S.urlCache[p]);
+  if(need.length){ const {data} = await sb.storage.from(BUCKET).createSignedUrls(need, 6*3600); (data || []).forEach(d => { if(d.signedUrl) S.urlCache[d.path] = d.signedUrl; }); }
+}
+
+function stepProgress(st, r){
+  const cl = st.fields.find(f => f.type === 'checklist');
+  if(cl){ const it = r.items || {}, n = cl.list.filter(x => it[x]).length; return {txt:` ${n}/${cl.list.length}`, done: n === cl.list.length}; }
+  if(st.fields.some(f => f.type === 'signoff')) return {txt:'', done: !!r[S.form.cfg.signAt]};
+  return {txt:'', done:false};
+}
+
+function drawForm(){
+  const F = S.form, r = F?.rec;
+  if(!r){ toast('That report was deleted.', true); closeForm(); return; }
+  const cfg = F.cfg, steps = cfg.steps;
+  if(!steps.some(s => s.k === S.formStep)) S.formStep = steps.find(s => { const p = stepProgress(s, r); return s.fields.some(f => f.type === 'checklist') && !p.done; })?.k || steps[0].k;
+  rememberForm();
+  const ix = steps.findIndex(s => s.k === S.formStep), st = steps[ix], prev = steps[ix-1], next = steps[ix+1], status = cfg.status(r);
+  $('#view').innerHTML = `
+    <button class="back" onclick="closeForm()">‹ ${cfg.back}</button>
+    <h1 class="h1">${esc(cfg.title(r))}</h1>
+    <p class="lede" style="margin-bottom:8px">${esc(cfg.sub(r))}</p>
+    <span class="pill pill-${status.c}">${status.t}</span>
+    <div class="steps">${steps.map(s => { const p = stepProgress(s, r), on = s.k === S.formStep;
+      return `<button class="step ${on ? 'on' : ''} ${p.done && !on ? 'done' : ''}" onclick="fStep('${s.k}')">${p.done ? '✓ ' : ''}${s.label}<span class="num">${p.txt}</span></button>`; }).join('')}</div>
+    <h2 class="h2" style="margin-top:0">${st.title}</h2>
+    ${st.fields.map(f => fField(f, r)).join('')}
+    ${teamDatalist()}
+    <div class="step-nav">
+      ${prev ? `<button class="btn" onclick="fStep('${prev.k}')">‹ ${prev.label}</button>` : ''}
+      ${next ? `<button class="btn btn-gold" onclick="fStep('${next.k}')">Next: ${next.label} ›</button>` : `<button class="btn" onclick="closeForm()">Done</button>`}
+    </div>
+    ${ix === 0 && isMgmt() ? `<div style="margin-top:28px"><button class="btn btn-danger btn-sm" onclick="fDelete()">Delete this report</button></div>` : ''}`;
+  const on = document.querySelector('.step.on'), bar = document.querySelector('.steps');
+  if(on && bar) bar.scrollLeft = on.offsetLeft - bar.offsetLeft - 16;
+}
+
+function fField(f, r){
+  const v = r[f.k], id = 'ff-' + (f.k || f.type);
+  const lab = f.label ? `<label class="f" for="${id}">${esc(f.label)}</label>` : '';
+  switch(f.type){
+    case 'text': case 'tel': case 'person':
+      return lab + `<input id="${id}" ${f.type==='tel' ? 'type="tel"' : ''} ${f.type==='person' ? 'list="team-names"' : ''} value="${esc(v || '')}"
+        oninput="fDeb('${f.k}', this.value.trim())" onchange="fSet('${f.k}', this.value.trim())">`;
+    case 'textarea':
+      return lab + `<textarea id="${id}" oninput="fDeb('${f.k}', this.value.trim())" onchange="fSet('${f.k}', this.value.trim())">${esc(v || '')}</textarea>`;
+    case 'date':
+      return lab + `<input id="${id}" type="date" value="${v || ''}" onchange="fSet('${f.k}', this.value || null, true)">`;
+    case 'money':
+      return lab + `<input id="${id}" inputmode="decimal" placeholder="$0" value="${v ?? ''}" onchange="fSet('${f.k}', numOrNull(this.value))">`;
+    case 'loc':
+      return lab + `<select id="${id}" onchange="fSet('${f.k}', this.value, true)">${['oahu','tucson'].map(l => `<option value="${l}" ${v===l?'selected':''}>${LOC_NAME[l]}</option>`).join('')}</select>`;
+    case 'choice':
+      return `<label class="f">${esc(f.label)}</label><div class="opts">${f.opts.map(([val, l, c], i) =>
+        `<button class="opt ${v===val ? 'on '+c : ''}" onclick="fChoose('${f.k}', ${i})" aria-pressed="${v===val}">${esc(l)}</button>`).join('')}</div>`;
+    case 'photos':
+      return `<label class="f">${esc(f.label)}</label>` + fPhotos(f.k);
+    case 'checkin':
+      return lab + `<select id="${id}" onchange="fLinkCheckin(this.value)"><option value="">Not linked</option>${S.form.recent.map(c =>
+        `<option value="${c.id}" ${c.id===v?'selected':''}>${esc([c.ymm, c.customer_name].filter(Boolean).join(', '))} · ${new Date(c.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</option>`).join('')}</select>
+        ${v ? `<div style="margin-top:8px"><button class="btn btn-sm" onclick="openCheckinFromForm('${v}')">Open check-in and photos</button></div>` : ''}`;
+    case 'cihint': {
+      const c = S.form.ci;
+      if(!c) return '<p class="msg">Link the car’s check-in on the Info step to see its photos and approval here.</p>';
+      return `<div class="panel" style="font-size:14px;margin-bottom:4px">
+        <div><strong>From the check-in:</strong> before photos ${c.photos_deleted_at ? 'cleared' : (c.before_count||0)+'/8'}, after photos ${c.photos_deleted_at ? 'cleared' : (c.after_count||0)+'/8'}.</div>
+        <div class="muted" style="margin-top:4px">${c.approved_at ? `${c.ready === false ? 'Marked not ready' : 'Approved'} by ${esc(who(c.approved_by))} · ${fmtStamp(c.approved_at)}` : 'Not approved before release.'}</div>
+        <div style="margin-top:10px"><button class="btn btn-sm" onclick="openCheckinFromForm('${c.id}')">Open check-in and photos</button></div></div>`;
+    }
+    case 'checklist': {
+      const it = r.items || {}, notes = r.item_notes || {};
+      return `<div class="panel" style="padding:2px 14px">${f.list.map((name, i) => {
+        const cur = it[name], issue = f.issue && f.issue.includes(cur);
+        return `<div class="ck-row"><div class="ck-name">${esc(name)}</div>
+          <div class="opts">${f.opts.map(([val, l, c], o) => `<button class="opt sm ${cur===val ? 'on '+c : ''}" onclick="fCheck('${f.k}', ${i}, ${o})" aria-pressed="${cur===val}">${l}</button>`).join('')}</div>
+          ${issue ? `<div class="ck-issue"><label class="f" for="ckn-${slug(name)}">What’s wrong?</label>
+            <input id="ckn-${slug(name)}" value="${esc(notes[name] || '')}" oninput="fNote('${f.k}', ${i}, this.value)">
+            <label class="f">Photo</label>${fPhotos('item-' + slug(name))}</div>` : ''}
+        </div>`; }).join('')}</div>`;
+    }
+    case 'orderlist': {
+      const it = r.items || {}, need = [...CHEMS, ...SUPPLIES].filter(n => it[n] === 'order'), bad = EQUIP.filter(n => EQ_ISSUE.includes(it[n]));
+      if(!need.length && !bad.length) return '<p class="msg">Nothing marked Need to order or broken this week.</p>';
+      const have = new Set((r.requests || []).map(x => (x.product || '').toLowerCase()));
+      const missing = [...need, ...bad].filter(n => !have.has(n.toLowerCase()));
+      return `<div class="panel" style="font-size:14px">
+        ${need.length ? `<div><strong>Need to order:</strong> ${need.map(esc).join(', ')}</div>` : ''}
+        ${bad.length ? `<div style="margin-top:4px"><strong>Equipment issues:</strong> ${bad.map(n => esc(n)+' ('+EQ_OPTS.find(o => o[0]===it[n])[1].toLowerCase()+')').join(', ')}</div>` : ''}
+        ${missing.length ? `<div style="margin-top:10px"><button class="btn btn-sm" onclick="fReqFromList()">Add these as requests</button></div>` : ''}
+      </div><p class="msg">All purchases need management approval before ordering. Add one request per item.</p>`;
+    }
+    case 'requests': {
+      const reqs = r.requests || [];
+      const urg = [['Low','Low','green'],['Medium','Medium','amber'],['High','High','red'],['Critical','Critical','red']];
+      return reqs.map((q2, i) => `<div class="panel req">
+        <div class="req-head"><span>Request ${i+1}</span><button class="btn btn-sm btn-danger" onclick="fReqDel(${i})">Remove</button></div>
+        <label class="f" for="rq-p-${i}">Product or equipment needed</label><input id="rq-p-${i}" value="${esc(q2.product || '')}" oninput="fReqSet(${i}, 'product', this.value)">
+        <div class="grid2">
+          <div><label class="f" for="rq-q-${i}">Quantity</label><input id="rq-q-${i}" inputmode="decimal" value="${q2.qty ?? ''}" oninput="fReqSet(${i}, 'qty', numOrNull(this.value))"></div>
+          <div><label class="f" for="rq-c-${i}">Estimated cost</label><input id="rq-c-${i}" inputmode="decimal" placeholder="$0" value="${q2.cost ?? ''}" oninput="fReqSet(${i}, 'cost', numOrNull(this.value))"></div>
+        </div>
+        <label class="f" for="rq-r-${i}">Reason</label><input id="rq-r-${i}" value="${esc(q2.reason || '')}" oninput="fReqSet(${i}, 'reason', this.value)">
+        <label class="f">Urgency</label><div class="opts">${urg.map(([val, l, c]) => `<button class="opt sm ${q2.urgency===val ? 'on '+c : ''}" onclick="fReqUrg(${i}, '${val}')">${l}</button>`).join('')}</div>
+        <label class="f">Photo, if useful</label>${fPhotos('req-' + q2.id)}
+      </div>`).join('') + `<button class="btn" onclick="fReqAdd()">+ Add a request</button>
+      ${reqs.length ? `<p class="msg num">Total estimated: ${fmtMoney(reqs.reduce((a,x) => a + (Number(x.cost)||0) * (Number(x.qty)||1), 0))}</p>` : ''}`;
+    }
+    case 'signoff': {
+      const cfg = S.form.cfg;
+      if(r[cfg.signAt]) return `<div class="panel" style="margin-top:18px"><div class="t-green" style="font-weight:600">Signed off</div>
+        <div class="msg" style="margin-top:4px">${esc(who(r[cfg.signBy]))} · ${fmtStamp(r[cfg.signAt])}</div>
+        ${isMgmt() ? `<button class="btn btn-sm" style="margin-top:10px" onclick="fSign(false)">Undo sign-off</button>` : ''}</div>`;
+      if(!isMgmt()) return '<p class="muted" style="font-size:14px;margin-top:18px">Waiting for a manager to sign off.</p>';
+      return `<div class="act"><button class="btn btn-gold btn-block" onclick="fSign(true)">${cfg.signText}</button>
+        <p class="msg">Your login is the signature. It records your name and the time.</p></div>`;
+    }
+  }
+  return '';
+}
+
+function fPhotos(kind){
+  const ph = S.form.photos.filter(p => p.kind === kind);
+  return `<div class="ph-grid">${ph.map(p => `<div class="ph has"><img src="${S.urlCache[p.path] || ''}" alt="Photo" loading="lazy" onclick="viewPhoto('${p.path}')"><button class="retake" onclick="fPhotoDel('${p.id}')">Remove</button></div>`).join('')}
+    <label class="ph">${PLUS_SVG}<span>Add photo</span><input type="file" accept="image/*" multiple hidden onchange="fPhotoAdd(this, '${kind}')"></label></div>`;
+}
+
+// saving — every change goes straight to the database
+async function fSave(patch){
+  const F = S.form;
+  await q(sb.from(F.cfg.table).update(patch).eq('id', F.rec.id));
+}
+function fDeb(k, v){ S.form.rec[k] = v; const id = S.form.rec.id; debounce('f-'+k, () => { if(S.form?.rec.id === id) fSave({[k]: v}); }, 600); }
+async function fSet(k, v, redraw){ S.form.rec[k] = v; if(redraw) drawForm(); await fSave({[k]: v}); }
+async function fChoose(k, i){
+  const f = fieldDef(k), val = f.opts[i][0], r = S.form.rec;
+  const nv = r[k] === val && !f.required ? null : val;
+  const patch = {[k]: nv};
+  if(k === 'status') patch.resolved_at = nv === 'resolved' ? (r.resolved_at || new Date().toISOString()) : null;
+  Object.assign(r, patch); drawForm(); await fSave(patch);
+}
+async function fLinkCheckin(id){
+  const patch = {checkin_id: id || null};
+  Object.assign(S.form.rec, patch); await fSave(patch);
+  if(id) await sb.from('checkins').update({keep_photos: true}).eq('id', id);
+  await loadForm(); drawForm();
+}
+function openCheckinFromForm(id){ S.formOpen = null; rememberForm(); S.shopView = 'checkins'; S.ciOpen = id; S.ciStep = 'before'; rememberCi(); renderShop(); }
+async function fCheck(fk, i, o){
+  const f = fieldDef(fk), name = f.list[i], val = f.opts[o][0], items = {...(S.form.rec.items || {})};
+  if(items[name] === val) delete items[name]; else items[name] = val;
+  S.form.rec.items = items; drawForm(); await fSave({items});
+}
+function fNote(fk, i, v){
+  const name = fieldDef(fk).list[i], notes = {...(S.form.rec.item_notes || {})};
+  if(v.trim()) notes[name] = v.trim(); else delete notes[name];
+  S.form.rec.item_notes = notes; const id = S.form.rec.id;
+  debounce('f-notes', () => { if(S.form?.rec.id === id) fSave({item_notes: S.form.rec.item_notes}); }, 600);
+}
+async function fSign(on){
+  const c = S.form.cfg, patch = {[c.signBy]: on ? S.user.id : null, [c.signAt]: on ? new Date().toISOString() : null};
+  Object.assign(S.form.rec, patch); drawForm(); await fSave(patch); toast(on ? 'Signed off' : 'Sign-off removed');
+}
+async function fDelete(){
+  if(!confirm('Delete this report and its photos for good?')) return;
+  const F = S.form, paths = F.photos.map(p => p.path);
+  if(paths.length) await sb.storage.from(BUCKET).remove(paths);
+  await q(sb.from(F.cfg.table).delete().eq('id', F.rec.id), 'Report deleted');
+  closeForm();
+}
+
+// purchasing requests (stored as a list on the audit)
+const reqId = () => Math.random().toString(36).slice(2, 10);
+function fReqSave(){ const id = S.form.rec.id; debounce('f-req', () => { if(S.form?.rec.id === id) fSave({requests: S.form.rec.requests}); }, 600); }
+function fReqSet(i, k, v){ S.form.rec.requests[i][k] = v; fReqSave(); }
+async function fReqUrg(i, v){ const rq = S.form.rec.requests[i]; rq.urgency = rq.urgency === v ? null : v; drawForm(); await fSave({requests: S.form.rec.requests}); }
+async function fReqAdd(){ S.form.rec.requests = [...(S.form.rec.requests || []), {id: reqId()}]; drawForm(); await fSave({requests: S.form.rec.requests}); }
+async function fReqDel(i){
+  if(!confirm('Remove this request?')) return;
+  const rq = S.form.rec.requests[i], ph = S.form.photos.filter(p => p.kind === 'req-' + rq.id);
+  if(ph.length){ await sb.storage.from(BUCKET).remove(ph.map(p => p.path)); await sb.from(S.form.cfg.photoTable).delete().in('id', ph.map(p => p.id)); S.form.photos = S.form.photos.filter(p => !ph.includes(p)); }
+  S.form.rec.requests = S.form.rec.requests.filter((_, j) => j !== i); drawForm(); await fSave({requests: S.form.rec.requests});
+}
+async function fReqFromList(){
+  const r = S.form.rec, it = r.items || {}, have = new Set((r.requests || []).map(x => (x.product || '').toLowerCase()));
+  const add = [...CHEMS, ...SUPPLIES].filter(n => it[n] === 'order').map(n => ({id: reqId(), product: n, reason: 'Running low'}))
+    .concat(EQUIP.filter(n => EQ_ISSUE.includes(it[n])).map(n => ({id: reqId(), product: n, reason: EQ_OPTS.find(o => o[0]===it[n])[1] + ((r.item_notes || {})[n] ? ': ' + r.item_notes[n] : '')})))
+    .filter(x => !have.has(x.product.toLowerCase()));
+  r.requests = [...(r.requests || []), ...add]; drawForm(); await fSave({requests: r.requests});
+  toast(`Added ${add.length} ${plural(add.length,'request')}`);
+}
+
+// photos on reports (kept; they don't auto-delete)
+async function fPhotoAdd(input, kind){
+  const files = [...(input.files || [])]; if(!files.length) return;
+  const box = input.closest('.ph'); box?.classList.add('busy');
+  const F = S.form, rec = F.rec;
+  try{
+    for(const f of files){
+      const blob = await compressImage(f);
+      const path = `${F.cfg.table}/${rec.id}/${kind}-${Date.now()}-${Math.random().toString(36).slice(2,7)}.jpg`;
+      const {error} = await sb.storage.from(BUCKET).upload(path, blob, {contentType:'image/jpeg'});
+      if(error) throw error;
+      await q(sb.from(F.cfg.photoTable).insert({[F.cfg.fk]: rec.id, kind, path}));
+    }
+    await loadForm(); toast(files.length > 1 ? `${files.length} photos saved` : 'Photo saved');
+    if(S.tab === 'shop' && S.formOpen?.id === rec.id) drawForm();
+  }catch(e){ toast('Photo didn’t save: ' + (e.message || 'try again'), true); box?.classList.remove('busy'); input.value = ''; }
+}
+async function fPhotoDel(id){
+  const p = S.form.photos.find(x => x.id === id); if(!p || !confirm('Remove this photo?')) return;
+  await sb.storage.from(BUCKET).remove([p.path]);
+  await q(sb.from(S.form.cfg.photoTable).delete().eq('id', id), 'Photo removed');
+  S.form.photos = S.form.photos.filter(x => x.id !== id); drawForm();
+}
+
+// ── weekly audits ──
+function auditStats(a){
+  const it = a.items || {};
+  return {order: [...CHEMS, ...SUPPLIES].filter(n => it[n] === 'order'), issues: EQUIP.filter(n => EQ_ISSUE.includes(it[n])),
+    done: [...CHEMS, ...SUPPLIES, ...EQUIP].filter(n => it[n]).length, total: CHEMS.length + SUPPLIES.length + EQUIP.length};
+}
+function auditStatus(a){
+  if(a.approved_at) return {t:'Signed off', c:'green'};
+  const s = auditStats(a);
+  return s.done === s.total ? {t:'Needs sign-off', c:'amber'} : {t:`In progress ${s.done}/${s.total}`, c:'gold'};
+}
+async function loadAudits(){
+  S.audits = await q(sb.from('audits').select('id,location,audit_date,employee,items,requests,approved_at,created_at').in('location', locList()).order('audit_date', {ascending:false}).limit(150));
+}
+function drawAudits(){
+  const wk = weekStart(todayIn('oahu'));
+  const thisWeek = S.audits.filter(a => a.audit_date >= wk);
+  const locs = locList(), missing = locs.filter(l => !thisWeek.some(a => a.location === l));
+  $('#view').innerHTML = shopTabs() + `
+    ${missing.length ? `<p class="lede warn">No audit yet this week for ${missing.map(l => LOC_NAME[l]).join(' or ')}.</p>` : '<p class="lede">This week’s audit is in.</p>'}
+    <button class="btn btn-gold" onclick="newAudit()">Start weekly audit</button>
+    <div class="list" style="margin-top:16px">${S.audits.map(a => { const st = auditStatus(a), s = auditStats(a), n = (a.requests || []).length;
+      return `<button class="row" onclick="openForm('audit','${a.id}')">
+        <span class="row-bar" style="background:var(--${st.c})"></span>
+        <span class="row-main">
+          <span class="row-title">Week of ${new Date(weekStart(a.audit_date)+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span>
+          <span class="row-sub">${[fmtDate(a.audit_date), LOC_NAME[a.location], a.employee].filter(Boolean).map(esc).join('  ·  ')}</span>
+          <span class="row-sub ${s.order.length || s.issues.length ? 'warn' : ''}">${s.order.length} to order · ${s.issues.length} equipment ${plural(s.issues.length,'issue')}${n ? ` · ${n} ${plural(n,'request')}` : ''}</span>
+        </span>
+        <span class="row-end"><span class="pill pill-${st.c}">${st.t}</span></span>
+      </button>`; }).join('') || '<div class="empty">No audits yet.</div>'}</div>`;
+}
+function newAudit(){
+  sheet(`<h2>Weekly audit</h2><p class="sub">Chemicals, supplies, equipment and purchasing. It saves as you go.</p>
+    ${locPicker('na2-loc', S.profile.location || 'oahu')}
+    <label class="f" for="na2-emp">Employee completing audit</label><input id="na2-emp" list="team-names" value="${esc(S.profile.full_name || '')}">
+    ${teamDatalist()}
+    <div class="sheet-foot"><button class="btn btn-gold" onclick="createAudit(this)">Start</button></div>`);
+}
+async function createAudit(btn){
+  const loc = S.loc === 'both' ? val('na2-loc') : S.loc;
+  btn.disabled = true;
+  try{
+    const d = await q(sb.from('audits').insert({location: loc, audit_date: todayIn(loc), employee: val('na2-emp') || null}).select('id').single(), 'Audit started');
+    openForm('audit', d.id, 'chem');
+  }catch(e){ btn.disabled = false; }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CHECKS (owner/manager) — invoices billed to customers who pay by check
+// (e.g. Pulama Lanai), and the checks that paid them
+// ═══════════════════════════════════════════════════════════════
+S.chkAcct = null; S.chkSearch = ''; S.chkInv = []; S.chkChecks = []; S.ckEditing = null;
+const fmtDateY = d => { if(!d) return '—'; const t = new Date(d+'T12:00:00');
+  return t.toLocaleDateString('en-US', t.getFullYear() === new Date().getFullYear() ? {month:'short', day:'numeric'} : {month:'short', day:'numeric', year:'numeric'}); };
+
+async function loadChecksData(){
+  const locs = locList();
+  const [inv, chk] = await Promise.all([
+    q(sb.from('billed_invoices').select('*, accounts(name)').in('location', locs).order('invoice_date', {ascending:false}).limit(3000)),
+    q(sb.from('checks').select('*, accounts(name)').in('location', locs).order('check_date', {ascending:false}).limit(2000)),
+  ]);
+  S.chkInv = inv; S.chkChecks = chk;
+}
+
+async function renderChecks(){
+  if(!isMgmt()){ go('cars'); return; }
+  $('#view').innerHTML = '<div class="loading">Loading checks…</div>';
+  try{ await Promise.all([loadAccounts(), loadChecksData()]); }
+  catch(e){ $('#view').innerHTML = '<div class="empty">The Invoices tables aren’t set up yet. Run the checks setup file in Supabase (SQL Editor), then reopen this tab.</div>'; return; }
+  if(S.tab !== 'checks') return;
+  drawChecks();
+}
+
+function drawChecks(){
+  // top tabs: every commercial/fleet customer, plus anyone with invoices or checks
+  const ids = [...new Set([...S.accounts.filter(a => a.active && ['commercial','fleet'].includes(a.kind)).map(a => a.id),
+    ...[...S.chkInv, ...S.chkChecks].map(x => x.account_id)])];
+  const chips = ids.map(id => ({id, name: S.accounts.find(a => a.id === id)?.name || 'Unknown',
+    n: S.chkInv.filter(i => i.account_id === id && !i.check_id).length})).sort((a,b) => a.name.localeCompare(b.name));
+  if(!chips.length){
+    $('#view').innerHTML = `<div class="empty">No invoice customers yet. In Settings, add Pulama Lanai and your fleet customer under Dealers and customers (as Commercial or Fleet).
+      ${isMgmt() ? '<div style="margin-top:14px"><button class="btn btn-gold" onclick="go(\'settings\')">Open Settings</button></div>' : ''}</div>`;
+    return;
+  }
+  if(S.chkAcct !== 'all' && !chips.some(c => c.id === S.chkAcct)) S.chkAcct = chips[0].id;
+  if(S.chkAcct === 'all' && chips.length === 1) S.chkAcct = chips[0].id;
+  const byAcct = x => S.chkAcct === 'all' || x.account_id === S.chkAcct;
+  const inv = S.chkInv.filter(byAcct), chk = S.chkChecks.filter(byAcct);
+  const unpaid = inv.filter(i => !i.check_id);
+  const yr = todayIn('oahu').slice(0,4);
+  const recvYr = chk.filter(c => c.check_date.startsWith(yr)).reduce((a,c) => a + Number(c.amount), 0);
+  const notDep = chk.filter(c => !c.deposited);
+  const sumInv = list => list.reduce((a,i) => a + Number(i.amount), 0);
+
+
+  const s = S.chkSearch.trim().toLowerCase();
+  const invHit = i => !s || [i.invoice_no, i.description, i.accounts?.name, String(i.amount)].some(v => (v||'').toLowerCase().includes(s))
+    || (i.check_id && checkHit(S.chkChecks.find(c => c.id === i.check_id)));
+  const checkHit = c => !!c && (!s || [c.check_no, c.notes, c.accounts?.name, String(c.amount)].some(v => (v||'').toLowerCase().includes(s)));
+  const covers = {}; S.chkInv.forEach(i => { if(i.check_id) (covers[i.check_id] ||= []).push(i); });
+  const paidInv = inv.filter(i => i.check_id && invHit(i));
+  const chkShown = chk.filter(c => checkHit(c) || (covers[c.id]||[]).some(i => invHit(i)));
+
+  $('#view').innerHTML = `
+    <div class="toptabs">
+      ${chips.map(c => `<button class="toptab ${S.chkAcct===c.id?'on':''}" onclick="S.chkAcct='${c.id}';drawChecks()">${esc(c.name)}${c.n ? `<span class="c">${c.n}</span>` : ''}</button>`).join('')}
+      ${chips.length > 1 ? `<button class="toptab ${S.chkAcct==='all'?'on':''}" onclick="S.chkAcct='all';drawChecks()">All</button>` : ''}
+    </div>
+    <section class="owed">
+      <div class="owed-label">Billed, not paid yet${S.chkAcct==='all' ? '' : ' · '+esc(S.accounts.find(a => a.id===S.chkAcct)?.name || '')}</div>
+      <div class="owed-num num">${fmtMoney(sumInv(unpaid))}</div>
+      <div class="owed-sub">${unpaid.length} unpaid ${plural(unpaid.length,'invoice')} · ${fmtMoney(recvYr)} in checks received in ${yr}.</div>
+      ${notDep.length ? `<div class="owed-sub warn" style="margin-top:4px">${notDep.length} ${plural(notDep.length,'check')} (${fmtMoney(notDep.reduce((a,c)=>a+Number(c.amount),0))}) not marked deposited yet.</div>` : ''}
+    </section>
+    <div class="cash-btns">
+      <button class="btn btn-gold" onclick="openInvoice()">Add invoice</button>
+      <button class="btn" onclick="openCheckForm()">Log a check</button>
+    </div>
+    <div class="toolbar" style="margin-top:12px">
+      <input id="chk-search" type="search" placeholder="Search invoice #, check #, amount" value="${esc(S.chkSearch)}" oninput="S.chkSearch=this.value;drawChecksKeepFocus()">
+    </div>
+
+    <h2 class="h2">Not paid yet</h2>
+    <div class="list">${unpaid.filter(invHit).map(invRow).join('') || `<div class="empty">${s ? 'No unpaid invoices match.' : 'Nothing waiting. Add an invoice when you bill them.'}</div>`}</div>
+
+    <h2 class="h2">Checks received</h2>
+    <div class="list">${chkShown.map(c => checkRow(c, covers[c.id] || [])).join('') || `<div class="empty">${s ? 'No checks match.' : 'No checks logged yet.'}</div>`}</div>
+
+    ${paidInv.length ? `<details class="more" ${s ? 'open' : ''}><summary>Paid invoices (${paidInv.length})</summary>
+      <div class="list" style="margin-top:10px">${paidInv.map(invRow).join('')}</div></details>` : ''}`;
+}
+function drawChecksKeepFocus(){
+  const el = $('#chk-search'), pos = el?.selectionStart;
+  drawChecks();
+  const n = $('#chk-search'); if(n){ n.focus(); try{ n.setSelectionRange(pos, pos); }catch(e){} }
+}
+
+function invRow(i){
+  const c = i.check_id ? S.chkChecks.find(x => x.id === i.check_id) : null, age = daysSince(i.invoice_date);
+  return `<button class="row" onclick="openInvoice('${i.id}')">
+    <span class="row-bar" style="background:var(--${i.check_id ? 'green' : 'red'})"></span>
+    <span class="row-main">
+      <span class="row-title">${i.invoice_no ? 'Invoice #'+esc(i.invoice_no) : 'Invoice'}</span>
+      <span class="row-sub">${[i.accounts?.name, fmtDateY(i.invoice_date)].filter(Boolean).map(esc).join('  ·  ')}</span>
+      ${i.description ? `<span class="row-sub">${esc(i.description)}</span>` : ''}
+    </span>
+    <span class="row-end">
+      <span class="row-amt num">${fmtMoney(i.amount)}</span>
+      ${i.check_id ? `<span class="pill pill-green">Paid</span><span class="row-age">${c ? (c.check_no ? 'Check #'+esc(c.check_no) : 'Check')+', '+fmtDateY(c.check_date) : ''}</span>`
+        : `<span class="pill pill-red">Unpaid</span><span class="row-age ${age > 30 ? 'late' : ''}">${age} ${plural(age,'day')}</span>`}
+    </span>
+  </button>`;
+}
+
+function checkRow(c, covered){
+  const applied = covered.reduce((a,i) => a + Number(i.amount), 0);
+  const diff = Math.round((Number(c.amount) - applied) * 100) / 100;
+  const coverTxt = covered.length ? 'Paid ' + covered.map(i => i.invoice_no ? '#'+i.invoice_no : 'invoice').join(', ') : 'Not matched to any invoice';
+  return `<button class="row" onclick="openCheckForm('${c.id}')">
+    <span class="row-bar" style="background:var(--${c.deposited ? 'green' : 'amber'})"></span>
+    <span class="row-main">
+      <span class="row-title">${c.check_no ? 'Check #'+esc(c.check_no) : 'Check'}</span>
+      <span class="row-sub">${[c.accounts?.name, fmtDateY(c.check_date)].filter(Boolean).map(esc).join('  ·  ')}</span>
+      <span class="row-sub ${covered.length ? '' : 'warn'}">${esc(coverTxt)}</span>
+      ${covered.length && diff !== 0 ? `<span class="row-sub warn">${diff > 0 ? fmtMoney(diff)+' more than the invoices' : fmtMoney(-diff)+' short of the invoices'}</span>` : ''}
+    </span>
+    <span class="row-end">
+      <span class="row-amt num">${fmtMoney(c.amount)}</span>
+      <span class="pill pill-${c.deposited ? 'green' : 'amber'}">${c.deposited ? 'Deposited' : 'Not deposited'}</span>
+    </span>
+  </button>`;
+}
+
+function noAccountsSheet(){
+  sheet(`<h2>Add the customer first</h2><p class="sub" style="margin-top:12px">Add Pulama Lanai (or whoever pays by check) in Settings under Dealers and customers, as Commercial.</p>
+    <div class="sheet-foot"><button class="btn btn-gold" onclick="closeSheet();go('settings')">Open Settings</button></div>`);
+}
+function defaultAcct(){ return S.chkAcct !== 'all' ? S.chkAcct : (S.chkInv[0]?.account_id || S.accounts.find(a => a.kind === 'commercial' && a.active)?.id || null); }
+
+function openInvoice(id){
+  const i = id ? S.chkInv.find(x => x.id === id) : null;
+  const opts = accountOptions(i ? i.account_id : defaultAcct(), true);
+  if(!opts){ noAccountsSheet(); return; }
+  const c = i?.check_id ? S.chkChecks.find(x => x.id === i.check_id) : null;
+  sheet(`<h2>${i ? (i.invoice_no ? 'Invoice #'+esc(i.invoice_no) : 'Invoice') : 'Add invoice'}</h2>
+    <p class="sub">${i ? (i.check_id ? 'Paid.' : 'Not paid yet.') : 'An invoice you sent that will be paid by check.'}</p>
+    ${c ? `<div class="act"><div style="font-size:14px">Paid by ${c.check_no ? 'check #'+esc(c.check_no) : 'a check'} on ${fmtDateY(c.check_date)} (${fmtMoney(c.amount)}).</div>
+      <div class="inline" style="margin-top:10px"><button class="btn btn-sm" onclick="openCheckForm('${c.id}')">Open check</button><button class="btn btn-sm" onclick="unpayInvoice('${i.id}')">Mark unpaid</button></div></div>` : ''}
+    <label class="f" for="inv-acct">Customer</label><select id="inv-acct">${opts}</select>
+    <div class="grid2">
+      <div><label class="f" for="inv-num">Invoice #</label><input id="inv-num" value="${esc(i?.invoice_no || '')}"></div>
+      <div><label class="f" for="inv-amt">Amount</label><input id="inv-amt" inputmode="decimal" placeholder="$0" value="${i ? i.amount : ''}"></div>
+    </div>
+    <label class="f" for="inv-date">Invoice date</label><input id="inv-date" type="date" value="${i?.invoice_date || todayIn('oahu')}">
+    <label class="f" for="inv-desc">What it was for</label><textarea id="inv-desc" placeholder="March fleet wash, 12 vehicles">${esc(i?.description || '')}</textarea>
+    <div class="sheet-foot">
+      ${i ? `<button class="btn btn-danger" onclick="deleteInvoice('${i.id}')">Delete</button>` : ''}
+      <button class="btn btn-gold" onclick="saveInvoice(${i ? `'${i.id}'` : 'null'}, this)">${i ? 'Save changes' : 'Add invoice'}</button>
+    </div>`);
+}
+
+async function saveInvoice(id, btn){
+  const acct = S.accounts.find(a => a.id === val('inv-acct')), amount = numOrNull(val('inv-amt'));
+  if(!acct){ toast('Pick the customer.', true); return; }
+  if(!(amount > 0)){ toast('Enter the invoice amount.', true); return; }
+  const row = {account_id: acct.id, location: acct.location, invoice_no: val('inv-num') || null,
+    invoice_date: val('inv-date') || todayIn('oahu'), amount, description: val('inv-desc') || null};
+  btn.disabled = true;
+  try{
+    if(id) await q(sb.from('billed_invoices').update(row).eq('id', id), 'Invoice saved');
+    else await q(sb.from('billed_invoices').insert(row), 'Invoice added');
+    closeSheet(); renderChecks();
+  }catch(e){ btn.disabled = false; }
+}
+async function unpayInvoice(id){
+  await q(sb.from('billed_invoices').update({check_id: null}).eq('id', id), 'Marked unpaid');
+  closeSheet(); renderChecks();
+}
+async function deleteInvoice(id){
+  if(!confirm('Delete this invoice for good?')) return;
+  await q(sb.from('billed_invoices').delete().eq('id', id), 'Invoice deleted');
+  closeSheet(); renderChecks();
+}
+
+function openCheckForm(id){
+  const c = id ? S.chkChecks.find(x => x.id === id) : null;
+  const opts = accountOptions(c ? c.account_id : defaultAcct(), true);
+  if(!opts){ noAccountsSheet(); return; }
+  S.ckEditing = c;
+  sheet(`<h2>${c ? (c.check_no ? 'Check #'+esc(c.check_no) : 'Check') : 'Log a check'}</h2>
+    <p class="sub">Enter the check, then tick the invoices it paid.</p>
+    <label class="f" for="ck-acct">From</label><select id="ck-acct" onchange="drawCheckInvoices()">${opts}</select>
+    <div class="grid2">
+      <div><label class="f" for="ck-amt">Check amount</label><input id="ck-amt" inputmode="decimal" placeholder="$0" value="${c ? c.amount : ''}" oninput="ckSum()"></div>
+      <div><label class="f" for="ck-num">Check #</label><input id="ck-num" inputmode="numeric" value="${esc(c?.check_no || '')}"></div>
+    </div>
+    <div class="grid2">
+      <div><label class="f" for="ck-date">Date received</label><input id="ck-date" type="date" value="${c?.check_date || todayIn('oahu')}"></div>
+      <div><label class="f" for="ck-dep">Deposited?</label><select id="ck-dep"><option value="no" ${c?.deposited ? '' : 'selected'}>Not yet</option><option value="yes" ${c?.deposited ? 'selected' : ''}>Yes</option></select></div>
+    </div>
+    <label class="f">Invoices this check paid</label>
+    <div class="pick-box" id="ck-invs"></div>
+    <div class="msg num" id="ck-sum"></div>
+    <label class="f" for="ck-notes">Notes</label><input id="ck-notes" value="${esc(c?.notes || '')}" placeholder="Optional">
+    <div class="sheet-foot">
+      ${c ? `<button class="btn btn-danger" onclick="deleteCheck('${c.id}')">Delete</button>` : ''}
+      <button class="btn btn-gold" onclick="saveCheck(${c ? `'${c.id}'` : 'null'}, this)">${c ? 'Save changes' : 'Save check'}</button>
+    </div>`);
+  drawCheckInvoices();
+  if(!c) setTimeout(() => document.getElementById('ck-amt')?.focus(), 60);
+}
+
+function drawCheckInvoices(){
+  const acct = val('ck-acct'), c = S.ckEditing;
+  const list = S.chkInv.filter(i => i.account_id === acct && (!i.check_id || (c && i.check_id === c.id)))
+    .sort((a,b) => a.invoice_date.localeCompare(b.invoice_date));
+  $('#ck-invs').innerHTML = list.length ? list.map(i => `<label class="pick">
+      <input type="checkbox" value="${i.id}" data-amt="${i.amount}" ${c && i.check_id === c.id ? 'checked' : ''} onchange="ckSum()">
+      <span class="m">${i.invoice_no ? '#'+esc(i.invoice_no) : 'Invoice'} <span class="muted">· ${fmtDateY(i.invoice_date)}${i.description ? ' · '+esc(i.description) : ''}</span></span>
+      <span class="num">${fmtMoney(i.amount)}</span></label>`).join('')
+    : '<p class="muted" style="padding:12px 0;font-size:14px">No unpaid invoices for this customer. You can still save the check and match it later.</p>';
+  ckSum();
+}
+function ckSum(){
+  const boxes = [...document.querySelectorAll('#ck-invs input:checked')];
+  const picked = Math.round(boxes.reduce((a,b) => a + Number(b.dataset.amt), 0) * 100) / 100;
+  const amt = num(val('ck-amt')), el = $('#ck-sum'); if(!el) return;
+  if(!boxes.length){ el.className = 'msg'; el.textContent = 'No invoices ticked.'; return; }
+  const diff = Math.round((amt - picked) * 100) / 100;
+  el.className = 'msg num' + (diff === 0 ? '' : ' warn');
+  el.textContent = `Ticked ${boxes.length} ${plural(boxes.length,'invoice')}, ${fmtMoney(picked)}. ` +
+    (diff === 0 ? 'Matches the check.' : diff > 0 ? `Check is ${fmtMoney(diff)} more.` : `Check is ${fmtMoney(-diff)} short.`);
+}
+
+async function saveCheck(id, btn){
+  const acct = S.accounts.find(a => a.id === val('ck-acct')), amount = numOrNull(val('ck-amt'));
+  if(!acct){ toast('Pick who the check is from.', true); return; }
+  if(!(amount > 0)){ toast('Enter the check amount.', true); return; }
+  const row = {account_id: acct.id, location: acct.location, check_no: val('ck-num') || null,
+    check_date: val('ck-date') || todayIn('oahu'), amount, deposited: val('ck-dep') === 'yes', notes: val('ck-notes') || null};
+  const sel = [...document.querySelectorAll('#ck-invs input:checked')].map(b => b.value);
+  btn.disabled = true;
+  try{
+    let cid = id;
+    if(id) await q(sb.from('checks').update(row).eq('id', id));
+    else cid = (await q(sb.from('checks').insert(row).select('id').single())).id;
+    const dropped = S.chkInv.filter(i => id && i.check_id === id && !sel.includes(i.id)).map(i => i.id);
+    if(dropped.length) await q(sb.from('billed_invoices').update({check_id: null}).in('id', dropped));
+    if(sel.length) await q(sb.from('billed_invoices').update({check_id: cid}).in('id', sel));
+    toast(id ? 'Check saved' : sel.length ? `Check saved, ${sel.length} ${plural(sel.length,'invoice')} marked paid` : 'Check saved');
+    closeSheet(); renderChecks();
+  }catch(e){ btn.disabled = false; }
+}
+async function deleteCheck(id){
+  if(!confirm('Delete this check? Any invoices it paid go back to unpaid.')) return;
+  await q(sb.from('checks').delete().eq('id', id), 'Check deleted');
+  closeSheet(); renderChecks();
+}
+
+// ═══════════════════════════════════════════════════════════════
 // SETTINGS
 // ═══════════════════════════════════════════════════════════════
 async function renderSettings(){
@@ -984,12 +2276,12 @@ async function renderSettings(){
     <p class="lede">Signed in as ${esc(S.user.email)} (${esc(me.role)})</p>
 
     ${isMgmt() ? `
-    <h2 class="h2">Dealers and auction</h2>
+    <h2 class="h2">Dealers and customers</h2>
     <div class="panel">
       ${S.accounts.length ? S.accounts.map(a => `<div class="set-row ${a.active?'':'off'}">
         <div class="m">${esc(a.name)}<div class="s">${KIND_NAME[a.kind]}, ${LOC_NAME[a.location]}${a.active?'':', hidden'}</div></div>
         <button class="btn btn-sm" onclick="toggleAccount('${a.id}', ${!a.active})">${a.active ? 'Hide' : 'Show'}</button>
-      </div>`).join('') : '<p class="muted">None yet. Add each dealer and the auction below.</p>'}
+      </div>`).join('') : '<p class="muted">None yet. Add each dealer, the auction, and customers who pay by check (as Commercial).</p>'}
       <div class="addform">
         <input id="na-name" placeholder="Dealer or auction name" aria-label="Name">
         <select id="na-kind" aria-label="Type">${Object.entries(KIND_NAME).map(([k,v]) => `<option value="${k}">${v}</option>`).join('')}</select>
