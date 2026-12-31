@@ -311,6 +311,18 @@ details.edit summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--t
 #view.enter{animation:enter .22s ease-out}
 @keyframes enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){#view.enter,.allclear-ic{animation:none}}
+.lh-card{display:block;padding:16px 16px 12px}
+.lh-top{display:block;width:100%;text-align:left}
+.lh-k{display:block;font-size:14px;color:var(--text2)}
+.lh-num{display:block;font-size:44px;font-weight:600;letter-spacing:-.03em;line-height:1.1;color:var(--text);font-variant-numeric:tabular-nums}
+.lh-msg{display:block;font-size:14px;margin-top:2px}
+.lh-chart{display:block;width:100%;margin:12px 0 0;height:auto;overflow:visible}
+.lh-chart .lh-x text{fill:var(--text3);font-size:11px;font-family:var(--sans)}
+.lh-goal{fill:var(--gold);font-size:11px;font-family:var(--sans)}
+.lh-range{display:flex;align-items:center;gap:18px;margin-top:6px;font-size:14px}
+.lh-range button{color:var(--text3);font-weight:500;padding:4px 0}.lh-range button.on{color:var(--text)}
+.lh-avg{margin-left:auto;color:var(--text3);font-size:13px}
+.t-green{color:var(--green)}.t-amber,.t-gold{color:var(--amber)}.t-red{color:var(--red)}.t-blue{color:var(--blue)}.t-text3{color:var(--text3)}
 .dash-more{display:block;width:100%;margin:14px 0 4px;padding:14px;border:1px solid var(--line2);border-radius:var(--r);color:var(--text2);font-size:15px;font-weight:500;text-align:center}
 @media(min-width:700px){.kpis{grid-template-columns:repeat(3,1fr)}}
 .kpi{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:3px;min-width:0;text-align:left}
@@ -456,7 +468,7 @@ details.more summary{cursor:pointer;font-weight:600;font-size:16px;padding:6px 0
 const CONFIG = {
   url: 'https://wvasehkhaobnfxvreodt.supabase.co',
   key: 'sb_publishable_F-1hyfZi-ub_dxyszDqDVw_GHdnV826',
-  laborTarget: 30,
+  laborTarget: 25,
   serverEmail: true,
   square: true,        // invoices for customers set to "Square pay link" get one (needs the square-invoice function)   // Send button emails the PDF directly (needs the send-doc function in Supabase)
   pushKey: 'BDYi6DL6jD39gwOXMOyn3p6ri7PA4sCwQyr31o5ycJEmtbqdF2l9CntcDppOn0Nvh5onfWPuGgmgXjThnNkRXss',   // public key for phone notifications (safe to share)   // labor % goal: at or under = green, up to +5 = amber, above = red
@@ -1248,15 +1260,24 @@ async function renderToday(){
 
   const [ciL, labD, cars, docs, cps] = await Promise.all([
     loadCheckinList().catch(() => null),
-    m ? sb.from('labor_days').select('id,location,work_date,expected_revenue,actual_revenue,closed').in('location', locs).eq('work_date', today) : {data: []},
+    m ? sb.from('labor_days').select('id,location,work_date,expected_revenue,actual_revenue,closed').in('location', locs).gte('work_date', addDays(today, -30)).lt('work_date', addDays(today, 1)) : {data: []},
     m ? sb.from('vehicles').select('id,status,quote_amount,location').in('location', locs).in('status', ['done','picked_up','needs_quote']) : {data: []},
     m ? sb.from('documents').select('id,kind,number,status,total,doc_date,customer_name,accounts(name)').in('location', locs).in('status', ['approved','sent']).limit(300) : {data: []},
     m ? sb.from('complaints').select('id', {count:'exact', head:true}).in('location', locs).neq('status', 'resolved') : {count: 0},
   ]);
   if(S.tab !== 'today') return;
-  const days = labD.data || [];
-  const shifts = days.length ? ((await sb.from('labor_shifts').select('labor_day_id,hourly_rate,expected_hours,actual_hours').in('labor_day_id', days.map(d => d.id))).data || []) : [];
+  const allDays = labD.data || [], days = allDays.filter(d => d.work_date === today);
+  const shifts = allDays.length ? ((await sb.from('labor_shifts').select('labor_day_id,hourly_rate,expected_hours,actual_hours').in('labor_day_id', allDays.map(d => d.id))).data || []) : [];
   if(S.tab !== 'today') return;
+  // labor % per day (actuals when filled in, planned otherwise), both shops added together
+  const byDate = {};
+  allDays.forEach(d => {
+    const sh = shifts.filter(x => x.labor_day_id === d.id), act = sh.some(x => x.actual_hours != null) && d.actual_revenue != null;
+    const o = byDate[d.work_date] ||= {rev:0, lab:0};
+    o.rev += Number(act ? d.actual_revenue : d.expected_revenue) || 0;
+    sh.forEach(x => o.lab += (Number(act ? (x.actual_hours ?? 0) : x.expected_hours) || 0) * Number(x.hourly_rate));
+  });
+  S.laborSeries = Object.entries(byDate).filter(([, o]) => o.rev > 0).map(([d, o]) => ({d, pct: Math.round(o.lab / o.rev * 1000) / 10})).sort((a, b) => a.d < b.d ? -1 : 1);
 
   // labor today (actuals if filled, else planned)
   let rev = 0, lab = 0;
@@ -1305,12 +1326,8 @@ async function renderToday(){
     alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.2v.1"/></svg>'};
   const task = t => `<button class="task" onclick="${t.onclick}"><span class="task-ic tone-${t.tone}">${TI[t.icon]}</span><span class="task-t"><b>${t.title}</b>${t.sub ? `<small>${t.sub}</small>` : ''}</span><span class="task-go">›</span></button>`;
 
-  const ring = m ? (() => {
-    const cls = pctClass(pct), deg = pct == null ? 0 : Math.min(360, Math.round(pct / (CONFIG.laborTarget * 1.5) * 360));
-    const msg = pct == null ? (days.length ? 'Add expected revenue to see labor %' : 'No labor sheet yet today') : cls === 'green' ? 'Labor is on track' : cls === 'amber' ? 'Labor is a little high' : 'Labor is too high';
-    return `<button class="hero" onclick="go('labor')"><span class="ring ring-${cls || 'none'}" style="--deg:${deg}deg"><span>${pct == null ? '—' : Math.round(pct) + '%'}</span></span>
-      <span class="hero-t"><b>${msg}</b><small>Goal ${CONFIG.laborTarget}% or less${rev ? ` · ${fmtMoney(Math.round(rev))} revenue today` : ''}</small></span></button>`;
-  })() : '';
+  S.laborToday = pct; S.laborRevToday = rev; S.laborHasSheet = days.length > 0;
+  const ring = m ? `<div class="hero lh-card" id="labor-hero">${laborHeroHtml()}</div>` : '';
 
   const unpaid = dl.filter(d => d.kind === 'invoice' && d.status === 'sent'), unpaidT = unpaid.reduce((a, d) => a + Number(d.total), 0);
   const readyT = ready.reduce((a, c) => a + (Number(c.quote_amount) || 0), 0);
@@ -1332,6 +1349,41 @@ async function renderToday(){
     apptList + money;
   if(!T.length && S.todayHadTasks && localStorage.getItem('ops-clear') !== today){ localStorage.setItem('ops-clear', today); celebrate(); }
   S.todayHadTasks = T.length > 0;
+}
+
+function laborHeroHtml(){
+  const pct = S.laborToday, goal = CONFIG.laborTarget, cls = pctClass(pct);
+  const range = S.laborRange || 'week', today = todayIn(locList()[0]);
+  const since = range === 'week' ? addDays(weekStart(today), 0) : addDays(today, -29);
+  const pts = (S.laborSeries || []).filter(p => p.d >= since);
+  const diff = pct == null ? null : Math.round((goal - pct) * 10) / 10;
+  const msg = pct == null ? (S.laborHasSheet ? 'Add expected revenue on the labor sheet' : 'No labor sheet yet today')
+    : diff >= 0 ? `${diff} ${diff === 1 ? 'point' : 'points'} under your ${goal}% goal` : `${Math.abs(diff)} ${Math.abs(diff) === 1 ? 'point' : 'points'} over your ${goal}% goal`;
+  const avg = pts.length ? Math.round(pts.reduce((a, p) => a + p.pct, 0) / pts.length * 10) / 10 : null;
+  // chart
+  const W = 340, H = 120, padL = 4, padR = 4, top = 14, bot = 22;
+  const maxY = Math.max(goal * 1.6, ...pts.map(p => p.pct)) , y = v => top + (H - top - bot) * (1 - v / maxY);
+  const n = range === 'week' ? 7 : 30, x0 = range === 'week' ? weekStart(today) : addDays(today, -29);
+  const idx = d => Math.round((new Date(d + 'T12:00:00') - new Date(x0 + 'T12:00:00')) / 864e5);
+  const x = i => padL + (W - padL - padR) * (n === 1 ? .5 : i / (n - 1));
+  const col = {green:'var(--green)', amber:'var(--amber)', red:'var(--red)'}[pctClass(pts.length ? pts[pts.length-1].pct : pct)] || 'var(--gold)';
+  const line = pts.map(p => `${x(idx(p.d)).toFixed(1)},${y(Math.min(p.pct, maxY)).toFixed(1)}`).join(' ');
+  const last = pts[pts.length - 1];
+  const labels = range === 'week'
+    ? ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((t, i) => `<text x="${x(i).toFixed(1)}" y="${H - 4}" text-anchor="${i === 0 ? 'start' : i === 6 ? 'end' : 'middle'}">${addDays(x0, i) === today ? 'Today' : t}</text>`).join('')
+    : [0, 10, 20, 29].map(i => { const d = new Date(addDays(x0, i) + 'T12:00:00'); return `<text x="${x(i).toFixed(1)}" y="${H - 4}" text-anchor="${i === 0 ? 'start' : i === 29 ? 'end' : 'middle'}">${i === 29 ? 'Today' : d.toLocaleDateString('en-US', {month:'short', day:'numeric'})}</text>`; }).join('');
+  const chart = `<svg class="lh-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Labor percent by day, ${range === 'week' ? 'this week' : 'last 30 days'}, goal ${goal} percent">
+    <line x1="0" y1="${y(goal).toFixed(1)}" x2="${W}" y2="${y(goal).toFixed(1)}" stroke="var(--gold)" stroke-width="1" stroke-dasharray="3 4"/>
+    <text x="${W}" y="${(y(goal) - 5).toFixed(1)}" text-anchor="end" class="lh-goal">${goal}% goal</text>
+    ${pts.length > 1 ? `<polyline fill="none" stroke="${col}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${line}"/>` : ''}
+    ${pts.map(p => p === last ? '' : `<circle cx="${x(idx(p.d)).toFixed(1)}" cy="${y(Math.min(p.pct, maxY)).toFixed(1)}" r="2.5" fill="${pctClass(p.pct) === 'green' ? 'var(--green)' : pctClass(p.pct) === 'amber' ? 'var(--amber)' : 'var(--red)'}"/>`).join('')}
+    ${last ? `<circle cx="${x(idx(last.d)).toFixed(1)}" cy="${y(Math.min(last.pct, maxY)).toFixed(1)}" r="5" fill="${col}"/>` : ''}
+    <g class="lh-x">${labels}</g></svg>`;
+  return `<button class="lh-top" onclick="go('labor')"><span class="lh-k">Labor today</span>
+      <span class="lh-num ${cls}">${pct == null ? '—' : (Math.round(pct * 10) / 10) + '%'}</span>
+      <span class="lh-msg t-${cls === 'green' ? 'green' : cls ? cls : 'text3'}">${msg}</span></button>
+    ${chart}
+    <div class="lh-range"><button class="${range==='week'?'on':''}" onclick="S.laborRange='week';$('#labor-hero').innerHTML=laborHeroHtml()">Week</button><button class="${range==='month'?'on':''}" onclick="S.laborRange='month';$('#labor-hero').innerHTML=laborHeroHtml()">Month</button>${avg != null ? `<span class="lh-avg">Average ${avg}%</span>` : ''}</div>`;
 }
 
 async function renderDash(){
