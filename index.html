@@ -391,7 +391,8 @@ const CONFIG = {
   url: 'https://wvasehkhaobnfxvreodt.supabase.co',
   key: 'sb_publishable_F-1hyfZi-ub_dxyszDqDVw_GHdnV826',
   laborTarget: 30,
-  serverEmail: true,   // Send button emails the PDF directly (needs the send-doc function in Supabase)
+  serverEmail: true,
+  square: true,        // invoices for customers set to "Square pay link" get one (needs the square-invoice function)   // Send button emails the PDF directly (needs the send-doc function in Supabase)
   pushKey: 'BDYi6DL6jD39gwOXMOyn3p6ri7PA4sCwQyr31o5ycJEmtbqdF2l9CntcDppOn0Nvh5onfWPuGgmgXjThnNkRXss',   // public key for phone notifications (safe to share)   // labor % goal: at or under = green, up to +5 = amber, above = red
 };
 
@@ -2245,10 +2246,11 @@ function docActions(d){
   } else if(d.status === 'paid'){
     side = [b('Print / download', 'docPrint()'), b('Mark unpaid', 'docUnpay()')];
   }
+  const sqLine = d.square_url ? `<p class="msg" style="margin:6px 0 0">Square: ${d.square_status === 'PAID' ? 'paid online' : 'sent through Square'} · <a href="${esc(d.square_url)}" target="_blank" rel="noopener" style="color:var(--gold2)">open</a></p>` : '';
   const who2 = d.approved_at ? `<p class="msg" style="margin:8px 0 0">Approved by ${esc(who(d.approved_by))} · ${fmtStamp(d.approved_at)}${d.sent_at ? ` · sent ${fmtStamp(d.sent_at)}` : ''}${d.paid_at ? ` · paid ${fmtStamp(d.paid_at)}${d.paid_note ? ' (' + esc(d.paid_note) + ')' : ''}` : ''}</p>` : '';
   const hint = d.status === 'draft' ? '<p class="msg" style="margin:8px 0 0">Drafts can’t be sent. Approve it when it’s ready to go.</p>' : '';
   return `<div class="act">${main ? `<div style="display:flex">${main.replace('class="btn ', 'class="btn btn-block ')}</div>` : ''}
-    <div class="doc-side">${side.join('')}</div>${hint}${who2}</div>`;
+    <div class="doc-side">${side.join('')}</div>${hint}${who2}${sqLine}</div>`;
 }
 
 function drawDoc(){
@@ -2338,6 +2340,8 @@ async function docApprove(){
 async function docUnapprove(){
   const d = S.doc;
   if(d.status === 'sent' && !confirm('This was already sent to the customer. Move it back to draft to change it?')) return;
+  if(d.square_invoice_id && !confirm('This invoice already has a Square pay link with the old amount. After you change it, cancel the old one in Square and send again for a new link. Keep going?')) return;
+  if(d.square_invoice_id) await docSave({square_invoice_id: null, square_url: null, square_status: null});
   await docSave({status:'draft', approved_by: null, approved_at: null}, 'Back to draft'); drawDoc();
 }
 async function docSet(status){ await docSave({status}, 'Updated'); drawDoc(); }
@@ -2493,9 +2497,10 @@ function emailParts(d){
   const text = `${carText ? carText + '\n\n' : ''}${kind} ${d.number} is attached${cars.length ? '' : ` for ${fmtMoney(d.total)}`}.${d.kind === 'invoice' && d.due_date ? ` Payment is due ${fmtDateLong(d.due_date)}.` : ''}\n\nThank you,\n${S.profile.full_name ? S.profile.full_name + '\n' : ''}${biz}${ds.phone ? '\n' + ds.phone : ''}`;
   return {subject, text};
 }
-async function openSend(){
+async function openSend(pdfOnly){
   const d = S.doc, kind = DOC_KIND[d.kind];
   if(!['approved','sent','accepted','paid'].includes(d.status)){ toast('Approve it first.', true); return; }
+  if(!pdfOnly && wantsSquare(d)) return openSquareSend(d);
   sheet('<div class="loading">Making the PDF…</div>');
   try{ S.sendBlob = await docPdf(d); }catch(e){ closeSheet(); toast(e.message || 'PDF failed', true); return; }
   const {subject, text} = emailParts(d);
@@ -2511,13 +2516,55 @@ async function openSend(){
         : `<button class="btn btn-gold" onclick="doShare()">Open email with PDF</button>`}
     </div>`);
 }
+const wantsSquare = d => CONFIG.square && d.kind === 'invoice' && !!(S.accounts.find(a => a.id === d.account_id)?.square_pay);
+async function getPayLink(d){
+  if(d.square_url) return d.square_url;
+  const {data, error} = await sb.functions.invoke('square-invoice', {body: {doc_id: d.id}});
+  if(error){ let m = error.message; try{ m = (await error.context.json()).error || m; }catch(e){} throw new Error(m); }
+  d.square_url = data.url; return data.url;
+}
+async function bodyWithLink(d){
+  let body = $('#sd-body').value;
+  if($('#sd-sq')?.checked){
+    const url = await getPayLink(d);
+    if(!body.includes(url)) body = body.replace(/\s*$/, '') + `\n\nPay online: ${url}`;
+    $('#sd-body').value = body;
+  }
+  return body;
+}
+function openSquareSend(d){
+  const a = S.accounts.find(x => x.id === d.account_id) || {};
+  const to = a.square_email || (d.customer_emails || [])[0] || '';
+  const done = !!d.square_url;
+  sheet(`<h2>${done ? 'Sent through Square' : 'Send through Square'}</h2>
+    <p class="sub">${esc(custName(d))} · ${esc(d.number)} · ${fmtMoney(d.total)}</p>
+    ${done ? `<p>This invoice is already in Square. To send it again, use Square’s “Resend” on it.</p>
+      <p style="margin-top:8px"><a href="${esc(d.square_url)}" target="_blank" rel="noopener" style="color:var(--gold2)">Open the Square invoice</a></p>`
+      : `<p>Square emails it to <b>${esc(to || 'no email set')}</b> with a pay online link, the same as making it by hand in Square. When they pay, it turns Paid here by itself.</p>
+      ${to ? '' : '<p class="msg" style="color:var(--red)">Add their Square invoice email in Settings → Dealers and customers → Billing.</p>'}`}
+    <div class="sheet-foot">
+      <button class="btn" onclick="openSend(true)">Email the PDF instead</button>
+      ${done ? '' : `<button class="btn btn-gold" ${to ? '' : 'disabled'} onclick="doSquareSend(this)">Send through Square</button>`}
+    </div>`);
+}
+async function doSquareSend(btn){
+  const d = S.doc; btn.disabled = true; btn.textContent = 'Sending…';
+  try{
+    const {data, error} = await sb.functions.invoke('square-invoice', {body: {doc_id: d.id}});
+    if(error){ let m = error.message; try{ m = (await error.context.json()).error || m; }catch(e){} throw new Error(m); }
+    d.square_url = data.url;
+    if(d.status === 'approved'){ Object.assign(d, {status:'sent', sent_at: new Date().toISOString()}); await syncCars(d, 'invoice-sent'); }
+    closeSheet(); toast(`Square sent it to ${data.sent_to || 'the customer'}`); drawDoc();
+  }catch(e){ btn.disabled = false; btn.textContent = 'Send through Square'; toast('Didn’t send: ' + (e.message || e), true); }
+}
 const blobToB64 = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(String(f.result).split(',')[1]); f.readAsDataURL(b); });
 async function doSendServer(btn){
   const d = S.doc, to = splitEmails(val('sd-to'));
   if(!to.length){ toast('Add at least one email address.', true); return; }
   btn.disabled = true; btn.textContent = 'Sending…';
   try{
-    const {data, error} = await sb.functions.invoke('send-doc', {body: {doc_id: d.id, to, subject: val('sd-sub'), text: $('#sd-body').value,
+    const text = await bodyWithLink(d);
+    const {data, error} = await sb.functions.invoke('send-doc', {body: {doc_id: d.id, to, subject: val('sd-sub'), text,
       pdf_base64: await blobToB64(S.sendBlob), filename: pdfName(d)}});
     if(error){ let m = error.message; try{ m = (await error.context.json()).error || m; }catch(e){} throw new Error(m); }
     if(JSON.stringify(to) !== JSON.stringify(d.customer_emails || [])) await docSave({customer_emails: to});
@@ -2527,8 +2574,10 @@ async function doSendServer(btn){
   }catch(e){ btn.disabled = false; btn.textContent = 'Send now'; toast('Didn’t send: ' + (e.message || e), true); }
 }
 async function doShare(){
-  const d = S.doc, to = splitEmails(val('sd-to')), subject = val('sd-sub'), body = $('#sd-body').value;
+  const d = S.doc, to = splitEmails(val('sd-to')), subject = val('sd-sub');
   if(!to.length){ toast('Add at least one email address.', true); return; }
+  let body;
+  try{ body = await bodyWithLink(d); }catch(e){ toast('Square link failed: ' + (e.message || e), true); return; }
   const file = new File([S.sendBlob], pdfName(d), {type:'application/pdf'});
   try{ navigator.clipboard?.writeText(to.join(', ')).catch(() => {}); }catch(e){}
   if(navigator.canShare && navigator.canShare({files:[file]})){
@@ -2772,13 +2821,17 @@ async function openAcctBilling(id){
       <option value="invoice" ${quickKind(a)==='invoice'?'selected':''}>+ ${esc(a.name)} invoice (car, service, price)</option></select>
     <label class="f" for="ab-svc">Prefilled service (optional)</label>
     <input id="ab-svc" value="${esc(a.default_service || '')}" placeholder="e.g. Bio hazard">
+    <label class="f" for="ab-sq">Send invoices through Square?</label>
+    <select id="ab-sq"><option value="no" ${a.square_pay?'':'selected'}>No</option><option value="yes" ${a.square_pay?'selected':''}>Yes, Square emails them with a pay link</option></select>
+    <label class="f" for="ab-sqe">Square invoice email (the one email Square sends to)</label>
+    <input id="ab-sqe" type="email" autocapitalize="off" value="${esc(a.square_email || '')}" placeholder="invoices@dealer.com">
     <label class="f" for="ab-sk">Needs approval before sending?</label>
     <select id="ab-sk"><option value="no" ${a.skip_approval?'':'selected'}>Yes, someone approves first</option><option value="yes" ${a.skip_approval?'selected':''}>No, ready to send right away</option></select>
     <div class="sheet-foot"><button class="btn btn-gold" onclick="saveAcctBilling('${a.id}')">Save</button></div>`);
 }
 async function saveAcctBilling(id){
   await q(sb.from('accounts').update({emails: splitEmails(val('ab-em')), address: val('ab-ad') || null, delivery: val('ab-dl'),
-    default_service: val('ab-svc') || null, quick_kind: val('ab-qk') || null, skip_approval: val('ab-sk') === 'yes'}).eq('id', id), 'Saved');
+    default_service: val('ab-svc') || null, quick_kind: val('ab-qk') || null, skip_approval: val('ab-sk') === 'yes', square_pay: val('ab-sq') === 'yes', square_email: val('ab-sqe') || null}).eq('id', id), 'Saved');
   closeSheet(); renderSettings();
 }
 async function loadDocSettingsSummary(){
