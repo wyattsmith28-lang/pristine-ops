@@ -279,6 +279,10 @@ details.edit summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--t
 .hero-t b,.task-t b,.me-row b{display:block;font-size:16px;font-weight:600;color:var(--text)}
 .hero-t small,.task-t small,.me-row small{display:block;font-size:13px;color:var(--text2);margin-top:2px}
 .tasks{display:flex;flex-direction:column;gap:8px}
+.task.is-marked{opacity:.6}.task.is-marked b{text-decoration:line-through;text-decoration-color:var(--text3)}
+.ti-ic.tone-red,.ti-ic.tone-amber,.ti-ic.tone-blue{font-size:20px;font-weight:700}
+.ti-ic.tone-red{background:var(--red-lt);color:var(--red)}.ti-ic.tone-amber{background:var(--amber-lt);color:var(--amber)}.ti-ic.tone-blue{background:var(--blue-lt);color:var(--blue)}
+.appt-time{flex:none;width:74px;white-space:nowrap;font-size:14px;font-weight:600;color:var(--gold2);font-variant-numeric:tabular-nums}
 .task{display:flex;align-items:center;gap:13px;width:100%;padding:14px;background:var(--bg2);border:1px solid var(--line);border-radius:18px;text-align:left;transition:transform .12s ease,background .12s ease}
 .task:active,.hero:active,.me-row:active,.kpi:active{transform:scale(.98);background:var(--bg3)}
 .task-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
@@ -1272,7 +1276,9 @@ async function renderToday(){
     const open = days.filter(d => !d.closed);
     if(open.length && hr >= 16) add('labor', 'amber', 'Close out the labor sheet', 'Enter actual hours and revenue', `S.laborLoc='${open[0].location}';S.laborDate='${today}';go('labor')`);
   }
-  (S.appts || []).filter(a => !apptCheckin(a)).slice(0, 4).forEach(a => {
+  const needCi = (S.appts || []).filter(a => !apptCheckin(a) && !a.marked);
+  if(needCi.length) add('shop', 'gold', `Check in ${needCi.length} ${plural(needCi.length, 'appointment')}`, needCi.slice(0, 3).map(a => esc((a.customer_name || 'Customer').split(' ')[0])).join(' · '), needCi.length === 1 ? `openAppt('${needCi[0].id}')` : `document.getElementById('appts-today')?.scrollIntoView({behavior:'smooth'})`);
+  [].forEach(a => {
     const t = new Date(a.starts_at).toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit', timeZone: TZ[a.location]});
     add('shop', 'gold', `Check in ${esc(a.customer_name || 'customer')}`, `${t}${(() => { const i = apptInfo(a); const x = [i.ymm, i.svc].filter(Boolean).join(' · '); return x ? ' · ' + esc(x) : ''; })()}`, `fabGo('shop',()=>openNewCheckin('${a.id}'))`);
   });
@@ -1313,11 +1319,17 @@ async function renderToday(){
       <button class="kpi" onclick="S.carFilter='to_invoice';S.carSearch='';go('cars')"><span class="k">Ready to bill</span><span class="v num">${fmtMoney(readyT)}</span><span class="s">${ready.length} ${plural(ready.length, 'car')}</span></button>
     </div>` : '';
 
+  const ap = [...(S.appts || [])].sort((x, y) => new Date(x.starts_at) - new Date(y.starts_at));
+  const apptList = ap.length ? `<p class="today-label" id="appts-today">Today’s appointments · ${ap.length}</p><div class="tasks">${ap.map(a => {
+      const st = apptState(a), i = apptInfo(a);
+      const t = new Date(a.starts_at).toLocaleTimeString('en-US', {timeZone: TZ[a.location], hour:'numeric', minute:'2-digit'});
+      return `<button class="task appt ${a.marked ? 'is-marked' : ''}" onclick="openAppt('${a.id}')"><span class="appt-time">${esc(t)}</span><span class="task-t"><b>${esc(a.customer_name || 'Customer')}</b><small>${[i.ymm, i.svc].filter(Boolean).map(esc).join(' · ') || '&nbsp;'}</small></span><span class="pill pill-${st.tone}">${st.label}</span></button>`;
+    }).join('')}</div>` : '';
   $('#view').innerHTML = head + ring +
     `<p class="today-label">${T.length ? `Needs you · ${T.length}` : 'Needs you'}</p>` +
     (T.length ? `<div class="tasks">${T.map(task).join('')}</div>`
       : `<div class="allclear"><span class="allclear-ic">${TI.ok}</span><b>All caught up</b><small>Nothing needs you right now.</small></div>`) +
-    money;
+    apptList + money;
   if(!T.length && S.todayHadTasks && localStorage.getItem('ops-clear') !== today){ localStorage.setItem('ops-clear', today); celebrate(); }
   S.todayHadTasks = T.length > 0;
 }
@@ -1562,6 +1574,36 @@ function apptInfo(a){
   const svc = rest.replace(/\s*[|·•,;:/–—-]+\s*/g, ' · ').replace(/(\s·\s)+/g, ' · ').replace(/^\s*·\s*|\s*·\s*$/g, '').replace(/\s+/g, ' ').trim();
   return {ymm, svc: svc.length > 60 ? svc.slice(0, 57).trim() + '…' : svc, raw};
 }
+const APPT_MARK = {no_show:'No-show', cancelled:'Cancelled', rescheduled:'Rescheduled'};
+function apptState(a){   // orange = waiting, red = late, green = checked in, gray = marked
+  const ci = apptCheckin(a);
+  if(ci) return {ci, tone:'green', label:'Checked in'};
+  if(a.marked) return {tone:'text3', label: APPT_MARK[a.marked] || 'Marked'};
+  const late = Date.now() - new Date(a.starts_at) > 30*60000;
+  return late ? {tone:'red', label:'Late'} : {tone:'amber', label:'Check in'};
+}
+function openAppt(id){
+  const a = (S.appts || []).find(x => x.id === id); if(!a) return;
+  const st = apptState(a);
+  if(st.ci){ S.ciOpen = st.ci.id; S.ciStep = null; S.shopView = 'checkins'; closeSheet(); go('shop'); return; }
+  const i = apptInfo(a), t = new Date(a.starts_at).toLocaleTimeString('en-US', {timeZone: TZ[a.location], hour:'numeric', minute:'2-digit'});
+  sheet(`<h2>${esc(a.customer_name || 'Customer')}</h2>
+    <p class="sub">${esc(t)}${[i.ymm, i.svc].filter(Boolean).length ? ' · ' + [i.ymm, i.svc].filter(Boolean).map(esc).join(' · ') : ''}${a.phone ? ' · ' + esc(a.phone) : ''}</p>
+    ${a.marked ? `<p class="msg" style="margin:6px 0 12px">Marked <b>${esc(APPT_MARK[a.marked])}</b>${a.marked_by ? ' by ' + esc(who(a.marked_by)) : ''}${a.marked_at ? ' · ' + fmtStamp(a.marked_at) : ''}.</p>
+      <div class="sheet-foot"><button class="btn" onclick="markAppt('${a.id}', null)">Undo</button><button class="btn btn-gold" onclick="closeSheet();fabGo('shop',()=>openNewCheckin('${a.id}'))">They showed up: check in</button></div>`
+    : `<div class="me-list" style="margin-top:10px">
+        <button class="me-row" onclick="closeSheet();fabGo('shop',()=>openNewCheckin('${a.id}'))"><span class="ti-ic">${ICONS.shop}</span><span><b>Check in the car</b><small>Take the 8 before photos</small></span></button>
+        <button class="me-row" onclick="markAppt('${a.id}','no_show')"><span class="ti-ic tone-red">✕</span><span><b>No-show</b><small>They never came</small></span></button>
+        <button class="me-row" onclick="markAppt('${a.id}','cancelled')"><span class="ti-ic tone-amber">–</span><span><b>Cancelled</b><small>They called it off</small></span></button>
+        <button class="me-row" onclick="markAppt('${a.id}','rescheduled')"><span class="ti-ic tone-blue">↻</span><span><b>Rescheduled</b><small>Moved to another day</small></span></button>
+      </div>`}`);
+}
+async function markAppt(id, mark){
+  await q(sb.from('appointments').update({marked: mark, marked_by: mark ? S.user.id : null, marked_at: mark ? new Date().toISOString() : null}).eq('id', id),
+    mark ? `Marked ${APPT_MARK[mark].toLowerCase()}` : 'Mark removed');
+  const a = (S.appts || []).find(x => x.id === id); if(a) Object.assign(a, {marked: mark, marked_by: mark ? S.user.id : null, marked_at: mark ? new Date().toISOString() : null});
+  closeSheet(); go(S.tab === 'today' ? 'today' : 'shop');
+}
 const phoneDigits = p => (p || '').replace(/\D/g, '').slice(-10);
 function apptCheckin(a){   // linked, or a same-day check-in with the same phone or name
   if(a.checkin_id) return S.ciList.find(c => c.id === a.checkin_id) || {id: a.checkin_id};
@@ -1572,16 +1614,15 @@ function apptCheckin(a){   // linked, or a same-day check-in with the same phone
 }
 function apptsHtml(){
   const list = S.appts || []; if(!list.length) return '';
-  const left = list.filter(a => !apptCheckin(a)).length;
+  const left = list.filter(a => !apptCheckin(a) && !a.marked).length;
   return `<h2 class="h2" style="margin-top:4px">Today’s appointments <span class="muted">${left ? left + ' need' + (left === 1 ? 's' : '') + ' check-in' : 'all checked in'}</span></h2>
     <div class="list" style="margin-bottom:18px">${list.map(a => {
-      const ci = apptCheckin(a), t = new Date(a.starts_at).toLocaleTimeString('en-US', {timeZone: TZ[a.location], hour: 'numeric', minute: '2-digit'});
-      const late = !ci && Date.now() - new Date(a.starts_at) > 30*60000;
-      return `<button class="row" onclick="${ci ? `S.ciOpen='${ci.id}';S.ciStep=null;renderShop()` : `openNewCheckin('${a.id}')`}">
-        <span class="row-bar" style="background:var(--${ci ? 'green' : late ? 'red' : 'amber'})"></span>
+      const st = apptState(a), t = new Date(a.starts_at).toLocaleTimeString('en-US', {timeZone: TZ[a.location], hour: 'numeric', minute: '2-digit'});
+      return `<button class="row" onclick="openAppt('${a.id}')">
+        <span class="row-bar" style="background:var(--${st.tone})"></span>
         <span class="row-main"><span class="row-title">${esc(t)} · ${esc(a.customer_name || 'Customer')}</span>
           <span class="row-sub">${(() => { const i = apptInfo(a); return [i.ymm, i.svc, S.loc === 'both' ? LOC_NAME[a.location] : null].filter(Boolean).map(esc).join('  ·  '); })()}</span></span>
-        <span class="row-end"><span class="pill pill-${ci ? 'green' : late ? 'red' : 'amber'}">${ci ? 'Checked in' : 'Needs check-in'}</span></span>
+        <span class="row-end"><span class="pill pill-${st.tone}">${st.label === 'Check in' ? 'Needs check-in' : st.label}</span></span>
       </button>`; }).join('')}</div>`;
 }
 function drawCheckinList(){
