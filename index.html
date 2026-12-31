@@ -163,7 +163,7 @@ main{width:100%;max-width:920px;margin:0 auto;padding:18px 16px calc(env(safe-ar
 .seg button.on{background:var(--bg4);color:var(--text)}
 
 /* page headings */
-.h1{font-family:var(--serif);font-size:30px;line-height:1.1;letter-spacing:-.015em;margin-bottom:4px}
+.h1{font-family:var(--sans);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.025em;font-size:30px;line-height:1.1;letter-spacing:-.015em;margin-bottom:4px}
 .lede{color:var(--text2);font-size:14px;margin-bottom:18px}
 .h2{font-size:16px;font-weight:600;margin:28px 0 10px}
 .panel{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:16px}
@@ -171,7 +171,7 @@ main{width:100%;max-width:920px;margin:0 auto;padding:18px 16px calc(env(safe-ar
 /* owed hero */
 .owed{padding:4px 0 18px;border-bottom:1px solid var(--line);margin-bottom:16px}
 .owed-label{color:var(--text2);font-size:14px}
-.owed-num{font-family:var(--serif);font-size:56px;line-height:1.05;letter-spacing:-.02em;color:var(--gold2);margin:2px 0 6px}
+.owed-num{font-family:var(--sans);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.025em;font-size:56px;line-height:1.05;letter-spacing:-.02em;color:var(--gold2);margin:2px 0 6px}
 .owed-sub{color:var(--text2);font-size:14px;max-width:60ch}
 .owed-list{margin-top:14px;display:flex;flex-direction:column}
 .owed-row{display:flex;align-items:baseline;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
@@ -218,7 +218,7 @@ main{width:100%;max-width:920px;margin:0 auto;padding:18px 16px calc(env(safe-ar
 @keyframes up{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.sheet{animation:none}}
 .sheet-x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:99px;background:var(--bg3);font-size:20px;line-height:1;text-align:center;color:var(--text2)}
-.sheet h2{font-family:var(--serif);font-size:24px;font-weight:400;padding-right:40px;line-height:1.15}
+.sheet h2{font-family:var(--sans);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.025em;font-size:24px;font-weight:400;padding-right:40px;line-height:1.15}
 .sheet .sub{color:var(--text2);font-size:14px;margin-top:4px}
 .act{margin-top:18px;padding:14px;background:var(--bg2);border:1px solid var(--gold-mid);border-radius:12px}
 .act .f{margin-top:0}
@@ -239,7 +239,7 @@ details.edit summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--t
 .lab-col{padding:16px;background:var(--bg2)}
 .lab-col+.lab-col{border-left:1px solid var(--line)}
 .lab-col .k{color:var(--text2);font-size:14px}
-.lab-pct{font-family:var(--serif);font-size:46px;line-height:1.05;letter-spacing:-.02em;margin:2px 0 4px}
+.lab-pct{font-family:var(--sans);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.025em;font-size:46px;line-height:1.05;letter-spacing:-.02em;margin:2px 0 4px}
 .lab-pct.green{color:var(--green)}.lab-pct.amber{color:var(--amber)}.lab-pct.red{color:var(--red)}
 .lab-col .d{color:var(--text3);font-size:13px}
 .lab-target{font-size:13px;color:var(--text3);margin-bottom:16px}
@@ -265,7 +265,7 @@ details.edit summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--t
 button.kpi:hover{border-color:var(--line2)}
 .kpi.wide{grid-column:1/-1}
 .kpi .k{font-size:13px;color:var(--text2)}
-.kpi .v{font-family:var(--serif);font-size:32px;line-height:1.1;letter-spacing:-.01em}
+.kpi .v{font-family:var(--sans);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.025em;font-size:28px;line-height:1.1;letter-spacing:-.01em}
 .kpi.wide .v{font-size:52px}
 .kpi .s{font-size:12px;color:var(--text3)}
 .kpi .s.t-red{color:var(--red)}.kpi .s.t-green{color:var(--green)}
@@ -284,10 +284,10 @@ details.more summary{cursor:pointer;font-weight:600;font-size:16px;padding:6px 0
 
 /* cash */
 .month-nav{display:flex;align-items:center;gap:8px;margin-bottom:14px}
-.month-nav .lbl{font-family:var(--serif);font-size:26px;flex:1}
+.month-nav .lbl{font-family:var(--sans);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.025em;font-size:26px;flex:1}
 .month-nav button{width:40px;height:40px;border-radius:99px;background:var(--bg3);font-size:18px;text-align:center}
 .month-nav button:disabled{opacity:.3}
-.cash-net{font-family:var(--serif);font-size:52px;line-height:1.05;letter-spacing:-.02em}
+.cash-net{font-family:var(--sans);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.025em;font-size:52px;line-height:1.05;letter-spacing:-.02em}
 .cash-split{display:flex;gap:18px;margin:6px 0 16px;font-size:14px;color:var(--text2)}
 .cash-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 .day-h{font-size:13px;color:var(--text3);margin:18px 0 6px}
