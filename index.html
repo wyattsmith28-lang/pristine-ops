@@ -1272,7 +1272,7 @@ async function renderToday(){
   }
   (S.appts || []).filter(a => !apptCheckin(a)).slice(0, 4).forEach(a => {
     const t = new Date(a.starts_at).toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit', timeZone: TZ[a.location]});
-    add('shop', 'gold', `Check in ${esc(a.customer_name || 'customer')}`, `${t}${a.service ? ' · ' + esc(a.service) : ''} · 8 before photos`, `fabGo('shop',()=>openNewCheckin('${a.id}'))`);
+    add('shop', 'gold', `Check in ${esc(a.customer_name || 'customer')}`, `${t}${(() => { const i = apptInfo(a); const x = [i.ymm, i.svc].filter(Boolean).join(' · '); return x ? ' · ' + esc(x) : ''; })()}`, `fabGo('shop',()=>openNewCheckin('${a.id}'))`);
   });
   const ciAll = S.ciList || [];
   const appr = ciAll.filter(c => ciStatus(c).t === 'Needs approval');
@@ -1525,11 +1525,40 @@ function shopTabs(){
 function shopTab(k){ S.shopView = k; S.ciOpen = null; S.formOpen = null; rememberCi(); rememberForm(); renderShop(); }
 
 // ── check-in list ──
+// Ask the server to pull fresh GoHighLevel appointments (at most every 3 minutes), then redraw if anything changed
+function syncGhl(){
+  if(S.ghlSyncing || Date.now() - (S.lastGhlSync || 0) < 180000) return;
+  S.ghlSyncing = true; S.lastGhlSync = Date.now();
+  sb.functions.invoke('ghl-sync', {body: {}}).then(({data}) => {
+    const n = (data?.results || []).reduce((a, r) => a + (r.appointments || 0) + (r.removed || 0), 0);
+    if(n && S.tab === 'today') renderToday();
+    else if(n && S.tab === 'shop' && S.shopView === 'checkins' && !S.ciOpen && !S.formOpen) renderShop();
+  }).catch(() => {}).finally(() => { S.ghlSyncing = false; });
+}
 async function loadCheckinList(){
+  syncGhl();
   S.ciList = await q(sb.from('checkins').select('*').in('location', locList()).order('created_at', {ascending:false}).limit(250));
   const locs = locList(), from = new Date(Date.now() - 36*3600000).toISOString(), to = new Date(Date.now() + 36*3600000).toISOString();
   const {data} = await sb.from('appointments').select('*').in('location', locs).eq('status', 'scheduled').gte('starts_at', from).lt('starts_at', to).order('starts_at');
   S.appts = (data || []).filter(a => todayIn(a.location) === new Intl.DateTimeFormat('en-CA', {timeZone: TZ[a.location]}).format(new Date(a.starts_at)));
+}
+// GHL titles are typed every which way ("Kekoa Alana 2019 Tacoma Full INT $250", "Full detail - Mia", …).
+// The name and phone come from the GHL contact; from the free text we only pull a car and a short service.
+function apptInfo(a){
+  const raw = String(a.service || '').replace(/\s+/g, ' ').trim();
+  let rest = ' ' + raw + ' ';
+  const nameParts = (a.customer_name || '').trim().split(/\s+/).filter(w => w.length > 1);
+  if(nameParts.length) rest = rest.replace(new RegExp('\\b(' + nameParts.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\b', 'gi'), ' ');
+  rest = rest.replace(/\$\s?\d[\d,]*(\.\d\d)?/g, ' ').replace(/\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b/g, ' ');
+  const STOP = /^(full|int|interior|exterior|ext|detail|details|detailing|ceramic|coating|wash|polish|wax|paint|correction|tint|ppf|headlight|headlights|bio|hazard|biohazard|recon|basic|premium|express|maintenance|mini|deluxe|package|pkg|and|with|plus|\+)$/i;
+  const m = rest.match(/\b(19[5-9]\d|20[0-4]\d)\s+([A-Za-z][\w-]*(?:\s+[A-Za-z0-9][\w-]*){0,2})/);
+  let ymm = '';
+  if(m){
+    const words = []; for(const w of m[2].split(/\s+/)){ if(STOP.test(w) || words.length >= 3) break; words.push(w); }
+    if(words.length){ ymm = m[1] + ' ' + words.join(' '); rest = rest.replace(ymm, ' '); }
+  }
+  const svc = rest.replace(/\s*[|·•,;:/–—-]+\s*/g, ' · ').replace(/(\s·\s)+/g, ' · ').replace(/^\s*·\s*|\s*·\s*$/g, '').replace(/\s+/g, ' ').trim();
+  return {ymm, svc: svc.length > 60 ? svc.slice(0, 57).trim() + '…' : svc, raw};
 }
 const phoneDigits = p => (p || '').replace(/\D/g, '').slice(-10);
 function apptCheckin(a){   // linked, or a same-day check-in with the same phone or name
@@ -1549,7 +1578,7 @@ function apptsHtml(){
       return `<button class="row" onclick="${ci ? `S.ciOpen='${ci.id}';S.ciStep=null;renderShop()` : `openNewCheckin('${a.id}')`}">
         <span class="row-bar" style="background:var(--${ci ? 'green' : late ? 'red' : 'amber'})"></span>
         <span class="row-main"><span class="row-title">${esc(t)} · ${esc(a.customer_name || 'Customer')}</span>
-          <span class="row-sub">${[a.service, a.phone, S.loc === 'both' ? LOC_NAME[a.location] : null].filter(Boolean).map(esc).join('  ·  ')}</span></span>
+          <span class="row-sub">${(() => { const i = apptInfo(a); return [i.ymm, i.svc, S.loc === 'both' ? LOC_NAME[a.location] : null].filter(Boolean).map(esc).join('  ·  '); })()}</span></span>
         <span class="row-end"><span class="pill pill-${ci ? 'green' : late ? 'red' : 'amber'}">${ci ? 'Checked in' : 'Needs check-in'}</span></span>
       </button>`; }).join('')}</div>`;
 }
@@ -1614,13 +1643,14 @@ function openNewCheckin(apptId){
     <p class="sub">${a ? 'From the GoHighLevel appointment. Check the details, then take the 8 before photos.' : 'Fill this in, then take the 8 before photos.'}</p>
     <label class="f" for="nci-cust">Customer name</label><input id="nci-cust" autocomplete="off" value="${esc(a?.customer_name || '')}">
     <label class="f" for="nci-phone">Customer phone</label><input id="nci-phone" type="tel" placeholder="Optional" value="${esc(a?.phone || '')}">
-    <label class="f" for="nci-ymm">Year, make, model</label><input id="nci-ymm" placeholder="2021 Toyota Tacoma">
+    <label class="f" for="nci-ymm">Year, make, model</label><input id="nci-ymm" placeholder="2021 Toyota Tacoma" value="${esc(a ? apptInfo(a).ymm : '')}">
     <div class="grid2">
       <div><label class="f" for="nci-plate">License plate</label><input id="nci-plate" autocapitalize="characters"></div>
       <div><label class="f" for="nci-tech">Technician</label><input id="nci-tech" list="team-names" value="${esc(S.profile.full_name || '')}"></div>
     </div>
     ${teamDatalist()}
-    <label class="f" for="nci-svc">Service purchased</label><input id="nci-svc" placeholder="Full detail, ceramic coating…" value="${esc(a?.service || '')}">
+    <label class="f" for="nci-svc">Service purchased</label><input id="nci-svc" placeholder="Full detail, ceramic coating…" value="${esc(a ? apptInfo(a).svc : '')}">
+    ${a?.service ? `<p class="msg" style="margin-top:6px">GoHighLevel said: “${esc(a.service.slice(0, 160))}”. Fix anything above that looks off.</p>` : ''}
     ${a ? '' : locPicker('nci-loc', S.profile.location || 'oahu')}
     <div class="sheet-foot"><button class="btn btn-gold" onclick="createCheckin(this)">Start check-in</button></div>`);
   setTimeout(() => document.getElementById(a ? 'nci-ymm' : 'nci-cust')?.focus(), 60);
