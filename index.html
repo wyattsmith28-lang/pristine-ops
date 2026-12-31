@@ -129,6 +129,16 @@ label.f{display:block;font-size:13px;color:var(--text2);margin:14px 0 6px}
 .ck-issue{margin-top:10px;padding-left:10px;border-left:2px solid var(--amber)}
 .req{margin-bottom:10px}
 .req-head{display:flex;align-items:center;justify-content:space-between;font-weight:600}
+.doc-side{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.doc-side .btn{flex:1 1 auto}
+.line{padding:12px}
+.line textarea{min-height:54px}
+.line-nums{display:grid;grid-template-columns:70px 1fr 1fr;gap:8px}
+.line-nums .f{margin-top:8px}
+.line-nums .lt .num{padding:11px 0;font-weight:600;text-align:right}
+.line textarea:disabled,.line input:disabled,#view input:disabled,#view select:disabled,#view textarea:disabled{opacity:.75}
+.tot{display:flex;justify-content:space-between;padding:4px 0;font-size:14px;color:var(--text2)}
+.tot.big{font-size:18px;font-weight:700;color:var(--text);border-top:1px solid var(--line);margin-top:6px;padding-top:10px}
 .lightbox{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
 .lightbox img{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px}
 main{width:100%;max-width:920px;margin:0 auto;padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 96px)}
@@ -379,7 +389,8 @@ details.more summary{cursor:pointer;font-weight:600;font-size:16px;padding:6px 0
 const CONFIG = {
   url: 'https://wvasehkhaobnfxvreodt.supabase.co',
   key: 'sb_publishable_F-1hyfZi-ub_dxyszDqDVw_GHdnV826',
-  laborTarget: 30,   // labor % goal: at or under = green, up to +5 = amber, above = red
+  laborTarget: 30,
+  pushKey: 'BDYi6DL6jD39gwOXMOyn3p6ri7PA4sCwQyr31o5ycJEmtbqdF2l9CntcDppOn0Nvh5onfWPuGgmgXjThnNkRXss',   // public key for phone notifications (safe to share)   // labor % goal: at or under = green, up to +5 = amber, above = red
 };
 
 // ── constants ──────────────────────────────────────────────────
@@ -421,7 +432,7 @@ const TABS = [
   {id:'cars', label:'Cars'},
   {id:'shop', label:'Shop'},
   {id:'labor', label:'Labor', mgmt:true},
-  {id:'checks', label:'Invoices', mgmt:true},
+  {id:'checks', label:'Billing', mgmt:true},
   {id:'cash', label:'Cash'},
   {id:'settings', label:'Settings', railOnly:true},
 ];
@@ -549,6 +560,8 @@ async function startApp(){
   drawShell();
   subscribe();
   photoCleanup().catch(() => {});
+  const want = new URLSearchParams(location.search).get('go');
+  if(want){ S.tab = want; if(want === 'shop'){ S.formOpen = null; S.ciOpen = null; S.shopView = 'checkins'; } history.replaceState(null, '', location.pathname); }
   go(TABS.find(t => t.id === S.tab && (!t.mgmt || isMgmt())) ? S.tab : 'cars');
 }
 
@@ -738,11 +751,15 @@ function actionArea(c){
   const one = (label, status) => `<div class="act"><button class="btn btn-gold btn-block" onclick="setStatus('${c.id}','${status}')">${label}</button></div>`;
   switch(c.status){
     case 'needs_quote': return `<div class="act"><label class="f" for="q-amt">Quote</label>
-      <div class="inline"><input id="q-amt" inputmode="decimal" placeholder="$0"><button class="btn btn-gold" onclick="saveQuote('${c.id}')">Save quote</button></div></div>`;
-    case 'quoted': return one('Start work', 'in_shop');
+      <div class="inline"><input id="q-amt" inputmode="decimal" placeholder="$0"><button class="btn btn-gold" onclick="saveQuote('${c.id}')">Save quote</button></div>
+      ${isMgmt() ? `<button class="btn btn-block" style="margin-top:8px" onclick="newDocFromCar('${c.id}','quote')">Make a quote PDF instead</button>` : ''}</div>`;
+    case 'quoted': return `<div class="act"><button class="btn btn-gold btn-block" onclick="setStatus('${c.id}','in_shop')">Start work</button>
+      ${isMgmt() ? `<button class="btn btn-block" style="margin-top:8px" onclick="newDocFromCar('${c.id}','quote')">Make a quote PDF</button>` : ''}</div>`;
     case 'in_shop': return one('Mark done', 'done');
-    case 'done': case 'picked_up': return `<div class="act"><label class="f" for="inv-no">Square invoice #</label>
-      <div class="inline"><input id="inv-no" placeholder="Optional" value="${esc(c.square_invoice_no||'')}"><button class="btn btn-gold" onclick="markInvoiced('${c.id}')">Mark invoiced</button></div></div>`;
+    case 'done': case 'picked_up': return `<div class="act">
+      ${isMgmt() ? `<button class="btn btn-gold btn-block" onclick="newDocFromCar('${c.id}','invoice')">Make an invoice</button>
+      <label class="f">Or, if you invoiced it in Square or Zoho</label>` : '<label class="f" for="inv-no">Invoice #</label>'}
+      <div class="inline"><input id="inv-no" placeholder="Invoice # (optional)" value="${esc(c.square_invoice_no||'')}"><button class="btn ${isMgmt() ? '' : 'btn-gold'}" onclick="markInvoiced('${c.id}')">Mark invoiced</button></div></div>`;
     case 'invoiced': return `<div class="act"><label class="f">How did they pay?</label>
       <div class="inline"><button class="btn btn-gold" style="flex:1" onclick="markPaid('${c.id}',false)">Square or check</button><button class="btn" style="flex:1" onclick="markPaid('${c.id}',true)">Cash</button></div></div>`;
     default: return '';
@@ -1125,11 +1142,11 @@ async function renderDash(){
   const r1 = n => Math.round(n*10)/10;
 
   // Billed invoices still waiting on a check (Checks tab). Skipped quietly if that table isn't set up yet.
-  const {data: waitInv} = await sb.from('billed_invoices').select('amount,invoice_date').in('location', locs).is('check_id', null);
+  const {data: waitInv} = await sb.from('documents').select('total,doc_date').in('location', locs).eq('kind', 'invoice').eq('status', 'sent');
   if(S.tab !== 'dash') return;
   const wait = waitInv || [];
-  const waitTotal = wait.reduce((a,i) => a + Number(i.amount), 0);
-  const waitOldest = wait.length ? Math.max(...wait.map(i => daysSince(i.invoice_date))) : 0;
+  const waitTotal = wait.reduce((a,i) => a + Number(i.total), 0);
+  const waitOldest = wait.length ? Math.max(...wait.map(i => daysSince(i.doc_date))) : 0;
 
   // Shop: open complaints + recent check-ins waiting for approval (skipped quietly if not set up yet)
   const [cpRes, ciRes] = await Promise.all([
@@ -1190,7 +1207,7 @@ async function renderDash(){
         <span class="s">${r1(cur.hrs)} hours worked</span>
         ${prevRph!=null ? `<span class="s">${fmtMoney(Math.round(prevRph))} ${S.dashWeek===0?'same days last week':'the week before'}</span>` : ''}
       </div>
-      <button class="kpi" onclick="go('checks')">
+      <button class="kpi" onclick="S.billView='invoices';S.docOpen=null;go('checks')">
         <span class="k">Unpaid invoices</span>
         <span class="v num">${fmtMoney(waitTotal)}</span>
         <span class="s">${wait.length} ${plural(wait.length,'invoice')}${wait.length ? ` · oldest ${waitOldest} ${plural(waitOldest,'day')}` : ''}</span>
@@ -1281,6 +1298,31 @@ function shopTab(k){ S.shopView = k; S.ciOpen = null; S.formOpen = null; remembe
 // ── check-in list ──
 async function loadCheckinList(){
   S.ciList = await q(sb.from('checkins').select('*').in('location', locList()).order('created_at', {ascending:false}).limit(250));
+  const locs = locList(), from = new Date(Date.now() - 36*3600000).toISOString(), to = new Date(Date.now() + 36*3600000).toISOString();
+  const {data} = await sb.from('appointments').select('*').in('location', locs).eq('status', 'scheduled').gte('starts_at', from).lt('starts_at', to).order('starts_at');
+  S.appts = (data || []).filter(a => todayIn(a.location) === new Intl.DateTimeFormat('en-CA', {timeZone: TZ[a.location]}).format(new Date(a.starts_at)));
+}
+const phoneDigits = p => (p || '').replace(/\D/g, '').slice(-10);
+function apptCheckin(a){   // linked, or a same-day check-in with the same phone or name
+  if(a.checkin_id) return S.ciList.find(c => c.id === a.checkin_id) || {id: a.checkin_id};
+  const day = todayIn(a.location);
+  return S.ciList.find(c => c.location === a.location && todayIn(c.location) === new Intl.DateTimeFormat('en-CA', {timeZone: TZ[c.location]}).format(new Date(c.created_at)) &&
+    ((phoneDigits(a.phone) && phoneDigits(c.customer_phone) === phoneDigits(a.phone)) ||
+     (a.customer_name && c.customer_name && a.customer_name.trim().toLowerCase() === c.customer_name.trim().toLowerCase())));
+}
+function apptsHtml(){
+  const list = S.appts || []; if(!list.length) return '';
+  const left = list.filter(a => !apptCheckin(a)).length;
+  return `<h2 class="h2" style="margin-top:4px">Today’s appointments <span class="muted">${left ? left + ' need' + (left === 1 ? 's' : '') + ' check-in' : 'all checked in'}</span></h2>
+    <div class="list" style="margin-bottom:18px">${list.map(a => {
+      const ci = apptCheckin(a), t = new Date(a.starts_at).toLocaleTimeString('en-US', {timeZone: TZ[a.location], hour: 'numeric', minute: '2-digit'});
+      const late = !ci && Date.now() - new Date(a.starts_at) > 30*60000;
+      return `<button class="row" onclick="${ci ? `S.ciOpen='${ci.id}';S.ciStep=null;renderShop()` : `openNewCheckin('${a.id}')`}">
+        <span class="row-bar" style="background:var(--${ci ? 'green' : late ? 'red' : 'amber'})"></span>
+        <span class="row-main"><span class="row-title">${esc(t)} · ${esc(a.customer_name || 'Customer')}</span>
+          <span class="row-sub">${[a.service, a.phone, S.loc === 'both' ? LOC_NAME[a.location] : null].filter(Boolean).map(esc).join('  ·  ')}</span></span>
+        <span class="row-end"><span class="pill pill-${ci ? 'green' : late ? 'red' : 'amber'}">${ci ? 'Checked in' : 'Needs check-in'}</span></span>
+      </button>`; }).join('')}</div>`;
 }
 function drawCheckinList(){
   const s = S.ciSearch.trim().toLowerCase();
@@ -1292,6 +1334,8 @@ function drawCheckinList(){
       <button class="btn btn-gold" onclick="openNewCheckin()">New check-in</button>
     </div>
     ${waiting && isMgmt() ? `<p class="lede warn">${waiting} ${plural(waiting,'check-in')} waiting for your approval.</p>` : ''}
+    ${s ? '' : apptsHtml()}
+    ${S.appts?.length && !s ? '<h2 class="h2" style="margin-top:0">Check-ins</h2>' : ''}
     <div class="list">${list.map(ciRow).join('') || `<div class="empty">${s ? 'No check-ins match.' : 'No check-ins yet. Tap New check-in when a car comes in.'}</div>`}</div>`;
 }
 function ciRow(c){
@@ -1316,21 +1360,23 @@ function locPicker(id, sel){
   return S.loc === 'both' ? `<label class="f" for="${id}">Shop</label><select id="${id}">${['oahu','tucson'].map(l => `<option value="${l}" ${l===sel?'selected':''}>${LOC_NAME[l]}</option>`).join('')}</select>` : '';
 }
 
-function openNewCheckin(){
+function openNewCheckin(apptId){
+  const a = apptId ? (S.appts || []).find(x => x.id === apptId) : null;
+  S.newCiAppt = a ? a.id : null;
   sheet(`<h2>New check-in</h2>
-    <p class="sub">Fill this in, then take the 8 before photos.</p>
-    <label class="f" for="nci-cust">Customer name</label><input id="nci-cust" autocomplete="off">
-    <label class="f" for="nci-phone">Customer phone</label><input id="nci-phone" type="tel" placeholder="Optional">
+    <p class="sub">${a ? 'From the GoHighLevel appointment. Check the details, then take the 8 before photos.' : 'Fill this in, then take the 8 before photos.'}</p>
+    <label class="f" for="nci-cust">Customer name</label><input id="nci-cust" autocomplete="off" value="${esc(a?.customer_name || '')}">
+    <label class="f" for="nci-phone">Customer phone</label><input id="nci-phone" type="tel" placeholder="Optional" value="${esc(a?.phone || '')}">
     <label class="f" for="nci-ymm">Year, make, model</label><input id="nci-ymm" placeholder="2021 Toyota Tacoma">
     <div class="grid2">
       <div><label class="f" for="nci-plate">License plate</label><input id="nci-plate" autocapitalize="characters"></div>
       <div><label class="f" for="nci-tech">Technician</label><input id="nci-tech" list="team-names" value="${esc(S.profile.full_name || '')}"></div>
     </div>
     ${teamDatalist()}
-    <label class="f" for="nci-svc">Service purchased</label><input id="nci-svc" placeholder="Full detail, ceramic coating…">
-    ${locPicker('nci-loc', S.profile.location || 'oahu')}
+    <label class="f" for="nci-svc">Service purchased</label><input id="nci-svc" placeholder="Full detail, ceramic coating…" value="${esc(a?.service || '')}">
+    ${a ? '' : locPicker('nci-loc', S.profile.location || 'oahu')}
     <div class="sheet-foot"><button class="btn btn-gold" onclick="createCheckin(this)">Start check-in</button></div>`);
-  setTimeout(() => document.getElementById('nci-cust')?.focus(), 60);
+  setTimeout(() => document.getElementById(a ? 'nci-ymm' : 'nci-cust')?.focus(), 60);
 }
 async function createCheckin(btn){
   const cust = val('nci-cust'), ymm = val('nci-ymm');
@@ -1338,10 +1384,13 @@ async function createCheckin(btn){
   if(!ymm){ toast('Enter the year, make and model.', true); return; }
   btn.disabled = true;
   try{
+    const appt = S.newCiAppt ? (S.appts || []).find(x => x.id === S.newCiAppt) : null;
     const d = await q(sb.from('checkins').insert({
-      location: S.loc === 'both' ? val('nci-loc') : S.loc, customer_name: cust, customer_phone: val('nci-phone') || null,
+      location: appt ? appt.location : S.loc === 'both' ? val('nci-loc') : S.loc, customer_name: cust, customer_phone: val('nci-phone') || null,
       ymm, plate: val('nci-plate').toUpperCase() || null, tech_name: val('nci-tech') || null, service: val('nci-svc') || null,
     }).select('id').single(), 'Check-in started');
+    if(appt) await sb.from('appointments').update({checkin_id: d.id}).eq('id', appt.id);
+    S.newCiAppt = null;
     closeSheet(); S.ciOpen = d.id; S.ciStep = 'before'; S.shopView = 'checkins'; renderShop();
   }catch(e){ btn.disabled = false; }
 }
@@ -2016,190 +2065,492 @@ async function createAudit(btn){
 }
 
 // ═══════════════════════════════════════════════════════════════
-// CHECKS (owner/manager) — invoices billed to customers who pay by check
-// (e.g. Pulama Lanai), and the checks that paid them
+// BILLING (owner/manager) — quotes, invoices and payments.
+// Everything starts as a Draft. Nothing is emailed until you tap Email it.
 // ═══════════════════════════════════════════════════════════════
-S.chkAcct = null; S.chkSearch = ''; S.chkInv = []; S.chkChecks = []; S.ckEditing = null;
+S.billView = 'quotes'; S.docOpen = null; S.doc = null; S.docs = []; S.chkChecks = []; S.docSettings = {};
+S.billCust = 'all'; S.billStatus = 'all'; S.billSearch = ''; S.payCust = 'all';
+try{ const bv = JSON.parse(localStorage.getItem('ops-doc') || 'null'); if(bv?.id){ S.docOpen = bv.id; S.billView = bv.view || 'quotes'; } }catch(e){}
+function rememberDoc(){ try{ if(S.docOpen) localStorage.setItem('ops-doc', JSON.stringify({id:S.docOpen, view:S.billView})); else localStorage.removeItem('ops-doc'); }catch(e){} }
+
+const DOC_KIND = {quote:'Quote', invoice:'Invoice'};
+const DOC_STATUS = {draft:{t:'Draft',c:'text3'}, approved:{t:'Approved',c:'blue'}, sent:{t:'Sent',c:'amber'},
+  accepted:{t:'Accepted',c:'green'}, paid:{t:'Paid',c:'green'}, void:{t:'Void',c:'text3'}};
+const lineId = () => Math.random().toString(36).slice(2, 10);
+const custName = d => d.accounts?.name || d.customer_name || 'No customer yet';
+const lineTotal = l => (Number(l.qty) || 0) * (Number(l.price) || 0);
+function docTotals(d){
+  const sub = Math.round((d.lines || []).reduce((a, l) => a + lineTotal(l), 0) * 100) / 100;
+  const tax = Math.round(sub * (Number(d.tax_rate) || 0)) / 100;
+  return {sub, tax, total: Math.round((sub + tax) * 100) / 100};
+}
+function docStatus(d){
+  if(d.kind === 'invoice' && d.status === 'sent')
+    return d.due_date && d.due_date < todayIn(d.location) ? {t:'Overdue', c:'red'} : {t:'Unpaid', c:'amber'};
+  return DOC_STATUS[d.status] || DOC_STATUS.draft;
+}
+const plusDays = (d, n) => addDays(d, n);
 const fmtDateY = d => { if(!d) return '—'; const t = new Date(d+'T12:00:00');
   return t.toLocaleDateString('en-US', t.getFullYear() === new Date().getFullYear() ? {month:'short', day:'numeric'} : {month:'short', day:'numeric', year:'numeric'}); };
 
-async function loadChecksData(){
+async function loadBilling(){
   const locs = locList();
-  const [inv, chk] = await Promise.all([
-    q(sb.from('billed_invoices').select('*, accounts(name)').in('location', locs).order('invoice_date', {ascending:false}).limit(3000)),
-    q(sb.from('checks').select('*, accounts(name)').in('location', locs).order('check_date', {ascending:false}).limit(2000)),
+  const [docs, chk, ds] = await Promise.all([
+    q(sb.from('documents').select('*, accounts(name,emails,address,delivery)').in('location', locs).order('created_at', {ascending:false}).limit(1500)),
+    q(sb.from('checks').select('*, accounts(name)').in('location', locs).order('check_date', {ascending:false}).limit(1000)),
+    q(sb.from('doc_settings').select('*')),
   ]);
-  S.chkInv = inv; S.chkChecks = chk;
+  S.docs = docs; S.chkChecks = chk; S.docSettings = Object.fromEntries(ds.map(x => [x.location, x]));
 }
 
 async function renderChecks(){
   if(!isMgmt()){ go('cars'); return; }
-  $('#view').innerHTML = '<div class="loading">Loading checks…</div>';
-  try{ await Promise.all([loadAccounts(), loadChecksData()]); }
-  catch(e){ $('#view').innerHTML = '<div class="empty">The Invoices tables aren’t set up yet. Run the checks setup file in Supabase (SQL Editor), then reopen this tab.</div>'; return; }
+  $('#view').innerHTML = '<div class="loading">Loading…</div>';
+  try{ await Promise.all([loadAccounts(), loadBilling(), loadCars().catch(() => {})]); }
+  catch(e){ $('#view').innerHTML = '<div class="empty">Quotes and invoices aren’t set up yet. Run docs-setup.sql in Supabase (SQL Editor), then reopen this tab.</div>'; return; }
   if(S.tab !== 'checks') return;
-  drawChecks();
-}
-
-function drawChecks(){
-  // top tabs: every commercial/fleet customer, plus anyone with invoices or checks
-  const ids = [...new Set([...S.accounts.filter(a => a.active && ['commercial','fleet'].includes(a.kind)).map(a => a.id),
-    ...[...S.chkInv, ...S.chkChecks].map(x => x.account_id)])];
-  const chips = ids.map(id => ({id, name: S.accounts.find(a => a.id === id)?.name || 'Unknown',
-    n: S.chkInv.filter(i => i.account_id === id && !i.check_id).length})).sort((a,b) => a.name.localeCompare(b.name));
-  if(!chips.length){
-    $('#view').innerHTML = `<div class="empty">No invoice customers yet. In Settings, add Pulama Lanai and your fleet customer under Dealers and customers (as Commercial or Fleet).
-      ${isMgmt() ? '<div style="margin-top:14px"><button class="btn btn-gold" onclick="go(\'settings\')">Open Settings</button></div>' : ''}</div>`;
-    return;
+  if(S.docOpen){
+    const d = S.docs.find(x => x.id === S.docOpen) || await q(sb.from('documents').select('*, accounts(name,emails,address,delivery)').eq('id', S.docOpen).maybeSingle());
+    if(d){ S.doc = d; drawDoc(); return; }
+    S.docOpen = null; rememberDoc();
   }
-  if(S.chkAcct !== 'all' && !chips.some(c => c.id === S.chkAcct)) S.chkAcct = chips[0].id;
-  if(S.chkAcct === 'all' && chips.length === 1) S.chkAcct = chips[0].id;
-  const byAcct = x => S.chkAcct === 'all' || x.account_id === S.chkAcct;
-  const inv = S.chkInv.filter(byAcct), chk = S.chkChecks.filter(byAcct);
-  const unpaid = inv.filter(i => !i.check_id);
-  const yr = todayIn('oahu').slice(0,4);
-  const recvYr = chk.filter(c => c.check_date.startsWith(yr)).reduce((a,c) => a + Number(c.amount), 0);
-  const notDep = chk.filter(c => !c.deposited);
-  const sumInv = list => list.reduce((a,i) => a + Number(i.amount), 0);
-
-
-  const s = S.chkSearch.trim().toLowerCase();
-  const invHit = i => !s || [i.invoice_no, i.description, i.accounts?.name, String(i.amount)].some(v => (v||'').toLowerCase().includes(s))
-    || (i.check_id && checkHit(S.chkChecks.find(c => c.id === i.check_id)));
-  const checkHit = c => !!c && (!s || [c.check_no, c.notes, c.accounts?.name, String(c.amount)].some(v => (v||'').toLowerCase().includes(s)));
-  const covers = {}; S.chkInv.forEach(i => { if(i.check_id) (covers[i.check_id] ||= []).push(i); });
-  const paidInv = inv.filter(i => i.check_id && invHit(i));
-  const chkShown = chk.filter(c => checkHit(c) || (covers[c.id]||[]).some(i => invHit(i)));
-
-  $('#view').innerHTML = `
-    <div class="toptabs">
-      ${chips.map(c => `<button class="toptab ${S.chkAcct===c.id?'on':''}" onclick="S.chkAcct='${c.id}';drawChecks()">${esc(c.name)}${c.n ? `<span class="c">${c.n}</span>` : ''}</button>`).join('')}
-      ${chips.length > 1 ? `<button class="toptab ${S.chkAcct==='all'?'on':''}" onclick="S.chkAcct='all';drawChecks()">All</button>` : ''}
-    </div>
-    <section class="owed">
-      <div class="owed-label">Billed, not paid yet${S.chkAcct==='all' ? '' : ' · '+esc(S.accounts.find(a => a.id===S.chkAcct)?.name || '')}</div>
-      <div class="owed-num num">${fmtMoney(sumInv(unpaid))}</div>
-      <div class="owed-sub">${unpaid.length} unpaid ${plural(unpaid.length,'invoice')} · ${fmtMoney(recvYr)} in checks received in ${yr}.</div>
-      ${notDep.length ? `<div class="owed-sub warn" style="margin-top:4px">${notDep.length} ${plural(notDep.length,'check')} (${fmtMoney(notDep.reduce((a,c)=>a+Number(c.amount),0))}) not marked deposited yet.</div>` : ''}
-    </section>
-    <div class="cash-btns">
-      <button class="btn btn-gold" onclick="openInvoice()">Add invoice</button>
-      <button class="btn" onclick="openCheckForm()">Log a check</button>
-    </div>
-    <div class="toolbar" style="margin-top:12px">
-      <input id="chk-search" type="search" placeholder="Search invoice #, check #, amount" value="${esc(S.chkSearch)}" oninput="S.chkSearch=this.value;drawChecksKeepFocus()">
-    </div>
-
-    <h2 class="h2">Not paid yet</h2>
-    <div class="list">${unpaid.filter(invHit).map(invRow).join('') || `<div class="empty">${s ? 'No unpaid invoices match.' : 'Nothing waiting. Add an invoice when you bill them.'}</div>`}</div>
-
-    <h2 class="h2">Checks received</h2>
-    <div class="list">${chkShown.map(c => checkRow(c, covers[c.id] || [])).join('') || `<div class="empty">${s ? 'No checks match.' : 'No checks logged yet.'}</div>`}</div>
-
-    ${paidInv.length ? `<details class="more" ${s ? 'open' : ''}><summary>Paid invoices (${paidInv.length})</summary>
-      <div class="list" style="margin-top:10px">${paidInv.map(invRow).join('')}</div></details>` : ''}`;
+  drawBilling();
 }
-function drawChecksKeepFocus(){
-  const el = $('#chk-search'), pos = el?.selectionStart;
-  drawChecks();
-  const n = $('#chk-search'); if(n){ n.focus(); try{ n.setSelectionRange(pos, pos); }catch(e){} }
+function billTabs(){
+  const unpaid = S.docs.filter(d => d.kind === 'invoice' && d.status === 'sent').length;
+  const drafts = S.docs.filter(d => d.kind === 'quote' && ['draft','approved'].includes(d.status)).length;
+  return `<div class="toptabs">${[['quotes','Quotes', drafts], ['invoices','Invoices', unpaid], ['payments','Payments', 0]].map(([k, l, n]) =>
+    `<button class="toptab ${S.billView===k?'on':''}" onclick="billTab('${k}')">${l}${n ? `<span class="c">${n}</span>` : ''}</button>`).join('')}</div>`;
 }
+function billTab(k){ S.billView = k; S.billStatus = 'all'; S.docOpen = null; rememberDoc(); drawBilling(); window.scrollTo(0,0); }
+function drawBilling(){ if(S.billView === 'payments') drawPayments(); else drawDocList(S.billView === 'quotes' ? 'quote' : 'invoice'); }
 
-function invRow(i){
-  const c = i.check_id ? S.chkChecks.find(x => x.id === i.check_id) : null, age = daysSince(i.invoice_date);
-  return `<button class="row" onclick="openInvoice('${i.id}')">
-    <span class="row-bar" style="background:var(--${i.check_id ? 'green' : 'red'})"></span>
+// ── lists ──
+function docRow(d){
+  const st = docStatus(d), first = (d.lines || [])[0];
+  const more = (d.lines || []).length > 1 ? ` + ${(d.lines.length - 1)} more` : '';
+  return `<button class="row" onclick="openDoc('${d.id}')">
+    <span class="row-bar" style="background:var(--${st.c==='text3'?'bg4':st.c})"></span>
     <span class="row-main">
-      <span class="row-title">${i.invoice_no ? 'Invoice #'+esc(i.invoice_no) : 'Invoice'}</span>
-      <span class="row-sub">${[i.accounts?.name, fmtDateY(i.invoice_date)].filter(Boolean).map(esc).join('  ·  ')}</span>
-      ${i.description ? `<span class="row-sub">${esc(i.description)}</span>` : ''}
+      <span class="row-title">${esc(d.number || '')} · ${esc(custName(d))}</span>
+      <span class="row-sub">${first ? esc((first.desc || '').split('\n')[0]) + more : 'No line items yet'}</span>
+      <span class="row-sub">${fmtDateY(d.doc_date)}${d.due_date && d.kind==='invoice' ? ' · due ' + fmtDateY(d.due_date) : ''}${S.loc==='both' ? ' · ' + LOC_NAME[d.location] : ''}</span>
     </span>
-    <span class="row-end">
-      <span class="row-amt num">${fmtMoney(i.amount)}</span>
-      ${i.check_id ? `<span class="pill pill-green">Paid</span><span class="row-age">${c ? (c.check_no ? 'Check #'+esc(c.check_no) : 'Check')+', '+fmtDateY(c.check_date) : ''}</span>`
-        : `<span class="pill pill-red">Unpaid</span><span class="row-age ${age > 30 ? 'late' : ''}">${age} ${plural(age,'day')}</span>`}
-    </span>
+    <span class="row-end"><span class="row-amt num">${fmtMoney(d.total)}</span><span class="pill pill-${st.c}">${st.t}</span></span>
   </button>`;
 }
+function drawDocList(kind){
+  const all = S.docs.filter(d => d.kind === kind);
+  const chips = kind === 'quote'
+    ? [['all','All'], ['draft','Draft'], ['approved','Approved'], ['sent','Sent'], ['accepted','Accepted']]
+    : [['all','All'], ['draft','Draft'], ['approved','Approved'], ['sent','Unpaid'], ['paid','Paid']];
+  const custIds = [...new Set(all.map(d => d.account_id || 'oneoff'))];
+  const byCust = d => S.billCust === 'all' || (S.billCust === 'oneoff' ? !d.account_id : d.account_id === S.billCust);
+  const s = S.billSearch.trim().toLowerCase();
+  const list = all.filter(byCust).filter(d => S.billStatus === 'all' || d.status === S.billStatus)
+    .filter(d => !s || [d.number, custName(d), ...(d.lines || []).map(l => l.desc), String(d.total)].some(v => (v || '').toLowerCase().includes(s)));
+  const scoped = all.filter(byCust);
+  const unpaid = scoped.filter(d => d.status === 'sent'), overdue = unpaid.filter(d => docStatus(d).t === 'Overdue');
+  const waiting = scoped.filter(d => d.status === 'draft').length, ready = scoped.filter(d => d.status === 'approved').length;
+  const sum = a => a.reduce((x, d) => x + Number(d.total || 0), 0);
+  $('#view').innerHTML = billTabs() + `
+    <section class="owed" style="padding-bottom:14px">
+      ${kind === 'invoice' ? `<div class="owed-label">Unpaid invoices</div><div class="owed-num num">${fmtMoney(sum(unpaid))}</div>
+        <div class="owed-sub">${unpaid.length} sent and not paid${overdue.length ? ` · <span class="t-red">${fmtMoney(sum(overdue))} overdue</span>` : ''}${waiting || ready ? ` · ${waiting} draft, ${ready} approved to send` : ''}</div>`
+      : `<div class="owed-label">Quotes</div><div class="owed-sub" style="margin-top:4px">${waiting} draft (waiting on approval) · ${ready} approved, not sent yet</div>`}
+    </section>
+    <div class="toolbar">
+      <select id="bill-cust" onchange="S.billCust=this.value;drawBilling()" aria-label="Customer" style="flex:1">
+        <option value="all">All customers</option>
+        ${custIds.map(id => id === 'oneoff' ? `<option value="oneoff" ${S.billCust==='oneoff'?'selected':''}>One-time customers</option>`
+          : `<option value="${id}" ${S.billCust===id?'selected':''}>${esc(S.accounts.find(a => a.id === id)?.name || 'Unknown')}</option>`).join('')}
+      </select>
+      <button class="btn btn-gold" onclick="newDoc('${kind}')">New ${kind}</button>
+    </div>
+    <div class="chips">${chips.map(([k, l]) => `<button class="chip ${S.billStatus===k?'on':''}" onclick="S.billStatus='${k}';drawBilling()">${l}<span class="c">${k==='all' ? scoped.length : scoped.filter(d => d.status===k).length}</span></button>`).join('')}</div>
+    <div class="toolbar"><input id="bill-search" type="search" placeholder="Search number, customer, car, amount" value="${esc(S.billSearch)}" oninput="S.billSearch=this.value;keepFocus('bill-search',drawBilling)"></div>
+    <div class="list">${list.map(docRow).join('') || `<div class="empty">${s ? 'Nothing matches.' : `No ${kind}s here yet. Tap New ${kind}.`}</div>`}</div>`;
+}
 
+// ── create ──
+async function newDoc(kind, preset){
+  if(!Object.keys(S.docSettings).length){ const ds0 = await q(sb.from('doc_settings').select('*')); S.docSettings = Object.fromEntries(ds0.map(x => [x.location, x])); }
+  const loc = preset?.location || (S.loc === 'both' ? (S.profile.location || 'oahu') : S.loc);
+  const ds = S.docSettings[loc] || {};
+  const acct = preset?.account_id ? S.accounts.find(a => a.id === preset.account_id) : (S.billCust !== 'all' && S.billCust !== 'oneoff' ? S.accounts.find(a => a.id === S.billCust) : null);
+  const row = {kind, location: acct?.location || loc, account_id: acct?.id || null, customer_emails: acct?.emails || [],
+    customer_address: acct?.address || null, tax_rate: Number(ds.tax_rate) || 0,
+    due_date: kind === 'invoice' ? plusDays(todayIn(loc), Number(ds.due_days) || 30) : plusDays(todayIn(loc), 30),
+    notes: (kind === 'quote' ? ds.quote_terms : ds.invoice_terms) || null,
+    lines: preset?.lines || [{id: lineId(), desc: '', qty: 1, price: null}], vehicle_ids: preset?.vehicle_ids || [], from_quote: preset?.from_quote || null};
+  const d = await q(sb.from('documents').insert(row).select('*, accounts(name,emails,address,delivery)').single(), `${DOC_KIND[kind]} draft started`);
+  S.docs.unshift(d); S.doc = d; S.docOpen = d.id; S.billView = kind === 'quote' ? 'quotes' : 'invoices'; rememberDoc();
+  if(S.tab !== 'checks'){ S.tab = 'checks'; go('checks'); } else { drawDoc(); window.scrollTo(0,0); }
+}
+function vehLine(c){
+  const desc = [c.year_make_model || 'Vehicle', c.stock_no && 'Stock #' + c.stock_no, c.vin_last6 && 'VIN ' + c.vin_last6].filter(Boolean).join(' · ')
+    + (c.service ? '\n' + c.service : '');
+  return {id: lineId(), desc, qty: 1, price: c.quote_amount != null ? Number(c.quote_amount) : null, vehicle_id: c.id};
+}
+async function newDocFromCar(carId, kind){
+  const c = S.cars.find(x => x.id === carId); if(!c) return;
+  closeSheet();
+  await newDoc(kind, {account_id: c.account_id, location: c.location, lines: [vehLine(c)], vehicle_ids: [c.id]});
+}
+
+// ── editor ──
+function openDoc(id){ S.docOpen = id; S.doc = S.docs.find(d => d.id === id); rememberDoc(); drawDoc(); window.scrollTo(0,0); }
+function closeDoc(){ S.docOpen = null; S.doc = null; rememberDoc(); drawBilling(); window.scrollTo(0,0); }
+async function docSave(patch, msg){
+  const d = S.doc; Object.assign(d, patch);
+  if(patch.lines){ d.vehicle_ids = [...new Set(d.lines.map(l => l.vehicle_id).filter(Boolean))]; patch.vehicle_ids = d.vehicle_ids; }
+  const r = await q(sb.from('documents').update(patch).eq('id', d.id).select('subtotal,tax,total,number').single(), msg);
+  Object.assign(d, r);
+  const i = S.docs.findIndex(x => x.id === d.id); if(i >= 0) S.docs[i] = d;
+}
+function docDeb(patch){ Object.assign(S.doc, patch); const id = S.doc.id; drawTotals(); debounce('doc-' + Object.keys(patch).join(','), () => { if(S.doc?.id === id) docSave(patch); }, 600); }
+function linesDeb(){ const id = S.doc.id; drawTotals(); debounce('doc-lines', () => { if(S.doc?.id === id) docSave({lines: S.doc.lines}); }, 600); }
+function drawTotals(){
+  const el = document.getElementById('doc-totals'); if(!el) return;
+  const t = docTotals(S.doc);
+  el.innerHTML = `<div class="tot"><span>Subtotal</span><span class="num">${fmtMoney(t.sub)}</span></div>
+    ${Number(S.doc.tax_rate) ? `<div class="tot"><span>Tax (${Number(S.doc.tax_rate)}%)</span><span class="num">${fmtMoney(t.tax)}</span></div>` : ''}
+    <div class="tot big"><span>Total</span><span class="num">${fmtMoney(t.total)}</span></div>`;
+  document.querySelectorAll('[data-lt]').forEach(n => { const l = S.doc.lines.find(x => x.id === n.dataset.lt); if(l) n.textContent = fmtMoney(lineTotal(l)); });
+}
+
+function docActions(d){
+  const b = (label, fn, cls = '') => `<button class="btn ${cls}" onclick="${fn}">${label}</button>`;
+  const quote = d.kind === 'quote';
+  let main = '', side = [];
+  if(d.status === 'draft'){
+    main = b('Approve', 'docApprove()', 'btn-gold');
+    side = [b('Preview PDF', 'docPreview()'), b('Delete draft', 'docDelete()', 'btn-danger')];
+  } else if(d.status === 'approved'){
+    const print = (d.accounts?.delivery || 'email') === 'print';
+    main = print ? b('Print it', 'docPrint()', 'btn-gold') : b('Email it', 'openSend()', 'btn-gold');
+    side = [print ? b('Email it', 'openSend()') : b('Print / download', 'docPrint()'), b('Mark as sent', 'docMarkSent()'), b('Back to draft', 'docUnapprove()')];
+  } else if(d.status === 'sent'){
+    main = quote ? b('Turn into invoice', 'quoteToInvoice()', 'btn-gold') : b('Mark paid', 'openPaid()', 'btn-gold');
+    side = [quote ? b('Customer accepted', "docSet('accepted')") : '', b('Send again', 'openSend()'), b('Print / download', 'docPrint()'), b('Edit (back to draft)', 'docUnapprove()')].filter(Boolean);
+  } else if(d.status === 'accepted'){
+    main = b('Turn into invoice', 'quoteToInvoice()', 'btn-gold');
+    side = [b('Print / download', 'docPrint()'), b('Back to sent', "docSet('sent')")];
+  } else if(d.status === 'paid'){
+    side = [b('Print / download', 'docPrint()'), b('Mark unpaid', 'docUnpay()')];
+  }
+  const who2 = d.approved_at ? `<p class="msg" style="margin:8px 0 0">Approved by ${esc(who(d.approved_by))} · ${fmtStamp(d.approved_at)}${d.sent_at ? ` · sent ${fmtStamp(d.sent_at)}` : ''}${d.paid_at ? ` · paid ${fmtStamp(d.paid_at)}${d.paid_note ? ' (' + esc(d.paid_note) + ')' : ''}` : ''}</p>` : '';
+  const hint = d.status === 'draft' ? '<p class="msg" style="margin:8px 0 0">Drafts can’t be sent. Approve it when it’s ready to go.</p>' : '';
+  return `<div class="act">${main ? `<div style="display:flex">${main.replace('class="btn ', 'class="btn btn-block ')}</div>` : ''}
+    <div class="doc-side">${side.join('')}</div>${hint}${who2}</div>`;
+}
+
+function drawDoc(){
+  const d = S.doc; if(!d){ closeDoc(); return; }
+  const st = docStatus(d), edit = d.status === 'draft', dis = edit ? '' : 'disabled';
+  const accts = S.accounts.filter(a => (a.active || a.id === d.account_id) && (S.loc === 'both' || a.location === d.location || a.id === d.account_id));
+  const cars = d.account_id ? (S.cars || []).filter(c => c.account_id === d.account_id && !['paid','cancelled'].includes(c.status) && !d.lines.some(l => l.vehicle_id === c.id)) : [];
+  $('#view').innerHTML = `
+    <button class="back" onclick="closeDoc()">‹ ${d.kind === 'quote' ? 'Quotes' : 'Invoices'}</button>
+    <h1 class="h1">${DOC_KIND[d.kind]} ${esc(d.number || '')}</h1>
+    <p class="lede" style="margin-bottom:8px">${esc(custName(d))} · <span class="num">${fmtMoney(d.total)}</span></p>
+    <span class="pill pill-${st.c}">${st.t}</span>
+    ${docActions(d)}
+
+    <h2 class="h2">Customer</h2>
+    <select id="dc-acct" ${dis} onchange="docPickCust(this.value)">
+      <option value="">One-time customer</option>
+      ${accts.map(a => `<option value="${a.id}" ${a.id===d.account_id?'selected':''}>${esc(a.name)}${S.loc==='both' ? ' (' + LOC_NAME[a.location] + ')' : ''}</option>`).join('')}
+    </select>
+    ${!d.account_id ? `
+      <label class="f" for="dc-name">Customer name</label><input id="dc-name" ${dis} value="${esc(d.customer_name || '')}" oninput="docDeb({customer_name:this.value.trim()||null})">
+      <label class="f" for="dc-phone">Phone</label><input id="dc-phone" type="tel" ${dis} value="${esc(d.customer_phone || '')}" oninput="docDeb({customer_phone:this.value.trim()||null})">` : ''}
+    <label class="f" for="dc-emails">Email to (separate with commas)</label>
+    <input id="dc-emails" type="text" inputmode="email" autocapitalize="off" ${dis} value="${esc((d.customer_emails || []).join(', '))}" placeholder="name@company.com, other@company.com" oninput="docDeb({customer_emails: splitEmails(this.value)})">
+    <label class="f" for="dc-addr">Billing address</label>
+    <textarea id="dc-addr" ${dis} style="min-height:56px" oninput="docDeb({customer_address:this.value.trim()||null})">${esc(d.customer_address || '')}</textarea>
+
+    <div class="grid2">
+      <div><label class="f" for="dc-date">${d.kind === 'quote' ? 'Quote date' : 'Invoice date'}</label><input id="dc-date" type="date" ${dis} value="${d.doc_date || ''}" onchange="docSave({doc_date:this.value||todayIn(S.doc.location)})"></div>
+      <div><label class="f" for="dc-due">${d.kind === 'quote' ? 'Valid until' : 'Due date'}</label><input id="dc-due" type="date" ${dis} value="${d.due_date || ''}" onchange="docSave({due_date:this.value||null})"></div>
+    </div>
+    ${S.loc === 'both' ? `<label class="f" for="dc-loc">Shop</label><select id="dc-loc" ${dis} onchange="docSave({location:this.value}).then(drawDoc)">${['oahu','tucson'].map(l => `<option value="${l}" ${l===d.location?'selected':''}>${LOC_NAME[l]}</option>`).join('')}</select>` : ''}
+
+    <h2 class="h2">Line items</h2>
+    <div class="list">${(d.lines || []).map((l, i) => `<div class="panel line">
+      <textarea ${dis} placeholder="Description (car, service, details)" style="min-height:54px" oninput="S.doc.lines[${i}].desc=this.value;linesDeb()">${esc(l.desc || '')}</textarea>
+      <div class="line-nums">
+        <div><label class="f">Qty</label><input ${dis} inputmode="decimal" value="${l.qty ?? 1}" oninput="S.doc.lines[${i}].qty=numOrNull(this.value);linesDeb()"></div>
+        <div><label class="f">Price</label><input ${dis} inputmode="decimal" placeholder="$0" value="${l.price ?? ''}" oninput="S.doc.lines[${i}].price=numOrNull(this.value);linesDeb()"></div>
+        <div class="lt"><label class="f">Amount</label><div class="num" data-lt="${l.id}">${fmtMoney(lineTotal(l))}</div></div>
+      </div>
+      ${l.vehicle_id ? '<div class="msg" style="margin-top:6px">Linked to a car in the Cars tab.</div>' : ''}
+      ${edit ? `<button class="link" style="margin-top:8px;font-size:13px" onclick="docLineDel(${i})">Remove line</button>` : ''}
+    </div>`).join('')}</div>
+    ${edit ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn" onclick="docLineAdd()">+ Add line</button>
+      ${cars.length ? `<select id="dc-addcar" onchange="if(this.value)docAddCar(this.value)" style="width:auto;flex:1"><option value="">+ Add a car from ${esc(custName(d))}</option>${cars.map(c => `<option value="${c.id}">${esc([c.year_make_model, c.stock_no && '#' + c.stock_no].filter(Boolean).join(' '))} · ${STATUS[c.status].label}${c.quote_amount != null ? ' · ' + fmtMoney(c.quote_amount) : ''}</option>`).join('')}</select>` : ''}
+    </div>` : ''}
+
+    <div class="grid2" style="margin-top:6px">
+      <div><label class="f" for="dc-tax">Tax %</label><input id="dc-tax" ${dis} inputmode="decimal" value="${Number(d.tax_rate) || ''}" placeholder="0" oninput="docDeb({tax_rate:num(this.value)})"></div>
+      <div></div>
+    </div>
+    <div class="panel" id="doc-totals" style="margin-top:14px"></div>
+
+    <label class="f" for="dc-notes">Notes / terms (printed on the PDF)</label>
+    <textarea id="dc-notes" ${dis} oninput="docDeb({notes:this.value.trim()||null})">${esc(d.notes || '')}</textarea>
+    ${!edit ? '<p class="msg">To change anything, tap Edit / Back to draft. It will need approving again.</p>' : ''}
+    ${docActions(d)}`;
+  drawTotals();
+}
+const splitEmails = v => String(v || '').split(/[,;\s]+/).map(x => x.trim()).filter(x => x.includes('@'));
+async function docPickCust(id){
+  const a = S.accounts.find(x => x.id === id);
+  const patch = a ? {account_id: a.id, customer_emails: a.emails || [], customer_address: a.address || null, location: a.location, customer_name: null}
+                  : {account_id: null};
+  await docSave(patch); S.doc.accounts = a ? {name: a.name, emails: a.emails, address: a.address, delivery: a.delivery} : null; drawDoc();
+}
+function docLineAdd(){ S.doc.lines.push({id: lineId(), desc: '', qty: 1, price: null}); docSave({lines: S.doc.lines}); drawDoc(); }
+function docLineDel(i){ S.doc.lines.splice(i, 1); docSave({lines: S.doc.lines}); drawDoc(); }
+function docAddCar(id){
+  const c = (S.cars || []).find(x => x.id === id); if(!c) return;
+  const blank = S.doc.lines.findIndex(l => !l.desc && l.price == null);
+  if(blank >= 0) S.doc.lines.splice(blank, 1);
+  S.doc.lines.push(vehLine(c)); docSave({lines: S.doc.lines}); drawDoc();
+}
+
+// ── status changes ──
+async function docApprove(){
+  const d = S.doc, t = docTotals(d);
+  if(!(d.lines || []).some(l => l.desc && l.price != null)){ toast('Add at least one line with a price first.', true); return; }
+  if(!d.account_id && !d.customer_name){ toast('Pick or enter the customer first.', true); return; }
+  if(!confirm(`Approve ${DOC_KIND[d.kind].toLowerCase()} ${d.number} for ${fmtMoney(t.total)}? It can then be sent.`)) return;
+  await docSave({status:'approved', approved_by: S.user.id, approved_at: new Date().toISOString()}, 'Approved'); drawDoc();
+}
+async function docUnapprove(){
+  const d = S.doc;
+  if(d.status === 'sent' && !confirm('This was already sent to the customer. Move it back to draft to change it?')) return;
+  await docSave({status:'draft', approved_by: null, approved_at: null}, 'Back to draft'); drawDoc();
+}
+async function docSet(status){ await docSave({status}, 'Updated'); drawDoc(); }
+async function docDelete(){
+  if(!confirm(`Delete draft ${S.doc.number}?`)) return;
+  await q(sb.from('documents').delete().eq('id', S.doc.id), 'Draft deleted');
+  S.docs = S.docs.filter(x => x.id !== S.doc.id); closeDoc();
+}
+// cars follow the paperwork
+async function syncCars(d, event){
+  const ids = d.vehicle_ids || []; if(!ids.length) return;
+  for(const l of d.lines || []){
+    if(!l.vehicle_id) continue;
+    let patch = null;
+    if(event === 'quote-sent') patch = {quote_amount: Number(l.price) || null};
+    if(event === 'invoice-sent') patch = {status:'invoiced', square_invoice_no: d.number, quote_amount: Number(l.price) || null};
+    if(event === 'paid') patch = {status:'paid'};
+    if(event === 'unpaid') patch = {status:'invoiced'};
+    if(!patch) continue;
+    if(event === 'quote-sent'){
+      const c = (S.cars || []).find(x => x.id === l.vehicle_id);
+      if(!c || c.status === 'needs_quote') patch.status = 'quoted';
+    }
+    await sb.from('vehicles').update(patch).eq('id', l.vehicle_id);
+  }
+  if(typeof loadCars === 'function') loadCars().catch(() => {});
+}
+async function docMarkSent(silent){
+  const d = S.doc;
+  await docSave({status:'sent', sent_at: new Date().toISOString()}, silent ? null : 'Marked as sent');
+  await syncCars(d, d.kind === 'quote' ? 'quote-sent' : 'invoice-sent');
+  closeSheet(); drawDoc();
+}
+async function quoteToInvoice(){
+  const qd = S.doc;
+  if(!confirm(`Make an invoice from quote ${qd.number}? It starts as a draft.`)) return;
+  if(qd.status !== 'accepted') await docSave({status:'accepted'});
+  await newDoc('invoice', {account_id: qd.account_id, location: qd.location, from_quote: qd.id, vehicle_ids: qd.vehicle_ids,
+    lines: (qd.lines || []).map(l => ({...l, id: lineId()}))});
+  const inv = S.doc;
+  await docSave({customer_name: qd.customer_name, customer_phone: qd.customer_phone, customer_emails: qd.customer_emails, customer_address: qd.customer_address, tax_rate: qd.tax_rate});
+  drawDoc();
+}
+function openPaid(){
+  const d = S.doc;
+  sheet(`<h2>Mark ${d.number} paid</h2><p class="sub">${esc(custName(d))} · ${fmtMoney(d.total)}</p>
+    <label class="f" for="pd-how">How did they pay?</label>
+    <select id="pd-how" onchange="document.getElementById('pd-ref-l').textContent=this.value==='Check'?'Check #':'Reference (optional)'">
+      ${['Check','Square','Cash','Bank transfer','Other'].map(x => `<option>${x}</option>`).join('')}</select>
+    <div class="grid2">
+      <div><label class="f" for="pd-ref" id="pd-ref-l">Check #</label><input id="pd-ref"></div>
+      <div><label class="f" for="pd-date">Date paid</label><input id="pd-date" type="date" value="${todayIn(d.location)}"></div>
+    </div>
+    <p class="msg">A check is also saved under Payments. Cash is added to the cash ledger.</p>
+    <div class="sheet-foot"><button class="btn btn-gold" onclick="docPaid(this)">Mark paid</button></div>`);
+}
+async function docPaid(btn){
+  const d = S.doc, how = val('pd-how'), ref = val('pd-ref'), date = val('pd-date') || todayIn(d.location);
+  btn.disabled = true;
+  try{
+    const patch = {status:'paid', paid_at: new Date(date + 'T12:00:00').toISOString(), paid_note: how + (ref ? (how === 'Check' ? ' #' : ' ') + ref : '')};
+    if(how === 'Check' && d.account_id){
+      const c = await q(sb.from('checks').insert({account_id: d.account_id, location: d.location, check_no: ref || null, check_date: date, amount: d.total}).select('id').single());
+      patch.check_id = c.id;
+    }
+    if(how === 'Cash') await q(sb.from('cash_entries').insert({location: d.location, direction:'in', amount: d.total, category:'Customer', entry_date: date, description: `${d.number} – ${custName(d)}`}));
+    await docSave(patch, 'Marked paid'); await syncCars(d, 'paid');
+    closeSheet(); drawDoc();
+  }catch(e){ btn.disabled = false; }
+}
+async function docUnpay(){
+  if(!confirm('Mark this invoice unpaid again?')) return;
+  await docSave({status:'sent', paid_at: null, paid_note: null, check_id: null}, 'Marked unpaid'); await syncCars(S.doc, 'unpaid'); drawDoc();
+}
+
+// ── PDF ──
+let pdfLibs = null, logoData;
+function loadScript(src){ return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Couldn’t load the PDF maker. Check your connection.')); document.head.appendChild(s); }); }
+async function pdfReady(){
+  if(!pdfLibs) pdfLibs = loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')
+    .then(() => loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js'));
+  await pdfLibs;
+  if(logoData === undefined){
+    try{ const b = await (await fetch('logo.png')).blob(); if(!b.type.startsWith('image')) throw 0;
+      logoData = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); });
+      const im = new Image(); im.src = logoData; await im.decode(); logoData = {src: logoData, w: im.width, h: im.height};
+    }catch(e){ logoData = null; }
+  }
+}
+const pdfName = d => `${d.number} ${custName(d)}`.replace(/[^A-Za-z0-9 ._-]+/g, '').trim() + '.pdf';
+async function docPdf(d){
+  await pdfReady();
+  const {jsPDF} = window.jspdf, pdf = new jsPDF({unit:'pt', format:'letter'});
+  const ds = S.docSettings[d.location] || {}, W = 612, M = 48, t = docTotals(d);
+  const ink = [24,22,18], soft = [110,104,94], gold = [176,140,52];
+  let y = M;
+  if(logoData){ const w = 150, h = w * logoData.h / logoData.w; pdf.addImage(logoData.src, 'PNG', M, y - 6, w, h); }
+  pdf.setFont('helvetica','bold'); pdf.setFontSize(24); pdf.setTextColor(...ink);
+  pdf.text(DOC_KIND[d.kind].toUpperCase(), W - M, y + 18, {align:'right'});
+  pdf.setFont('helvetica','normal'); pdf.setFontSize(10); pdf.setTextColor(...soft);
+  const meta = [[`${DOC_KIND[d.kind]} #`, d.number], ['Date', fmtDateLong(d.doc_date)], [d.kind === 'quote' ? 'Valid until' : 'Due', fmtDateLong(d.due_date)]].filter(r => r[1]);
+  meta.forEach((r, i) => { pdf.text(r[0], W - M - 120, y + 40 + i*14); pdf.setTextColor(...ink); pdf.text(String(r[1]), W - M, y + 40 + i*14, {align:'right'}); pdf.setTextColor(...soft); });
+  y += 108;
+  pdf.setDrawColor(...gold); pdf.setLineWidth(1); pdf.line(M, y, W - M, y); y += 22;
+  const colB = W / 2 + 10;
+  pdf.setFontSize(9); pdf.setTextColor(...gold); pdf.setFont('helvetica','bold');
+  pdf.text('FROM', M, y); pdf.text(d.kind === 'quote' ? 'PREPARED FOR' : 'BILL TO', colB, y);
+  pdf.setFont('helvetica','normal'); pdf.setFontSize(10); pdf.setTextColor(...ink);
+  const from = [ds.business_name || 'Pristine Auto Detail', ...(ds.address || '').split('\n'), ds.phone, ds.email].filter(Boolean);
+  const to = [custName(d), ...(d.customer_address || '').split('\n'), d.customer_phone, (d.customer_emails || []).join(', ')].filter(Boolean);
+  const wrap = (arr, x, w) => arr.flatMap(s => pdf.splitTextToSize(String(s), w));
+  const fl = wrap(from, M, W/2 - M - 20), tl = wrap(to, colB, W - M - colB);
+  fl.forEach((s, i) => pdf.text(s, M, y + 16 + i*13)); tl.forEach((s, i) => pdf.text(s, colB, y + 16 + i*13));
+  y += 22 + Math.max(fl.length, tl.length) * 13 + 14;
+  pdf.autoTable({
+    startY: y, margin: {left: M, right: M},
+    head: [['Description', {content:'Qty', styles:{halign:'right'}}, {content:'Price', styles:{halign:'right'}}, {content:'Amount', styles:{halign:'right'}}]],
+    body: (d.lines || []).filter(l => l.desc || l.price != null).map(l => [l.desc || '', String(l.qty ?? 1), fmtMoney(Number(l.price) || 0), fmtMoney(lineTotal(l))]),
+    styles: {font:'helvetica', fontSize:10, textColor: ink, cellPadding: 7, lineColor: [228,224,216], lineWidth: {bottom: .6}},
+    headStyles: {fillColor: [24,22,18], textColor: [245,240,232], fontStyle:'bold'},
+    columnStyles: {1: {halign:'right', cellWidth: 44}, 2: {halign:'right', cellWidth: 80}, 3: {halign:'right', cellWidth: 86}},
+  });
+  y = pdf.lastAutoTable.finalY + 16;
+  const tot = [['Subtotal', fmtMoney(t.sub)], ...(Number(d.tax_rate) ? [[`Tax (${Number(d.tax_rate)}%)`, fmtMoney(t.tax)]] : []), ['Total', fmtMoney(t.total)]];
+  tot.forEach((r, i) => { const last = i === tot.length - 1;
+    pdf.setFont('helvetica', last ? 'bold' : 'normal'); pdf.setFontSize(last ? 13 : 10); pdf.setTextColor(...(last ? ink : soft));
+    if(last){ y += 8; pdf.setDrawColor(...gold); pdf.line(W - M - 200, y - 16, W - M, y - 16); }
+    pdf.text(r[0], W - M - 200, y); pdf.text(r[1], W - M, y, {align:'right'}); y += last ? 22 : 16; });
+  if(d.status === 'paid'){ pdf.setFont('helvetica','bold'); pdf.setFontSize(11); pdf.setTextColor(40,140,80); pdf.text(`PAID${d.paid_note ? ' · ' + d.paid_note : ''}`, W - M, y + 4, {align:'right'}); y += 24; }
+  if(d.notes){ y += 12; pdf.setFont('helvetica','bold'); pdf.setFontSize(9); pdf.setTextColor(...gold); pdf.text('NOTES', M, y);
+    pdf.setFont('helvetica','normal'); pdf.setFontSize(10); pdf.setTextColor(...soft);
+    pdf.splitTextToSize(d.notes, W - 2*M).forEach((s, i) => pdf.text(s, M, y + 15 + i*13)); }
+  pdf.setFontSize(8); pdf.setTextColor(...soft); pdf.text(`${ds.business_name || 'Pristine Auto Detail'} · ${d.number}`, W/2, 760, {align:'center'});
+  return pdf.output('blob');
+}
+const fmtDateLong = d => d ? new Date(d + 'T12:00:00').toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}) : '';
+function saveBlob(blob, name){ const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
+async function docPreview(){ try{ const b = await docPdf(S.doc); saveBlob(b, pdfName(S.doc)); }catch(e){ toast(e.message || 'PDF failed', true); } }
+async function docPrint(){
+  try{ const b = await docPdf(S.doc); saveBlob(b, pdfName(S.doc)); }catch(e){ toast(e.message || 'PDF failed', true); return; }
+  if(S.doc.status === 'approved') sheet(`<h2>Printed it?</h2><p class="sub">Once the printed ${S.doc.kind} is handed over, mark it as sent so it counts as unpaid.</p>
+    <div class="sheet-foot"><button class="btn" onclick="closeSheet()">Not yet</button><button class="btn btn-gold" onclick="docMarkSent()">Yes, mark as sent</button></div>`);
+}
+
+// ── email ── (opens your phone's email with the PDF attached; you hit send)
+async function openSend(){
+  const d = S.doc, ds = S.docSettings[d.location] || {}, kind = DOC_KIND[d.kind];
+  if(!['approved','sent','accepted','paid'].includes(d.status)){ toast('Approve it first.', true); return; }
+  sheet('<div class="loading">Making the PDF…</div>');
+  try{ S.sendBlob = await docPdf(d); }catch(e){ closeSheet(); toast(e.message || 'PDF failed', true); return; }
+  const subject = `${kind} ${d.number} from ${ds.business_name || 'Pristine Auto Detail'}`;
+  const body = `Hi,\n\nPlease find ${kind.toLowerCase()} ${d.number} attached for ${fmtMoney(d.total)}.${d.kind === 'invoice' && d.due_date ? ` Payment is due ${fmtDateLong(d.due_date)}.` : ''}\n\nThank you,\n${S.profile.full_name || ''}\n${ds.business_name || 'Pristine Auto Detail'}${ds.phone ? '\n' + ds.phone : ''}`;
+  sheet(`<h2>Email ${kind.toLowerCase()} ${esc(d.number)}</h2>
+    <p class="sub">${esc(custName(d))} · ${fmtMoney(d.total)}</p>
+    <label class="f" for="sd-to">To</label><textarea id="sd-to" style="min-height:60px">${esc((d.customer_emails || []).join(', '))}</textarea>
+    <label class="f" for="sd-sub">Subject</label><input id="sd-sub" value="${esc(subject)}">
+    <label class="f" for="sd-body">Message</label><textarea id="sd-body" style="min-height:140px">${esc(body)}</textarea>
+    <p class="msg">On a phone: the email addresses get copied, your share menu opens with the PDF attached. Pick Mail (or Gmail), paste into To, and send.</p>
+    <div class="sheet-foot"><button class="btn btn-gold" onclick="doSend()">Open email with PDF</button></div>`);
+}
+async function doSend(){
+  const d = S.doc, to = splitEmails(val('sd-to')), subject = val('sd-sub'), body = $('#sd-body').value;
+  if(!to.length){ toast('Add at least one email address.', true); return; }
+  const file = new File([S.sendBlob], pdfName(d), {type:'application/pdf'});
+  if(JSON.stringify(to) !== JSON.stringify(d.customer_emails || [])) docSave({customer_emails: to});
+  try{ navigator.clipboard?.writeText(to.join(', ')).catch(() => {}); }catch(e){}
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file], title: subject, text: body}); }
+    catch(e){ if(e.name === 'AbortError') return; toast('Couldn’t open sharing: ' + e.message, true); return; }
+  } else {
+    saveBlob(S.sendBlob, pdfName(d));
+    window.location.href = `mailto:${to.map(encodeURIComponent).join(',')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body + '\n\n(PDF attached)')}`;
+  }
+  sheet(`<h2>Did it go out?</h2><p class="sub">Mark ${esc(d.number)} as sent once the email is on its way.${d.kind === 'invoice' ? ' It then counts as unpaid.' : ''}</p>
+    <div class="sheet-foot"><button class="btn" onclick="closeSheet()">Not yet</button><button class="btn btn-gold" onclick="${d.status === 'approved' ? 'docMarkSent()' : 'closeSheet();toast(\'Sent again\')'}">Yes, it’s sent</button></div>`);
+}
+
+// ── payments (checks that pay one or more invoices) ──
+function drawPayments(){
+  const byCust = x => S.payCust === 'all' || x.account_id === S.payCust;
+  const chk = S.chkChecks.filter(byCust);
+  const invs = S.docs.filter(d => d.kind === 'invoice');
+  const covers = {}; invs.forEach(d => { if(d.check_id) (covers[d.check_id] ||= []).push(d); });
+  const unpaid = invs.filter(d => d.status === 'sent' && d.account_id).filter(byCust);
+  const notDep = chk.filter(c => !c.deposited);
+  const custIds = [...new Set([...S.chkChecks.map(c => c.account_id), ...invs.filter(d => d.account_id).map(d => d.account_id)])];
+  $('#view').innerHTML = billTabs() + `
+    <section class="owed" style="padding-bottom:14px">
+      <div class="owed-label">Waiting on payment</div><div class="owed-num num">${fmtMoney(unpaid.reduce((a, d) => a + Number(d.total || 0), 0))}</div>
+      <div class="owed-sub">${unpaid.length} unpaid ${plural(unpaid.length,'invoice')}${notDep.length ? ` · <span class="warn">${notDep.length} ${plural(notDep.length,'check')} not deposited</span>` : ''}</div>
+    </section>
+    <div class="toolbar">
+      <select onchange="S.payCust=this.value;drawPayments()" style="flex:1" aria-label="Customer"><option value="all">All customers</option>
+        ${custIds.map(id => `<option value="${id}" ${S.payCust===id?'selected':''}>${esc(S.accounts.find(a => a.id === id)?.name || 'Unknown')}</option>`).join('')}</select>
+      <button class="btn btn-gold" onclick="openCheckForm()">Log a check</button>
+    </div>
+    <div class="list">${chk.map(c => checkRow(c, covers[c.id] || [])).join('') || '<div class="empty">No checks logged yet. When a check comes in, tap Log a check and tick the invoices it paid.</div>'}</div>`;
+}
 function checkRow(c, covered){
-  const applied = covered.reduce((a,i) => a + Number(i.amount), 0);
-  const diff = Math.round((Number(c.amount) - applied) * 100) / 100;
-  const coverTxt = covered.length ? 'Paid ' + covered.map(i => i.invoice_no ? '#'+i.invoice_no : 'invoice').join(', ') : 'Not matched to any invoice';
+  const applied = covered.reduce((a, i) => a + Number(i.total), 0), diff = Math.round((Number(c.amount) - applied) * 100) / 100;
   return `<button class="row" onclick="openCheckForm('${c.id}')">
     <span class="row-bar" style="background:var(--${c.deposited ? 'green' : 'amber'})"></span>
     <span class="row-main">
-      <span class="row-title">${c.check_no ? 'Check #'+esc(c.check_no) : 'Check'}</span>
+      <span class="row-title">${c.check_no ? 'Check #' + esc(c.check_no) : 'Check'}</span>
       <span class="row-sub">${[c.accounts?.name, fmtDateY(c.check_date)].filter(Boolean).map(esc).join('  ·  ')}</span>
-      <span class="row-sub ${covered.length ? '' : 'warn'}">${esc(coverTxt)}</span>
-      ${covered.length && diff !== 0 ? `<span class="row-sub warn">${diff > 0 ? fmtMoney(diff)+' more than the invoices' : fmtMoney(-diff)+' short of the invoices'}</span>` : ''}
+      <span class="row-sub ${covered.length ? '' : 'warn'}">${covered.length ? 'Paid ' + covered.map(i => esc(i.number)).join(', ') : 'Not matched to any invoice'}</span>
+      ${covered.length && diff !== 0 ? `<span class="row-sub warn">${diff > 0 ? fmtMoney(diff) + ' more than the invoices' : fmtMoney(-diff) + ' short of the invoices'}</span>` : ''}
     </span>
-    <span class="row-end">
-      <span class="row-amt num">${fmtMoney(c.amount)}</span>
-      <span class="pill pill-${c.deposited ? 'green' : 'amber'}">${c.deposited ? 'Deposited' : 'Not deposited'}</span>
-    </span>
+    <span class="row-end"><span class="row-amt num">${fmtMoney(c.amount)}</span><span class="pill pill-${c.deposited ? 'green' : 'amber'}">${c.deposited ? 'Deposited' : 'Not deposited'}</span></span>
   </button>`;
 }
-
-function noAccountsSheet(){
-  sheet(`<h2>Add the customer first</h2><p class="sub" style="margin-top:12px">Add Pulama Lanai (or whoever pays by check) in Settings under Dealers and customers, as Commercial.</p>
-    <div class="sheet-foot"><button class="btn btn-gold" onclick="closeSheet();go('settings')">Open Settings</button></div>`);
-}
-function defaultAcct(){ return S.chkAcct !== 'all' ? S.chkAcct : (S.chkInv[0]?.account_id || S.accounts.find(a => a.kind === 'commercial' && a.active)?.id || null); }
-
-function openInvoice(id){
-  const i = id ? S.chkInv.find(x => x.id === id) : null;
-  const opts = accountOptions(i ? i.account_id : defaultAcct(), true);
-  if(!opts){ noAccountsSheet(); return; }
-  const c = i?.check_id ? S.chkChecks.find(x => x.id === i.check_id) : null;
-  sheet(`<h2>${i ? (i.invoice_no ? 'Invoice #'+esc(i.invoice_no) : 'Invoice') : 'Add invoice'}</h2>
-    <p class="sub">${i ? (i.check_id ? 'Paid.' : 'Not paid yet.') : 'An invoice you sent that will be paid by check.'}</p>
-    ${c ? `<div class="act"><div style="font-size:14px">Paid by ${c.check_no ? 'check #'+esc(c.check_no) : 'a check'} on ${fmtDateY(c.check_date)} (${fmtMoney(c.amount)}).</div>
-      <div class="inline" style="margin-top:10px"><button class="btn btn-sm" onclick="openCheckForm('${c.id}')">Open check</button><button class="btn btn-sm" onclick="unpayInvoice('${i.id}')">Mark unpaid</button></div></div>` : ''}
-    <label class="f" for="inv-acct">Customer</label><select id="inv-acct">${opts}</select>
-    <div class="grid2">
-      <div><label class="f" for="inv-num">Invoice #</label><input id="inv-num" value="${esc(i?.invoice_no || '')}"></div>
-      <div><label class="f" for="inv-amt">Amount</label><input id="inv-amt" inputmode="decimal" placeholder="$0" value="${i ? i.amount : ''}"></div>
-    </div>
-    <label class="f" for="inv-date">Invoice date</label><input id="inv-date" type="date" value="${i?.invoice_date || todayIn('oahu')}">
-    <label class="f" for="inv-desc">What it was for</label><textarea id="inv-desc" placeholder="March fleet wash, 12 vehicles">${esc(i?.description || '')}</textarea>
-    <div class="sheet-foot">
-      ${i ? `<button class="btn btn-danger" onclick="deleteInvoice('${i.id}')">Delete</button>` : ''}
-      <button class="btn btn-gold" onclick="saveInvoice(${i ? `'${i.id}'` : 'null'}, this)">${i ? 'Save changes' : 'Add invoice'}</button>
-    </div>`);
-}
-
-async function saveInvoice(id, btn){
-  const acct = S.accounts.find(a => a.id === val('inv-acct')), amount = numOrNull(val('inv-amt'));
-  if(!acct){ toast('Pick the customer.', true); return; }
-  if(!(amount > 0)){ toast('Enter the invoice amount.', true); return; }
-  const row = {account_id: acct.id, location: acct.location, invoice_no: val('inv-num') || null,
-    invoice_date: val('inv-date') || todayIn('oahu'), amount, description: val('inv-desc') || null};
-  btn.disabled = true;
-  try{
-    if(id) await q(sb.from('billed_invoices').update(row).eq('id', id), 'Invoice saved');
-    else await q(sb.from('billed_invoices').insert(row), 'Invoice added');
-    closeSheet(); renderChecks();
-  }catch(e){ btn.disabled = false; }
-}
-async function unpayInvoice(id){
-  await q(sb.from('billed_invoices').update({check_id: null}).eq('id', id), 'Marked unpaid');
-  closeSheet(); renderChecks();
-}
-async function deleteInvoice(id){
-  if(!confirm('Delete this invoice for good?')) return;
-  await q(sb.from('billed_invoices').delete().eq('id', id), 'Invoice deleted');
-  closeSheet(); renderChecks();
-}
-
 function openCheckForm(id){
   const c = id ? S.chkChecks.find(x => x.id === id) : null;
-  const opts = accountOptions(c ? c.account_id : defaultAcct(), true);
-  if(!opts){ noAccountsSheet(); return; }
+  const accts = S.accounts.filter(a => a.active || a.id === c?.account_id);
+  if(!accts.length){ toast('Add the customer in Settings first.', true); return; }
   S.ckEditing = c;
-  sheet(`<h2>${c ? (c.check_no ? 'Check #'+esc(c.check_no) : 'Check') : 'Log a check'}</h2>
+  const pre = c?.account_id || (S.payCust !== 'all' ? S.payCust : accts[0].id);
+  sheet(`<h2>${c ? (c.check_no ? 'Check #' + esc(c.check_no) : 'Check') : 'Log a check'}</h2>
     <p class="sub">Enter the check, then tick the invoices it paid.</p>
-    <label class="f" for="ck-acct">From</label><select id="ck-acct" onchange="drawCheckInvoices()">${opts}</select>
+    <label class="f" for="ck-acct">From</label><select id="ck-acct" onchange="drawCheckInvoices()">${accts.map(a => `<option value="${a.id}" ${a.id===pre?'selected':''}>${esc(a.name)}</option>`).join('')}</select>
     <div class="grid2">
       <div><label class="f" for="ck-amt">Check amount</label><input id="ck-amt" inputmode="decimal" placeholder="$0" value="${c ? c.amount : ''}" oninput="ckSum()"></div>
       <div><label class="f" for="ck-num">Check #</label><input id="ck-num" inputmode="numeric" value="${esc(c?.check_no || '')}"></div>
@@ -2208,61 +2559,57 @@ function openCheckForm(id){
       <div><label class="f" for="ck-date">Date received</label><input id="ck-date" type="date" value="${c?.check_date || todayIn('oahu')}"></div>
       <div><label class="f" for="ck-dep">Deposited?</label><select id="ck-dep"><option value="no" ${c?.deposited ? '' : 'selected'}>Not yet</option><option value="yes" ${c?.deposited ? 'selected' : ''}>Yes</option></select></div>
     </div>
-    <label class="f">Invoices this check paid</label>
-    <div class="pick-box" id="ck-invs"></div>
-    <div class="msg num" id="ck-sum"></div>
+    <label class="f">Invoices this check paid</label><div class="pick-box" id="ck-invs"></div><div class="msg num" id="ck-sum"></div>
     <label class="f" for="ck-notes">Notes</label><input id="ck-notes" value="${esc(c?.notes || '')}" placeholder="Optional">
-    <div class="sheet-foot">
-      ${c ? `<button class="btn btn-danger" onclick="deleteCheck('${c.id}')">Delete</button>` : ''}
-      <button class="btn btn-gold" onclick="saveCheck(${c ? `'${c.id}'` : 'null'}, this)">${c ? 'Save changes' : 'Save check'}</button>
-    </div>`);
+    <div class="sheet-foot">${c ? `<button class="btn btn-danger" onclick="deleteCheck('${c.id}')">Delete</button>` : ''}
+      <button class="btn btn-gold" onclick="saveCheck(${c ? `'${c.id}'` : 'null'}, this)">${c ? 'Save changes' : 'Save check'}</button></div>`);
   drawCheckInvoices();
-  if(!c) setTimeout(() => document.getElementById('ck-amt')?.focus(), 60);
 }
-
 function drawCheckInvoices(){
   const acct = val('ck-acct'), c = S.ckEditing;
-  const list = S.chkInv.filter(i => i.account_id === acct && (!i.check_id || (c && i.check_id === c.id)))
-    .sort((a,b) => a.invoice_date.localeCompare(b.invoice_date));
+  const list = S.docs.filter(d => d.kind === 'invoice' && d.account_id === acct && ((d.status === 'sent' && !d.check_id) || (c && d.check_id === c.id)))
+    .sort((a, b) => (a.doc_date || '').localeCompare(b.doc_date || ''));
   $('#ck-invs').innerHTML = list.length ? list.map(i => `<label class="pick">
-      <input type="checkbox" value="${i.id}" data-amt="${i.amount}" ${c && i.check_id === c.id ? 'checked' : ''} onchange="ckSum()">
-      <span class="m">${i.invoice_no ? '#'+esc(i.invoice_no) : 'Invoice'} <span class="muted">· ${fmtDateY(i.invoice_date)}${i.description ? ' · '+esc(i.description) : ''}</span></span>
-      <span class="num">${fmtMoney(i.amount)}</span></label>`).join('')
-    : '<p class="muted" style="padding:12px 0;font-size:14px">No unpaid invoices for this customer. You can still save the check and match it later.</p>';
+      <input type="checkbox" value="${i.id}" data-amt="${i.total}" ${c && i.check_id === c.id ? 'checked' : ''} onchange="ckSum()">
+      <span class="m">${esc(i.number)} <span class="muted">· ${fmtDateY(i.doc_date)}${i.lines?.[0]?.desc ? ' · ' + esc(i.lines[0].desc.split('\n')[0]) : ''}</span></span>
+      <span class="num">${fmtMoney(i.total)}</span></label>`).join('')
+    : '<p class="muted" style="padding:12px 0;font-size:14px">No unpaid sent invoices for this customer. You can still save the check.</p>';
   ckSum();
 }
 function ckSum(){
-  const boxes = [...document.querySelectorAll('#ck-invs input:checked')];
-  const picked = Math.round(boxes.reduce((a,b) => a + Number(b.dataset.amt), 0) * 100) / 100;
-  const amt = num(val('ck-amt')), el = $('#ck-sum'); if(!el) return;
+  const boxes = [...document.querySelectorAll('#ck-invs input:checked')], el = $('#ck-sum'); if(!el) return;
+  const picked = Math.round(boxes.reduce((a, b) => a + Number(b.dataset.amt), 0) * 100) / 100, amt = num(val('ck-amt'));
   if(!boxes.length){ el.className = 'msg'; el.textContent = 'No invoices ticked.'; return; }
   const diff = Math.round((amt - picked) * 100) / 100;
   el.className = 'msg num' + (diff === 0 ? '' : ' warn');
-  el.textContent = `Ticked ${boxes.length} ${plural(boxes.length,'invoice')}, ${fmtMoney(picked)}. ` +
-    (diff === 0 ? 'Matches the check.' : diff > 0 ? `Check is ${fmtMoney(diff)} more.` : `Check is ${fmtMoney(-diff)} short.`);
+  el.textContent = `Ticked ${boxes.length} ${plural(boxes.length,'invoice')}, ${fmtMoney(picked)}. ` + (diff === 0 ? 'Matches the check.' : diff > 0 ? `Check is ${fmtMoney(diff)} more.` : `Check is ${fmtMoney(-diff)} short.`);
 }
-
 async function saveCheck(id, btn){
   const acct = S.accounts.find(a => a.id === val('ck-acct')), amount = numOrNull(val('ck-amt'));
   if(!acct){ toast('Pick who the check is from.', true); return; }
   if(!(amount > 0)){ toast('Enter the check amount.', true); return; }
-  const row = {account_id: acct.id, location: acct.location, check_no: val('ck-num') || null,
-    check_date: val('ck-date') || todayIn('oahu'), amount, deposited: val('ck-dep') === 'yes', notes: val('ck-notes') || null};
+  const date = val('ck-date') || todayIn('oahu');
+  const row = {account_id: acct.id, location: acct.location, check_no: val('ck-num') || null, check_date: date, amount, deposited: val('ck-dep') === 'yes', notes: val('ck-notes') || null};
   const sel = [...document.querySelectorAll('#ck-invs input:checked')].map(b => b.value);
   btn.disabled = true;
   try{
     let cid = id;
     if(id) await q(sb.from('checks').update(row).eq('id', id));
     else cid = (await q(sb.from('checks').insert(row).select('id').single())).id;
-    const dropped = S.chkInv.filter(i => id && i.check_id === id && !sel.includes(i.id)).map(i => i.id);
-    if(dropped.length) await q(sb.from('billed_invoices').update({check_id: null}).in('id', dropped));
-    if(sel.length) await q(sb.from('billed_invoices').update({check_id: cid}).in('id', sel));
-    toast(id ? 'Check saved' : sel.length ? `Check saved, ${sel.length} ${plural(sel.length,'invoice')} marked paid` : 'Check saved');
+    const dropped = S.docs.filter(d => id && d.check_id === id && !sel.includes(d.id));
+    for(const d of dropped){ await q(sb.from('documents').update({check_id: null, status: 'sent', paid_at: null, paid_note: null}).eq('id', d.id)); await syncCars(d, 'unpaid'); }
+    for(const did of sel){
+      const d = S.docs.find(x => x.id === did); if(d?.check_id === cid) continue;
+      await q(sb.from('documents').update({check_id: cid, status: 'paid', paid_at: new Date(date + 'T12:00:00').toISOString(), paid_note: 'Check' + (row.check_no ? ' #' + row.check_no : '')}).eq('id', did));
+      if(d) await syncCars(d, 'paid');
+    }
+    toast(sel.length ? `Check saved, ${sel.length} ${plural(sel.length,'invoice')} marked paid` : 'Check saved');
     closeSheet(); renderChecks();
   }catch(e){ btn.disabled = false; }
 }
 async function deleteCheck(id){
   if(!confirm('Delete this check? Any invoices it paid go back to unpaid.')) return;
+  for(const d of S.docs.filter(x => x.check_id === id)){ await q(sb.from('documents').update({status:'sent', paid_at: null, paid_note: null, check_id: null}).eq('id', d.id)); await syncCars(d, 'unpaid'); }
   await q(sb.from('checks').delete().eq('id', id), 'Check deleted');
   closeSheet(); renderChecks();
 }
@@ -2285,6 +2632,7 @@ async function renderSettings(){
     <div class="panel">
       ${S.accounts.length ? S.accounts.map(a => `<div class="set-row ${a.active?'':'off'}">
         <div class="m">${esc(a.name)}<div class="s">${KIND_NAME[a.kind]}, ${LOC_NAME[a.location]}${a.active?'':', hidden'}</div></div>
+        <button class="btn btn-sm" onclick="openAcctBilling('${a.id}')">Billing</button>
         <button class="btn btn-sm" onclick="toggleAccount('${a.id}', ${!a.active})">${a.active ? 'Hide' : 'Show'}</button>
       </div>`).join('') : '<p class="muted">None yet. Add each dealer, the auction, and customers who pay by check (as Commercial).</p>'}
       <div class="addform">
@@ -2311,6 +2659,13 @@ async function renderSettings(){
       </div>
     </div>` : ''}
 
+    ${isOwner() ? `<h2 class="h2">Quotes &amp; invoices</h2><div class="panel">
+      <p class="msg" style="margin-top:0">What prints at the top of each PDF, per shop.</p>
+      ${['oahu','tucson'].map(l => `<div class="set-row"><div class="m">${LOC_NAME[l]}<div class="s" id="dsum-${l}">…</div></div><button class="btn btn-sm" onclick="openDocSettings('${l}')">Edit</button></div>`).join('')}
+    </div>` : ''}
+
+    ${isMgmt() ? `<h2 class="h2">Notifications</h2><div class="panel" id="push-box"><p class="muted" style="font-size:14px">Checking…</p></div>` : ''}
+
     <h2 class="h2">Team logins</h2>
     <div class="panel">
       ${Object.values(S.team).map(p => `<div class="set-row">
@@ -2320,16 +2675,56 @@ async function renderSettings(){
           <select aria-label="Location" onchange="saveProfile('${p.id}',{location:this.value||null})"><option value="">Both</option>${locOpts(p.location)}</select>`
           : `<span class="muted">${esc(p.role)}${p.location ? ', '+LOC_NAME[p.location] : ''}</span>`}
       </div>`).join('')}
-      ${isOwner() ? `<p class="msg">To add someone: Supabase → Authentication → Users → Invite user. They’ll show up here once they accept. Crew can log cars and cash. Managers also get the labor sheet and wages.</p>` : ''}
+      ${isOwner() ? `<p class="msg">To add someone: Supabase → Authentication → Users → Invite user. They’ll show up here once they accept. Crew can log cars and cash. Managers also get the labor sheet, wages and alerts for their shop (set their shop here).</p>` : ''}
     </div>
 
     <div style="margin-top:28px"><button class="btn btn-danger" onclick="signOut()">Sign out</button></div>`;
+  drawPushBox();
+  if(isOwner()) loadDocSettingsSummary();
 }
 
 async function addAccount(){
   const name = val('na-name'); if(!name){ toast('Enter a name.', true); return; }
   await q(sb.from('accounts').insert({name, kind: val('na-kind'), location: val('na-loc')}), name + ' added');
   renderSettings();
+}
+async function openAcctBilling(id){
+  const a = S.accounts.find(x => x.id === id); if(!a) return;
+  sheet(`<h2>${esc(a.name)} billing</h2><p class="sub">Used on their quotes and invoices.</p>
+    <label class="f" for="ab-em">Send quotes and invoices to (all of these, separated by commas)</label>
+    <textarea id="ab-em" style="min-height:70px" placeholder="ap@company.com, manager@company.com">${esc((a.emails || []).join(', '))}</textarea>
+    <label class="f" for="ab-ad">Billing address</label><textarea id="ab-ad" style="min-height:60px">${esc(a.address || '')}</textarea>
+    <label class="f" for="ab-dl">How they get invoices</label>
+    <select id="ab-dl"><option value="email" ${a.delivery!=='print'?'selected':''}>Email (PDF attached)</option><option value="print" ${a.delivery==='print'?'selected':''}>Printed copy</option></select>
+    <div class="sheet-foot"><button class="btn btn-gold" onclick="saveAcctBilling('${a.id}')">Save</button></div>`);
+}
+async function saveAcctBilling(id){
+  await q(sb.from('accounts').update({emails: splitEmails(val('ab-em')), address: val('ab-ad') || null, delivery: val('ab-dl')}).eq('id', id), 'Saved');
+  closeSheet(); renderSettings();
+}
+async function loadDocSettingsSummary(){
+  const {data} = await sb.from('doc_settings').select('*'); if(!data) return;
+  S.docSettings = Object.fromEntries(data.map(x => [x.location, x]));
+  data.forEach(d => { const el = document.getElementById('dsum-' + d.location); if(el) el.textContent = [d.address, d.phone, d.tax_rate ? d.tax_rate + '% tax' : 'no tax'].filter(Boolean).join(' · ') || 'Not filled in yet'; });
+}
+function openDocSettings(l){
+  const d = S.docSettings[l] || {};
+  sheet(`<h2>${LOC_NAME[l]} quotes &amp; invoices</h2>
+    <label class="f" for="ds-name">Business name</label><input id="ds-name" value="${esc(d.business_name || 'Pristine Auto Detail')}">
+    <label class="f" for="ds-addr">Address</label><textarea id="ds-addr" style="min-height:56px">${esc(d.address || '')}</textarea>
+    <div class="grid2"><div><label class="f" for="ds-ph">Phone</label><input id="ds-ph" type="tel" value="${esc(d.phone || '')}"></div>
+      <div><label class="f" for="ds-em">Email</label><input id="ds-em" type="email" value="${esc(d.email || '')}"></div></div>
+    <div class="grid2"><div><label class="f" for="ds-tax">Default tax %</label><input id="ds-tax" inputmode="decimal" value="${d.tax_rate ?? 0}"></div>
+      <div><label class="f" for="ds-due">Invoices due in (days)</label><input id="ds-due" inputmode="numeric" value="${d.due_days ?? 30}"></div></div>
+    <label class="f" for="ds-qt">Quote terms</label><textarea id="ds-qt">${esc(d.quote_terms || '')}</textarea>
+    <label class="f" for="ds-it">Invoice terms</label><textarea id="ds-it">${esc(d.invoice_terms || '')}</textarea>
+    <div class="sheet-foot"><button class="btn btn-gold" onclick="saveDocSettings('${l}')">Save</button></div>`);
+}
+async function saveDocSettings(l){
+  await q(sb.from('doc_settings').update({business_name: val('ds-name') || 'Pristine Auto Detail', address: val('ds-addr') || null, phone: val('ds-ph') || null,
+    email: val('ds-em') || null, tax_rate: num(val('ds-tax')), due_days: Math.round(num(val('ds-due'))) || 30,
+    quote_terms: val('ds-qt') || null, invoice_terms: val('ds-it') || null}).eq('location', l), 'Saved');
+  closeSheet(); renderSettings();
 }
 async function toggleAccount(id, active){ await q(sb.from('accounts').update({active}).eq('id', id)); renderSettings(); }
 async function addStaff(){
@@ -2339,6 +2734,49 @@ async function addStaff(){
 }
 async function saveStaff(id, patch){ await q(sb.from('staff').update(patch).eq('id', id), 'Saved'); }
 async function saveProfile(id, patch){ await q(sb.from('profiles').update(patch).eq('id', id), 'Saved'); await loadTeam(); }
+
+// ── phone notifications ──
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const isInstalled = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function b64ToBytes(b){ const p = '='.repeat((4 - b.length % 4) % 4), s = atob((b + p).replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from([...s].map(c => c.charCodeAt(0))); }
+async function pushStatus(){
+  if(!pushSupported()) return isInstalled() ? 'unsupported' : 'not-installed';
+  if(Notification.permission === 'denied') return 'blocked';
+  const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+  return sub && Notification.permission === 'granted' ? 'on' : 'off';
+}
+async function drawPushBox(){
+  const el = document.getElementById('push-box'); if(!el) return;
+  const st = await pushStatus().catch(() => 'unsupported');
+  el.innerHTML = {
+    'on': `<p style="font-size:14px"><span class="t-green">On for this phone.</span> You’ll get alerts here.</p><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm" onclick="testPush()">Send a test</button><button class="btn btn-sm" onclick="pushOff()">Turn off</button></div>`,
+    'off': `<p style="font-size:14px">Get alerts on this phone for cars waiting on approval, missed check-ins, complaints and daily wrap-ups.</p><button class="btn btn-gold" style="margin-top:10px" onclick="pushOn(this)">Turn on notifications</button>`,
+    'not-installed': `<p style="font-size:14px">Notifications only work from the home-screen app. In Safari tap <strong>Share → Add to Home Screen</strong>, open Pristine from that icon, then come back here.</p>`,
+    'blocked': `<p style="font-size:14px">Notifications are blocked for this app. On iPhone: Settings → Notifications → Pristine → Allow Notifications. Then reopen the app.</p>`,
+    'unsupported': `<p style="font-size:14px">This phone can’t get web notifications. iPhones need iOS 16.4 or newer.</p>`,
+  }[st];
+}
+async function pushOn(btn){
+  btn.disabled = true;
+  try{
+    if(await Notification.requestPermission() !== 'granted'){ toast('Notifications weren’t allowed.', true); drawPushBox(); return; }
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64ToBytes(CONFIG.pushKey)});
+    const j = sub.toJSON();
+    await q(sb.from('push_subscriptions').upsert({user_id: S.user.id, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth}, {onConflict: 'endpoint'}), 'Notifications on');
+  }catch(e){ toast('Couldn’t turn on notifications: ' + (e.message || e), true); }
+  drawPushBox();
+}
+async function pushOff(){
+  const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+  if(sub){ await sb.from('push_subscriptions').delete().eq('endpoint', sub.endpoint); await sub.unsubscribe(); }
+  toast('Notifications off'); drawPushBox();
+}
+async function testPush(){
+  const reg = await navigator.serviceWorker.ready;
+  reg.showNotification('Pristine', {body: 'Notifications are working on this phone.', icon: 'icon-192.png'});
+}
 
 boot();
 </script>
