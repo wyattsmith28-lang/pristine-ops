@@ -2447,7 +2447,7 @@ async function docPdf(d){
   pdf.text('FROM', M, y); pdf.text(d.kind === 'quote' ? 'PREPARED FOR' : 'BILL TO', colB, y);
   pdf.setFont('helvetica','normal'); pdf.setFontSize(10); pdf.setTextColor(...ink);
   const from = [ds.business_name || 'Pristine Auto Detail', ...(ds.address || '').split('\n'), ds.phone, ds.email].filter(Boolean);
-  const to = [custName(d), ...(d.customer_address || '').split('\n'), d.customer_phone, (d.customer_emails || []).join(', ')].filter(Boolean);
+  const to = [custName(d), ...(d.customer_address || '').split('\n'), d.customer_phone, (d.customer_emails || []).length === 1 ? d.customer_emails[0] : null].filter(Boolean);
   const wrap = (arr, x, w) => arr.flatMap(s => pdf.splitTextToSize(String(s), w));
   const fl = wrap(from, M, W/2 - M - 20), tl = wrap(to, colB, W - M - colB);
   fl.forEach((s, i) => pdf.text(s, M, y + 16 + i*13)); tl.forEach((s, i) => pdf.text(s, colB, y + 16 + i*13));
