@@ -129,6 +129,7 @@ label.f{display:block;font-size:13px;color:var(--text2);margin:14px 0 6px}
 .ck-issue{margin-top:10px;padding-left:10px;border-left:2px solid var(--amber)}
 .req{margin-bottom:10px}
 .req-head{display:flex;align-items:center;justify-content:space-between;font-weight:600}
+.quick-row{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
 .doc-side{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .doc-side .btn{flex:1 1 auto}
 .line{padding:12px}
@@ -390,6 +391,7 @@ const CONFIG = {
   url: 'https://wvasehkhaobnfxvreodt.supabase.co',
   key: 'sb_publishable_F-1hyfZi-ub_dxyszDqDVw_GHdnV826',
   laborTarget: 30,
+  serverEmail: true,   // Send button emails the PDF directly (needs the send-doc function in Supabase)
   pushKey: 'BDYi6DL6jD39gwOXMOyn3p6ri7PA4sCwQyr31o5ycJEmtbqdF2l9CntcDppOn0Nvh5onfWPuGgmgXjThnNkRXss',   // public key for phone notifications (safe to share)   // labor % goal: at or under = green, up to +5 = amber, above = red
 };
 
@@ -2165,8 +2167,9 @@ function drawDocList(kind){
         ${custIds.map(id => id === 'oneoff' ? `<option value="oneoff" ${S.billCust==='oneoff'?'selected':''}>One-time customers</option>`
           : `<option value="${id}" ${S.billCust===id?'selected':''}>${esc(S.accounts.find(a => a.id === id)?.name || 'Unknown')}</option>`).join('')}
       </select>
-      <button class="btn btn-gold" onclick="newDoc('${kind}')">New ${kind}</button>
+      <button class="btn ${quickAccts(kind).length ? '' : 'btn-gold'}" onclick="newDoc('${kind}')">New ${kind}</button>
     </div>
+    ${quickAccts(kind).length ? `<div class="quick-row">${quickAccts(kind).map(a => `<button class="btn btn-gold" onclick="openQuick('${a.id}')">+ ${esc(a.name)} ${kind}</button>`).join('')}</div>` : ''}
     <div class="chips">${chips.map(([k, l]) => `<button class="chip ${S.billStatus===k?'on':''}" onclick="S.billStatus='${k}';drawBilling()">${l}<span class="c">${k==='all' ? scoped.length : scoped.filter(d => d.status===k).length}</span></button>`).join('')}</div>
     <div class="toolbar"><input id="bill-search" type="search" placeholder="Search number, customer, car, amount" value="${esc(S.billSearch)}" oninput="S.billSearch=this.value;keepFocus('bill-search',drawBilling)"></div>
     <div class="list">${list.map(docRow).join('') || `<div class="empty">${s ? 'Nothing matches.' : `No ${kind}s here yet. Tap New ${kind}.`}</div>`}</div>`;
@@ -2183,6 +2186,7 @@ async function newDoc(kind, preset){
     due_date: kind === 'invoice' ? plusDays(todayIn(loc), Number(ds.due_days) || 30) : plusDays(todayIn(loc), 30),
     notes: (kind === 'quote' ? ds.quote_terms : ds.invoice_terms) || null,
     lines: preset?.lines || [{id: lineId(), desc: '', qty: 1, price: null}], vehicle_ids: preset?.vehicle_ids || [], from_quote: preset?.from_quote || null};
+  if(acct?.skip_approval && preset?.approve){ row.status = 'approved'; row.approved_by = S.user.id; row.approved_at = new Date().toISOString(); }
   const d = await q(sb.from('documents').insert(row).select('*, accounts(name,emails,address,delivery)').single(), `${DOC_KIND[kind]} draft started`);
   S.docs.unshift(d); S.doc = d; S.docOpen = d.id; S.billView = kind === 'quote' ? 'quotes' : 'invoices'; rememberDoc();
   if(S.tab !== 'checks'){ S.tab = 'checks'; go('checks'); } else { drawDoc(); window.scrollTo(0,0); }
@@ -2190,12 +2194,13 @@ async function newDoc(kind, preset){
 function vehLine(c){
   const desc = [c.year_make_model || 'Vehicle', c.stock_no && 'Stock #' + c.stock_no, c.vin_last6 && 'VIN ' + c.vin_last6].filter(Boolean).join(' · ')
     + (c.service ? '\n' + c.service : '');
-  return {id: lineId(), desc, qty: 1, price: c.quote_amount != null ? Number(c.quote_amount) : null, vehicle_id: c.id};
+  return {id: lineId(), desc, qty: 1, price: c.quote_amount != null ? Number(c.quote_amount) : null, vehicle_id: c.id,
+    ymm: c.year_make_model || null, vin: c.vin_last6 || null, service: c.service || null};
 }
 async function newDocFromCar(carId, kind){
   const c = S.cars.find(x => x.id === carId); if(!c) return;
   closeSheet();
-  await newDoc(kind, {account_id: c.account_id, location: c.location, lines: [vehLine(c)], vehicle_ids: [c.id]});
+  await newDoc(kind, {account_id: c.account_id, location: c.location, lines: [vehLine(c)], vehicle_ids: [c.id], approve: true});
 }
 
 // ── editor ──
@@ -2228,7 +2233,8 @@ function docActions(d){
     side = [b('Preview PDF', 'docPreview()'), b('Delete draft', 'docDelete()', 'btn-danger')];
   } else if(d.status === 'approved'){
     const print = (d.accounts?.delivery || 'email') === 'print';
-    main = print ? b('Print it', 'docPrint()', 'btn-gold') : b('Email it', 'openSend()', 'btn-gold');
+    const n = (d.customer_emails || []).length;
+    main = print ? b('Print it', 'docPrint()', 'btn-gold') : b(CONFIG.serverEmail ? `Send${n ? ` to ${n} ${plural(n,'address')}` : ''}` : 'Email it', 'openSend()', 'btn-gold');
     side = [print ? b('Email it', 'openSend()') : b('Print / download', 'docPrint()'), b('Mark as sent', 'docMarkSent()'), b('Back to draft', 'docUnapprove()')];
   } else if(d.status === 'sent'){
     main = quote ? b('Turn into invoice', 'quoteToInvoice()', 'btn-gold') : b('Mark paid', 'openPaid()', 'btn-gold');
@@ -2265,8 +2271,9 @@ function drawDoc(){
     ${!d.account_id ? `
       <label class="f" for="dc-name">Customer name</label><input id="dc-name" ${dis} value="${esc(d.customer_name || '')}" oninput="docDeb({customer_name:this.value.trim()||null})">
       <label class="f" for="dc-phone">Phone</label><input id="dc-phone" type="tel" ${dis} value="${esc(d.customer_phone || '')}" oninput="docDeb({customer_phone:this.value.trim()||null})">` : ''}
-    <label class="f" for="dc-emails">Email to (separate with commas)</label>
-    <input id="dc-emails" type="text" inputmode="email" autocapitalize="off" ${dis} value="${esc((d.customer_emails || []).join(', '))}" placeholder="name@company.com, other@company.com" oninput="docDeb({customer_emails: splitEmails(this.value)})">
+    <label class="f" for="dc-emails">Email to</label>
+    <textarea id="dc-emails" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" ${dis} style="min-height:96px" placeholder="One per line, or separated by commas" oninput="docDeb({customer_emails: splitEmails(this.value)})">${esc((d.customer_emails || []).join(',\n'))}</textarea>
+    ${d.account_id && !(d.customer_emails || []).length && (S.accounts.find(a => a.id === d.account_id)?.emails || []).length ? `<button class="link" style="margin-top:6px;font-size:13px" onclick="docPickCust('${d.account_id}')">Fill in ${esc(custName(d))}’s saved emails</button>` : ''}
     <label class="f" for="dc-addr">Billing address</label>
     <textarea id="dc-addr" ${dis} style="min-height:56px" oninput="docDeb({customer_address:this.value.trim()||null})">${esc(d.customer_address || '')}</textarea>
 
@@ -2369,7 +2376,7 @@ async function quoteToInvoice(){
   if(!confirm(`Make an invoice from quote ${qd.number}? It starts as a draft.`)) return;
   if(qd.status !== 'accepted') await docSave({status:'accepted'});
   await newDoc('invoice', {account_id: qd.account_id, location: qd.location, from_quote: qd.id, vehicle_ids: qd.vehicle_ids,
-    lines: (qd.lines || []).map(l => ({...l, id: lineId()}))});
+    lines: (qd.lines || []).map(l => ({...l, id: lineId()})), approve: true});
   const inv = S.doc;
   await docSave({customer_name: qd.customer_name, customer_phone: qd.customer_phone, customer_emails: qd.customer_emails, customer_address: qd.customer_address, tax_rate: qd.tax_rate});
   drawDoc();
@@ -2475,27 +2482,54 @@ async function docPrint(){
     <div class="sheet-foot"><button class="btn" onclick="closeSheet()">Not yet</button><button class="btn btn-gold" onclick="docMarkSent()">Yes, mark as sent</button></div>`);
 }
 
-// ── email ── (opens your phone's email with the PDF attached; you hit send)
+// ── email ──
+function emailParts(d){
+  const ds = S.docSettings[d.location] || {}, kind = DOC_KIND[d.kind], biz = ds.business_name || 'Pristine Auto Detail';
+  const cars = (d.lines || []).filter(l => l.vehicle_id || l.vin || l.ymm);
+  const subject = cars.length === 1 && cars[0].vin ? cars[0].vin
+    : cars.length > 1 ? cars.map(l => l.vin || l.ymm).filter(Boolean).join(', ').slice(0, 180)
+    : `${kind} ${d.number} from ${biz}`;
+  const carText = cars.map(l => [l.ymm, l.vin ? 'VIN ' + l.vin : null, `${l.service || (l.desc || '').split('\n').slice(1).join(' ') || kind}: ${fmtMoney(lineTotal(l))}`].filter(Boolean).join('\n')).join('\n\n');
+  const text = `${carText ? carText + '\n\n' : ''}${kind} ${d.number} is attached${cars.length ? '' : ` for ${fmtMoney(d.total)}`}.${d.kind === 'invoice' && d.due_date ? ` Payment is due ${fmtDateLong(d.due_date)}.` : ''}\n\nThank you,\n${S.profile.full_name ? S.profile.full_name + '\n' : ''}${biz}${ds.phone ? '\n' + ds.phone : ''}`;
+  return {subject, text};
+}
 async function openSend(){
-  const d = S.doc, ds = S.docSettings[d.location] || {}, kind = DOC_KIND[d.kind];
+  const d = S.doc, kind = DOC_KIND[d.kind];
   if(!['approved','sent','accepted','paid'].includes(d.status)){ toast('Approve it first.', true); return; }
   sheet('<div class="loading">Making the PDF…</div>');
   try{ S.sendBlob = await docPdf(d); }catch(e){ closeSheet(); toast(e.message || 'PDF failed', true); return; }
-  const subject = `${kind} ${d.number} from ${ds.business_name || 'Pristine Auto Detail'}`;
-  const body = `Hi,\n\nPlease find ${kind.toLowerCase()} ${d.number} attached for ${fmtMoney(d.total)}.${d.kind === 'invoice' && d.due_date ? ` Payment is due ${fmtDateLong(d.due_date)}.` : ''}\n\nThank you,\n${S.profile.full_name || ''}\n${ds.business_name || 'Pristine Auto Detail'}${ds.phone ? '\n' + ds.phone : ''}`;
-  sheet(`<h2>Email ${kind.toLowerCase()} ${esc(d.number)}</h2>
-    <p class="sub">${esc(custName(d))} · ${fmtMoney(d.total)}</p>
-    <label class="f" for="sd-to">To</label><textarea id="sd-to" style="min-height:60px">${esc((d.customer_emails || []).join(', '))}</textarea>
+  const {subject, text} = emailParts(d);
+  sheet(`<h2>Send ${kind.toLowerCase()} ${esc(d.number)}</h2>
+    <p class="sub">${esc(custName(d))} · ${fmtMoney(d.total)} · PDF attached</p>
+    <label class="f" for="sd-to">To</label><textarea id="sd-to" style="min-height:96px" autocapitalize="off" autocorrect="off" spellcheck="false">${esc((d.customer_emails || []).join(',\n'))}</textarea>
     <label class="f" for="sd-sub">Subject</label><input id="sd-sub" value="${esc(subject)}">
-    <label class="f" for="sd-body">Message</label><textarea id="sd-body" style="min-height:140px">${esc(body)}</textarea>
-    <p class="msg">On a phone: the email addresses get copied, your share menu opens with the PDF attached. Pick Mail (or Gmail), paste into To, and send.</p>
-    <div class="sheet-foot"><button class="btn btn-gold" onclick="doSend()">Open email with PDF</button></div>`);
+    <label class="f" for="sd-body">Message</label><textarea id="sd-body" style="min-height:150px">${esc(text)}</textarea>
+    ${CONFIG.serverEmail ? '<p class="msg">Sends from info@pristineautomotivedetailing.com. A copy lands in that inbox.</p>'
+      : '<p class="msg">The addresses get copied. Your share menu opens with the PDF attached: pick Gmail or Mail, paste into To, send.</p>'}
+    <div class="sheet-foot">
+      ${CONFIG.serverEmail ? `<button class="btn" onclick="doShare()">Use my email app</button><button class="btn btn-gold" id="sd-go" onclick="doSendServer(this)">Send now</button>`
+        : `<button class="btn btn-gold" onclick="doShare()">Open email with PDF</button>`}
+    </div>`);
 }
-async function doSend(){
+const blobToB64 = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(String(f.result).split(',')[1]); f.readAsDataURL(b); });
+async function doSendServer(btn){
+  const d = S.doc, to = splitEmails(val('sd-to'));
+  if(!to.length){ toast('Add at least one email address.', true); return; }
+  btn.disabled = true; btn.textContent = 'Sending…';
+  try{
+    const {data, error} = await sb.functions.invoke('send-doc', {body: {doc_id: d.id, to, subject: val('sd-sub'), text: $('#sd-body').value,
+      pdf_base64: await blobToB64(S.sendBlob), filename: pdfName(d)}});
+    if(error){ let m = error.message; try{ m = (await error.context.json()).error || m; }catch(e){} throw new Error(m); }
+    if(JSON.stringify(to) !== JSON.stringify(d.customer_emails || [])) await docSave({customer_emails: to});
+    const wasApproved = d.status === 'approved';
+    if(wasApproved){ Object.assign(d, {status:'sent', sent_at: new Date().toISOString()}); await syncCars(d, d.kind === 'quote' ? 'quote-sent' : 'invoice-sent'); }
+    closeSheet(); toast(`Sent to ${data?.sent_to || to.length} ${plural(data?.sent_to || to.length, 'address')}`); drawDoc();
+  }catch(e){ btn.disabled = false; btn.textContent = 'Send now'; toast('Didn’t send: ' + (e.message || e), true); }
+}
+async function doShare(){
   const d = S.doc, to = splitEmails(val('sd-to')), subject = val('sd-sub'), body = $('#sd-body').value;
   if(!to.length){ toast('Add at least one email address.', true); return; }
   const file = new File([S.sendBlob], pdfName(d), {type:'application/pdf'});
-  if(JSON.stringify(to) !== JSON.stringify(d.customer_emails || [])) docSave({customer_emails: to});
   try{ navigator.clipboard?.writeText(to.join(', ')).catch(() => {}); }catch(e){}
   if(navigator.canShare && navigator.canShare({files:[file]})){
     try{ await navigator.share({files:[file], title: subject, text: body}); }
@@ -2504,8 +2538,44 @@ async function doSend(){
     saveBlob(S.sendBlob, pdfName(d));
     window.location.href = `mailto:${to.map(encodeURIComponent).join(',')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body + '\n\n(PDF attached)')}`;
   }
-  sheet(`<h2>Did it go out?</h2><p class="sub">Mark ${esc(d.number)} as sent once the email is on its way.${d.kind === 'invoice' ? ' It then counts as unpaid.' : ''}</p>
-    <div class="sheet-foot"><button class="btn" onclick="closeSheet()">Not yet</button><button class="btn btn-gold" onclick="${d.status === 'approved' ? 'docMarkSent()' : 'closeSheet();toast(\'Sent again\')'}">Yes, it’s sent</button></div>`);
+  sheet(`<h2>Did it go out?</h2><p class="sub">Mark ${esc(d.number)} as sent once the email is on its way.</p>
+    <div class="sheet-foot"><button class="btn" onclick="closeSheet()">Not yet</button><button class="btn btn-gold" onclick="${d.status === 'approved' ? 'docMarkSent()' : 'closeSheet()'}">Yes, it’s sent</button></div>`);
+}
+
+// ── quick quote (e.g. Manheim: car + price, service prefilled, ready to send) ──
+const quickKind = a => a.quick_kind || (a.default_service ? 'quote' : null);
+const quickAccts = kind => S.accounts.filter(a => a.active && quickKind(a) === kind && (S.loc === 'both' || a.location === S.loc));
+function openQuick(id){
+  const a = S.accounts.find(x => x.id === id); if(!a) return;
+  const kind = quickKind(a), inv = kind === 'invoice', print = a.delivery === 'print';
+  sheet(`<h2>${esc(a.name)} ${kind}</h2>
+    <p class="sub">${a.skip_approval ? `Fill these in and it’s ready to ${print ? 'print' : 'send'}.` : 'Fill these in. It still needs approval before it goes out.'}</p>
+    <label class="f" for="qq-ymm">Year, make, model</label><input id="qq-ymm" placeholder="2019 Honda Odyssey" autocapitalize="words">
+    <label class="f" for="qq-vin">VIN${inv ? ' (optional)' : ''}</label><input id="qq-vin" maxlength="17" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="17 characters" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'');document.getElementById('qq-vc').textContent=this.value.length+'/17'"><div class="msg" id="qq-vc" style="margin-top:4px">0/17</div>
+    <label class="f" for="qq-svc">${inv ? 'Service performed' : 'Service'}</label><input id="qq-svc" value="${esc(a.default_service || '')}" placeholder="Full detail, interior, recon…">
+    <div class="grid2">
+      <div><label class="f" for="qq-price">Price</label><input id="qq-price" inputmode="decimal" placeholder="$0"></div>
+      <div><label class="f" for="qq-stock">Stock # (optional)</label><input id="qq-stock" autocapitalize="characters"></div>
+    </div>
+    <div class="sheet-foot"><button class="btn btn-gold" onclick="saveQuick('${a.id}', this)">Make the ${kind}</button></div>`);
+  setTimeout(() => document.getElementById('qq-ymm')?.focus(), 60);
+}
+async function saveQuick(id, btn){
+  const a = S.accounts.find(x => x.id === id), kind = quickKind(a), inv = kind === 'invoice';
+  const ymm = val('qq-ymm'), vin = val('qq-vin').toUpperCase(), price = numOrNull(val('qq-price')), svc = val('qq-svc');
+  if(!ymm){ toast('Enter the year, make and model.', true); return; }
+  if(!inv && !vin){ toast('Enter the VIN.', true); return; }
+  if(!svc){ toast('Enter the service.', true); return; }
+  if(!(price > 0)){ toast('Enter the price.', true); return; }
+  if(vin && vin.length !== 17 && !confirm(`That VIN is ${vin.length} characters, not 17. Use it anyway?`)) return;
+  btn.disabled = true;
+  try{
+    const car = await q(sb.from('vehicles').insert({account_id: a.id, location: a.location, year_make_model: ymm, vin_last6: vin || null,
+      stock_no: val('qq-stock') || null, service: svc, quote_amount: price, status: inv ? 'done' : 'quoted'}).select('*, accounts(name,kind)').single());
+    (S.cars ||= []).unshift(car);
+    closeSheet();
+    await newDoc(kind, {account_id: a.id, location: a.location, lines: [vehLine(car)], vehicle_ids: [car.id], approve: true});
+  }catch(e){ btn.disabled = false; }
 }
 
 // ── payments (checks that pay one or more invoices) ──
@@ -2691,15 +2761,24 @@ async function addAccount(){
 async function openAcctBilling(id){
   const a = S.accounts.find(x => x.id === id); if(!a) return;
   sheet(`<h2>${esc(a.name)} billing</h2><p class="sub">Used on their quotes and invoices.</p>
-    <label class="f" for="ab-em">Send quotes and invoices to (all of these, separated by commas)</label>
-    <textarea id="ab-em" style="min-height:70px" placeholder="ap@company.com, manager@company.com">${esc((a.emails || []).join(', '))}</textarea>
+    <label class="f" for="ab-em">Send quotes and invoices to (one per line)</label>
+    <textarea id="ab-em" style="min-height:140px" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="One per line, or separated by commas">${esc((a.emails || []).join(',\n'))}</textarea>
     <label class="f" for="ab-ad">Billing address</label><textarea id="ab-ad" style="min-height:60px">${esc(a.address || '')}</textarea>
     <label class="f" for="ab-dl">How they get invoices</label>
     <select id="ab-dl"><option value="email" ${a.delivery!=='print'?'selected':''}>Email (PDF attached)</option><option value="print" ${a.delivery==='print'?'selected':''}>Printed copy</option></select>
+    <label class="f" for="ab-qk">Quick button in Billing</label>
+    <select id="ab-qk"><option value="">None</option>
+      <option value="quote" ${quickKind(a)==='quote'?'selected':''}>+ ${esc(a.name)} quote (car, VIN, price)</option>
+      <option value="invoice" ${quickKind(a)==='invoice'?'selected':''}>+ ${esc(a.name)} invoice (car, service, price)</option></select>
+    <label class="f" for="ab-svc">Prefilled service (optional)</label>
+    <input id="ab-svc" value="${esc(a.default_service || '')}" placeholder="e.g. Bio hazard">
+    <label class="f" for="ab-sk">Needs approval before sending?</label>
+    <select id="ab-sk"><option value="no" ${a.skip_approval?'':'selected'}>Yes, someone approves first</option><option value="yes" ${a.skip_approval?'selected':''}>No, ready to send right away</option></select>
     <div class="sheet-foot"><button class="btn btn-gold" onclick="saveAcctBilling('${a.id}')">Save</button></div>`);
 }
 async function saveAcctBilling(id){
-  await q(sb.from('accounts').update({emails: splitEmails(val('ab-em')), address: val('ab-ad') || null, delivery: val('ab-dl')}).eq('id', id), 'Saved');
+  await q(sb.from('accounts').update({emails: splitEmails(val('ab-em')), address: val('ab-ad') || null, delivery: val('ab-dl'),
+    default_service: val('ab-svc') || null, quick_kind: val('ab-qk') || null, skip_approval: val('ab-sk') === 'yes'}).eq('id', id), 'Saved');
   closeSheet(); renderSettings();
 }
 async function loadDocSettingsSummary(){
