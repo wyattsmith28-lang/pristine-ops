@@ -72,6 +72,8 @@ label.f{display:block;font-size:13px;color:var(--text2);margin:14px 0 6px}
 .main-col{flex:1;min-width:0;display:flex;flex-direction:column}
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;background:rgba(8,8,7,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .top .wordmark{font-size:22px;margin-right:auto}
+.logo-img{display:block;height:40px;width:auto}.top .logo-img{height:42px}.rail .logo-img{height:52px;margin:0 6px 18px;padding:0}
+.auth .logo-img{height:84px;margin:0 0 14px}
 .top{gap:8px}
 .top .seg button{padding:6px 10px}
 .gear{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);color:var(--text2);flex-shrink:0;text-align:center}
@@ -379,7 +381,7 @@ details.more summary{cursor:pointer;font-weight:600;font-size:16px;padding:6px 0
 <!-- SETUP NEEDED -->
 <section id="scr-config" class="auth hidden">
   <div class="auth-box">
-    <div class="wordmark">Pristine</div>
+    <img class="wordmark logo-img" src="logo-header.png" alt="Pristine Auto Detail">
     <p class="auth-sub">Almost ready.</p>
     <p class="msg">Open this file, find <span class="code">CONFIG</span> near the bottom, and paste in your Supabase project URL and publishable key. Then upload it again.</p>
   </div>
@@ -388,7 +390,7 @@ details.more summary{cursor:pointer;font-weight:600;font-size:16px;padding:6px 0
 <!-- LOGIN -->
 <section id="scr-login" class="auth hidden">
   <div class="auth-box">
-    <div class="wordmark">Pristine</div>
+    <img class="wordmark logo-img" src="logo-header.png" alt="Pristine Auto Detail">
     <p class="auth-sub">Shop operations</p>
     <form id="login-form" autocomplete="on">
       <label class="f" for="li-email">Email</label>
@@ -405,7 +407,7 @@ details.more summary{cursor:pointer;font-weight:600;font-size:16px;padding:6px 0
 <!-- SET PASSWORD (invite or reset link) -->
 <section id="scr-setpw" class="auth hidden">
   <div class="auth-box">
-    <div class="wordmark">Pristine</div>
+    <img class="wordmark logo-img" src="logo-header.png" alt="Pristine Auto Detail">
     <p class="auth-sub">Choose your password.</p>
     <form id="setpw-form">
       <label class="f" for="pw-1">New password (8+ characters)</label>
@@ -423,7 +425,7 @@ details.more summary{cursor:pointer;font-weight:600;font-size:16px;padding:6px 0
   <nav class="rail" id="rail" aria-label="Main"></nav>
   <div class="main-col">
     <header class="top">
-      <div class="wordmark">Pristine</div>
+      <img class="wordmark logo-img" src="logo-header.png" alt="Pristine Auto Detail">
       <div class="seg" id="loc-seg" role="group" aria-label="Location"></div>
       <button id="gear" class="gear" onclick="go('settings')" aria-label="Settings"></button>
     </header>
@@ -648,7 +650,7 @@ function drawShell(){
   const nav = tabs.filter(t => t.nav);
   const fab = `<div class="tab fab-slot"><button class="fab" onclick="openFab()" aria-label="Quick add">${ICONS.plus}</button></div>`;
   $('#tabbar').innerHTML = nav.slice(0, 2).map(btn).join('') + fab + nav.slice(2).map(btn).join('');
-  $('#rail').innerHTML = '<div class="wordmark">Pristine</div>' + `<button class="rail-add" onclick="openFab()">${ICONS.plus}<span>Quick add</span></button>` +
+  $('#rail').innerHTML = '<img class="wordmark logo-img" src="logo-header.png" alt="Pristine Auto Detail">' + `<button class="rail-add" onclick="openFab()">${ICONS.plus}<span>Quick add</span></button>` +
     tabs.filter(t => !['checks','cash'].includes(t.id)).map(btn).join('');
   const first = (S.profile.full_name || S.user.email || '?').trim()[0].toUpperCase();
   $('#gear').innerHTML = `<span class="av">${esc(first)}</span>`;
