@@ -302,6 +302,17 @@ details.edit summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--t
 .rail-add{display:flex;align-items:center;gap:10px;margin:6px 0 10px;padding:11px 14px;border-radius:12px;background:var(--gold);color:#17150f;font-weight:600;font-size:14px}
 .rail-add svg{width:18px;height:18px}
 .gear .av{font-size:15px;font-weight:600;color:var(--gold2)}
+.qa-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 6px;margin:18px 0 4px}
+.qa-t{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;color:var(--text2);text-align:center}
+.qa-c{width:60px;height:60px;border-radius:50%;background:var(--bg3);display:grid;place-items:center;color:var(--text);transition:transform .12s ease,background .12s ease}
+.qa-c svg{width:25px;height:25px}
+.qa-c.main{background:var(--gold);color:#17150f}
+.qa-t:active .qa-c{transform:scale(.92)}
+.qa-h{font-size:13px;color:var(--text3);margin:24px 0 10px}
+.qa-chips{display:flex;flex-wrap:wrap;gap:8px}
+.qa-chip{display:inline-flex;align-items:baseline;gap:6px;padding:11px 14px;border-radius:99px;border:1px solid var(--line2);font-size:14px}
+.qa-chip b{font-weight:600;color:var(--text)}.qa-chip span{color:var(--text3);font-size:13px}
+.qa-chip:active{background:var(--bg3)}
 .me-list{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 .me-row{display:flex;align-items:center;gap:13px;width:100%;padding:13px;background:var(--bg3);border-radius:16px;text-align:left;transition:transform .12s ease}
 .ti-ic{flex:none;width:40px;height:40px;border-radius:12px;background:var(--gold-lt);color:var(--gold2);display:grid;place-items:center}
@@ -683,16 +694,24 @@ function openMe(){
 }
 async function openFab(){
   if(!(S.accounts || []).length) await loadAccounts().catch(() => {});
-  const m = isMgmt(), act = (fn, icon, t, s) => `<button class="me-row" onclick="closeSheet();${fn}"><span class="ti-ic">${ICONS[icon]}</span><span><b>${t}</b><small>${s}</small></span></button>`;
-  const quick = m ? [...quickAccts('quote'), ...quickAccts('invoice')].map(a => act(`fabGo('checks',()=>openQuick('${a.id}'))`, 'checks', `${esc(a.name)} ${quickKind(a)}`, quickKind(a) === 'quote' ? 'Car, VIN, price' : 'Car, service, price')).join('') : '';
+  const m = isMgmt();
+  const I = {
+    cam: ICONS.shop, car: ICONS.cars,
+    quote:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 16h5"/></svg>',
+    inv:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>',
+    cin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M12 3v8M9 8l3 3 3-3"/></svg>',
+    cout:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M12 14V3M9 6l3-3 3 3"/></svg>',
+  };
+  const tile = (fn, icon, label, main) => `<button class="qa-t" onclick="closeSheet();${fn}"><span class="qa-c ${main ? 'main' : ''}">${icon}</span><span>${label}</span></button>`;
+  const quick = m ? [...quickAccts('quote'), ...quickAccts('invoice')] : [];
   sheet(`<h2>Quick add</h2>
-    <div class="me-list">
-      ${act("fabGo('shop',()=>openNewCheckin())", 'shop', 'Check in a car', '8 before photos')}
-      ${act("fabGo('cars',()=>openAddCar())", 'cars', 'Add a dealer car', 'Goes on the Cars list')}
-      ${quick}
-      ${m ? act("fabGo('checks',()=>newDoc('quote'))", 'checks', 'New quote', 'Any customer') + act("fabGo('checks',()=>newDoc('invoice'))", 'checks', 'New invoice', 'Any customer')
-          + act("fabGo('cash',()=>openCashForm('in'))", 'cash', 'Cash in', 'A customer paid cash') + act("fabGo('cash',()=>openCashForm('out'))", 'cash', 'Cash out', 'Paid for something with cash') : ''}
-    </div>`);
+    <div class="qa-grid">
+      ${tile("fabGo('shop',()=>openNewCheckin())", I.cam, 'Check in', true)}
+      ${tile("fabGo('cars',()=>openAddCar())", I.car, 'Dealer car')}
+      ${m ? tile("fabGo('checks',()=>newDoc('quote'))", I.quote, 'Quote') + tile("fabGo('checks',()=>newDoc('invoice'))", I.inv, 'Invoice')
+          + tile("fabGo('cash',()=>openCashForm('in'))", I.cin, 'Cash in') + tile("fabGo('cash',()=>openCashForm('out'))", I.cout, 'Cash out') : ''}
+    </div>
+    ${quick.length ? `<p class="qa-h">Dealer shortcuts</p><div class="qa-chips">${quick.map(a => `<button class="qa-chip" onclick="closeSheet();fabGo('checks',()=>openQuick('${a.id}'))"><b>${esc(a.name)}</b><span>${quickKind(a)}</span></button>`).join('')}</div>` : ''}`);
 }
 async function fabGo(tab, then){
   if(tab === 'checks'){ S.docOpen = null; }
