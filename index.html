@@ -25,7 +25,7 @@
   --red:#e05570;--red-lt:rgba(224,85,112,.13);
   --amber:#d4823a;--amber-lt:rgba(212,130,58,.14);
   --blue:#5a9ae0;--blue-lt:rgba(90,154,224,.14);
-  --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --sans:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,'Inter',sans-serif;
   --serif:'Playfair Display',Georgia,'Times New Roman',serif;
   --r:16px;--rs:10px;
 }
@@ -302,6 +302,15 @@ details.edit summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--t
 .rail-add{display:flex;align-items:center;gap:10px;margin:6px 0 10px;padding:11px 14px;border-radius:12px;background:var(--gold);color:#17150f;font-weight:600;font-size:14px}
 .rail-add svg{width:18px;height:18px}
 .gear .av{font-size:15px;font-weight:600;color:var(--gold2)}
+.gl{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+.gl svg{width:23px;height:23px;fill:currentColor}
+.gl-gold{background:linear-gradient(180deg,#e2bd5c,#b98e2e)}.gl-blue{background:linear-gradient(180deg,#4f95ff,#2563eb)}
+.gl-violet{background:linear-gradient(180deg,#a179ff,#7444e6)}.gl-green{background:linear-gradient(180deg,#34c46e,#1c9450)}
+.gl-teal{background:linear-gradient(180deg,#2cc9b4,#0e9888)}.gl-orange{background:linear-gradient(180deg,#ff9a45,#ec6a12)}
+.gl-red{background:linear-gradient(180deg,#ff6b7f,#d93652)}
+.qa-t .gl{width:62px;height:62px;border-radius:19px}.qa-t .gl svg{width:30px;height:30px}
+.qa-t:active .gl{transform:scale(.92)}.qa-t .gl{transition:transform .12s ease}
+.tab svg{stroke-width:2}.tab.on svg{stroke-width:2.3}
 .qa-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 6px;margin:18px 0 4px}
 .qa-t{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;color:var(--text2);text-align:center}
 .qa-c{width:60px;height:60px;border-radius:50%;background:var(--bg3);display:grid;place-items:center;color:var(--text);transition:transform .12s ease,background .12s ease}
@@ -334,6 +343,94 @@ details.edit summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--t
 .lh-range button{color:var(--text3);font-weight:500;padding:4px 0}.lh-range button.on{color:var(--text)}
 .lh-avg{margin-left:auto;color:var(--text3);font-size:13px}
 .t-green{color:var(--green)}.t-amber,.t-gold{color:var(--amber)}.t-red{color:var(--red)}.t-blue{color:var(--blue)}.t-text3{color:var(--text3)}
+.car-stats{margin:2px 0 16px}
+.cs-row{display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg2);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.cs{display:flex;flex-direction:column;gap:2px;padding:13px 12px;text-align:left;border-left:1px solid var(--line)}
+.cs:first-child{border-left:0}
+.cs.on{background:var(--bg3)}
+.cs-k{font-size:12px;color:var(--text2)}
+.cs-v{font-size:22px;font-weight:600;letter-spacing:-.02em;color:var(--text)}
+.cs-s{font-size:12px;color:var(--text3)}
+.car-row{padding-top:13px;padding-bottom:13px;align-items:center}
+.car-row .row-main{gap:3px}
+.car-row .row-end{gap:3px}
+.car-st{font-size:12px;font-weight:600}
+.car-st i{font-style:normal;font-weight:400;color:var(--text3);margin-left:6px}.car-st i.late{color:var(--red)}
+.t-text3{color:var(--text3)}.t-gold{color:var(--gold2)}.t-amber{color:var(--amber)}.t-blue{color:var(--blue)}.t-green{color:var(--green)}.t-red{color:var(--red)}
+.cv-head{display:flex;align-items:center;gap:8px;margin:4px 0 14px}
+.cv-title{flex:1;font-size:32px;font-weight:600;letter-spacing:-.03em}
+.cv-ic{width:40px;height:40px;border-radius:50%;background:var(--bg3);display:grid;place-items:center;color:var(--text)}
+.cv-ic svg{width:19px;height:19px}.cv-ic:active{transform:scale(.92)}
+.cv-search{display:none;margin:-4px 0 14px}.cv-search.open{display:block}
+.cv-search input{border-radius:99px;padding-left:16px}
+.cvs-row{display:flex;gap:26px;margin:0 0 18px}
+.cvs{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:0;opacity:.95}
+.cvs-v{font-size:24px;font-weight:600;letter-spacing:-.02em;color:var(--text)}
+.cvs-k{font-size:13px;color:var(--text3)}
+.cvs.on .cvs-k{color:var(--gold2)}.cvs.on .cvs-v{color:var(--gold2)}
+.cv-seg{display:flex;gap:20px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.cv-seg button{padding:10px 0;font-size:15px;font-weight:500;color:var(--text3);border-bottom:2px solid transparent;margin-bottom:-1px}
+.cv-seg button.on{color:var(--text);border-bottom-color:var(--gold)}
+.cv-group{margin-top:18px}
+.cv-gh{display:flex;justify-content:space-between;font-size:13px;color:var(--text3);padding-bottom:6px}
+.cvr{display:flex;align-items:center;gap:14px;width:100%;padding:14px 0;border-top:1px solid var(--line);text-align:left}
+.cvr:active{opacity:.6}
+.cvr-m{flex:1;min-width:0}
+.cvr-m b{display:block;font-size:16px;font-weight:500;color:var(--text)}
+.cvr-m b em{font-style:normal;color:var(--text3);font-weight:400}
+.cvr-m small{display:block;font-size:13px;color:var(--text3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cvr-e{flex:none;text-align:right}
+.cvr-e b{display:block;font-size:16px;font-weight:500;color:var(--text)}
+.cvr-e small{display:block;font-size:12px;color:var(--text3);margin-top:3px}.cvr-e small.late{color:var(--red)}
+.rh-k{font-size:14px;color:var(--text2)}
+.rh-v{font-size:42px;font-weight:600;letter-spacing:-.035em;line-height:1.1;margin-top:2px}
+.rh-d{font-size:14px;color:var(--text3);margin-top:2px}.rh-d.up{color:var(--green)}
+.rh-chart{display:block;width:100%;height:110px;margin:14px 0 6px}
+.rh-range{display:flex;gap:6px}
+.rh-range button{padding:6px 12px;border-radius:99px;font-size:13px;font-weight:600;color:var(--green)}
+.rh-range button.on{background:var(--green);color:#04120a}
+.rh-sum{display:flex;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:16px 0 4px}
+.rh-sum button{flex:1;display:flex;justify-content:space-between;align-items:baseline;padding:13px 0;font-size:14px;color:var(--text2)}
+.rh-sum button+button{border-left:1px solid var(--line);padding-left:14px}
+.rh-sum button:first-child{padding-right:14px}
+.rh-sum b{font-size:15px;font-weight:600;color:var(--text)}
+.rh-sum button.on span,.rh-sum button.on b{color:var(--gold2)}
+.rh-pill{display:inline-block;min-width:78px;padding:7px 10px;border-radius:8px;font-size:14px;font-weight:600;text-align:center;color:#06080a;font-variant-numeric:tabular-nums}
+.rp-gold{background:var(--gold)}.rp-blue{background:var(--blue)}.rp-amber{background:var(--amber)}.rp-green{background:var(--green)}.rp-red{background:var(--red)}.rp-text3{background:var(--bg4);color:var(--text2)}
+.cvr-e small{margin-top:5px}
+.sq-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 18px}
+.sq-t{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:18px;background:var(--bg2);text-align:left;transition:transform .12s ease}
+.sq-t:active{transform:scale(.97)}
+.sq-t span{font-size:13px;color:var(--text2)}.sq-t b{font-size:24px;font-weight:700;letter-spacing:-.02em;color:var(--text)}.sq-t small{font-size:12px;color:var(--text3)}
+.sq-t.on{background:var(--text)}.sq-t.on span,.sq-t.on b,.sq-t.on small{color:#000}
+.cv-seg{display:flex;gap:8px;overflow-x:auto;border:0;margin:0 0 4px;scrollbar-width:none}.cv-seg::-webkit-scrollbar{display:none}
+.cv-seg button{flex:none;padding:9px 15px;border-radius:99px;background:var(--bg3);color:var(--text);font-size:14px;font-weight:600;border:0;margin:0}
+.cv-seg button span{color:var(--text3);font-weight:500;margin-left:2px}
+.cv-seg button.on{background:var(--text);color:#000}.cv-seg button.on span{color:#555}
+.cv-title{font-weight:700}
+.cv-gh{font-size:15px;font-weight:700;color:var(--text);padding:6px 0 4px}.cv-gh span+span{color:var(--text3);font-weight:500}
+.cvr{border-top:0;padding:12px 0}
+.ub-ic{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--bg3)}
+.ub-ic svg{width:22px;height:22px}
+.ub-gold{color:var(--gold2)}.ub-blue{color:var(--blue)}.ub-amber{color:var(--amber)}.ub-green{color:var(--green)}.ub-red{color:var(--red)}.ub-text3{color:var(--text3)}
+.cvr-m b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cvr-e small.t-gold{color:var(--gold2)}.cvr-e small.t-blue{color:var(--blue)}.cvr-e small.t-amber{color:var(--amber)}.cvr-e small.t-green{color:var(--green)}.cvr-e small.t-red{color:var(--red)}
+.cvr-e b{font-weight:600}
+.locpick button{display:inline-flex;align-items:center;gap:4px;padding:7px 10px 7px 14px;border-radius:99px;background:var(--bg3);font-size:15px;font-weight:600;color:var(--text)}
+.locpick svg{width:16px;height:16px;color:var(--text2)}
+.pick-ok{margin-left:auto;color:var(--gold2);font-weight:700}
+.me-row{justify-content:flex-start}
+.ub-ic{position:relative;font-size:17px;font-weight:600;color:var(--text);background:var(--bg3)}
+.ub-dot{position:absolute;right:0;bottom:1px;width:12px;height:12px;border-radius:50%;border:2px solid var(--bg)}
+.d-gold{background:var(--gold)}.d-blue{background:var(--blue)}.d-amber{background:var(--amber)}.d-green{background:var(--green)}.d-red{background:var(--red)}.d-text3{background:var(--text3)}
+.cv-title{font-size:34px;letter-spacing:-.025em}
+.cv-gh{font-size:20px;letter-spacing:-.01em;padding:10px 0 6px}
+.cvr{padding:13px 0}
+.cvr-m b,.cvr-e b{font-size:17px}
+.cvr-m small,.cvr-e small{font-size:14px}
+.sq-t{border-radius:16px}
+.top{border-bottom:0;background:rgba(8,8,7,.82)}
+.cv-empty{color:var(--text3);padding:30px 0;font-size:15px}
 .dash-more{display:block;width:100%;margin:14px 0 4px;padding:14px;border:1px solid var(--line2);border-radius:var(--r);color:var(--text2);font-size:15px;font-weight:500;text-align:center}
 @media(min-width:700px){.kpis{grid-template-columns:repeat(3,1fr)}}
 .kpi{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:3px;min-width:0;text-align:left}
@@ -692,6 +789,20 @@ function openMe(){
       ${row('settings','settings','Settings','Dealers, team, notifications')}
     </div>`);
 }
+const GLYPH = {
+  cam:'<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M9 3.5h6l1.6 2.2H20a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7.7a2 2 0 0 1 2-2h3.4zM12 8.2a4.6 4.6 0 1 0 0 9.2 4.6 4.6 0 0 0 0-9.2zm0 2.1a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z"/></svg>',
+  car:'<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4.6 10.6 6.3 6.3A2.3 2.3 0 0 1 8.4 4.8h7.2a2.3 2.3 0 0 1 2.1 1.5l1.7 4.3a2 2 0 0 1 1.6 2V17a1 1 0 0 1-1 1h-.8v1.4a1.6 1.6 0 0 1-3.2 0V18H8v1.4a1.6 1.6 0 0 1-3.2 0V18H4a1 1 0 0 1-1-1v-4.4a2 2 0 0 1 1.6-2zM7 10.4h10l-1.2-3.2a.9.9 0 0 0-.8-.6H9a.9.9 0 0 0-.8.6zM7 12.6a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zm10 0a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z"/></svg>',
+  doc:'<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M6.5 2h7.3L19 7.2V20a2 2 0 0 1-2 2H6.5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 .9V7a.8.8 0 0 0 .8.8h4.1zM8 12h8v1.7H8zm0 4h5.5v1.7H8z"/></svg>',
+  receipt:'<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M5 2.5h14v19l-2.4-1.6-2.3 1.6L12 19.9l-2.3 1.6-2.3-1.6L5 21.5zM8 7h8v1.7H8zm0 4h8v1.7H8zm0 4h5v1.7H8z"/></svg>',
+  cin:'<svg viewBox="0 0 24 24"><path d="M11 3h2v8.3l3.2-3.2 1.4 1.4L12 15.1 6.4 9.5l1.4-1.4L11 11.3zM3.5 13.5h2.2v4.3h12.6v-4.3h2.2V20h-17z"/></svg>',
+  cout:'<svg viewBox="0 0 24 24"><path d="M12 2.9l5.6 5.6-1.4 1.4L13 6.7V15h-2V6.7L7.8 9.9 6.4 8.5zM3.5 13.5h2.2v4.3h12.6v-4.3h2.2V20h-17z"/></svg>',
+  clock:'<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-1 4.5v6.1l4.6 2.7.9-1.5-3.5-2.1V6.5z"/></svg>',
+  check:'<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm4.3 6.3-5.6 5.6-2.9-2.9-1.4 1.4 4.3 4.3 7-7z"/></svg>',
+  send:'<svg viewBox="0 0 24 24"><path d="M21.6 2.4 2.7 9.6c-.8.3-.8 1.4 0 1.8l7 2.9 2.9 7c.4.8 1.5.8 1.8 0zM10.4 12.3 17 7l-5.3 6.6z"/></svg>',
+  alert:'<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.3 3.6a2 2 0 0 1 3.4 0l8.1 14a2 2 0 0 1-1.7 3H3.9a2 2 0 0 1-1.7-3zM11 9v5h2V9zm0 6.5V17.6h2v-2.1z"/></svg>',
+  bill:'<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M6.5 2h7.3L19 7.2V20a2 2 0 0 1-2 2H6.5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm9.3 9.6-4.6 4.6-2.5-2.5-1.3 1.3 3.8 3.8 5.9-5.9z"/></svg>',
+};
+const glyph = (g, c) => `<span class="gl gl-${c}">${GLYPH[g]}</span>`;
 async function openFab(){
   if(!(S.accounts || []).length) await loadAccounts().catch(() => {});
   const m = isMgmt();
@@ -702,14 +813,14 @@ async function openFab(){
     cin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M12 3v8M9 8l3 3 3-3"/></svg>',
     cout:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="12" rx="2"/><path d="M12 14V3M9 6l3-3 3 3"/></svg>',
   };
-  const tile = (fn, icon, label, main) => `<button class="qa-t" onclick="closeSheet();${fn}"><span class="qa-c ${main ? 'main' : ''}">${icon}</span><span>${label}</span></button>`;
+  const tile = (fn, g, label, c) => `<button class="qa-t" onclick="closeSheet();${fn}">${glyph(g, c)}<span>${label}</span></button>`;
   const quick = m ? [...quickAccts('quote'), ...quickAccts('invoice')] : [];
   sheet(`<h2>Quick add</h2>
     <div class="qa-grid">
-      ${tile("fabGo('shop',()=>openNewCheckin())", I.cam, 'Check in', true)}
-      ${tile("fabGo('cars',()=>openAddCar())", I.car, 'Dealer car')}
-      ${m ? tile("fabGo('checks',()=>newDoc('quote'))", I.quote, 'Quote') + tile("fabGo('checks',()=>newDoc('invoice'))", I.inv, 'Invoice')
-          + tile("fabGo('cash',()=>openCashForm('in'))", I.cin, 'Cash in') + tile("fabGo('cash',()=>openCashForm('out'))", I.cout, 'Cash out') : ''}
+      ${tile("fabGo('shop',()=>openNewCheckin())", 'cam', 'Check in', 'gold')}
+      ${tile("fabGo('cars',()=>openAddCar())", 'car', 'Dealer car', 'blue')}
+      ${m ? tile("fabGo('checks',()=>newDoc('quote'))", 'doc', 'Quote', 'violet') + tile("fabGo('checks',()=>newDoc('invoice'))", 'receipt', 'Invoice', 'green')
+          + tile("fabGo('cash',()=>openCashForm('in'))", 'cin', 'Cash in', 'teal') + tile("fabGo('cash',()=>openCashForm('out'))", 'cout', 'Cash out', 'orange') : ''}
     </div>
     ${quick.length ? `<p class="qa-h">Dealer shortcuts</p><div class="qa-chips">${quick.map(a => `<button class="qa-chip" onclick="closeSheet();fabGo('checks',()=>openQuick('${a.id}'))"><b>${esc(a.name)}</b><span>${quickKind(a)}</span></button>`).join('')}</div>` : ''}`);
 }
@@ -720,8 +831,14 @@ async function fabGo(tab, then){
   setTimeout(then, 30);
 }
 function drawLocSeg(){
+  const box = $('#loc-seg'); box.className = 'locpick';
+  box.innerHTML = `<button onclick="openLocPick()" aria-label="Choose shop">${LOC_NAME[S.loc]}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg></button>`;
+  return;
   $('#loc-seg').innerHTML = ['oahu','tucson','both'].map(l =>
     `<button class="${S.loc===l?'on':''}" onclick="setLoc('${l}')" aria-pressed="${S.loc===l}">${LOC_NAME[l]}</button>`).join('');
+}
+function openLocPick(){
+  sheet(`<h2>Shop</h2><div class="me-list">${['oahu','tucson','both'].map(l => `<button class="me-row" onclick="closeSheet();setLoc('${l}')"><span><b>${LOC_NAME[l]}</b></span>${S.loc===l ? '<span class="pick-ok">✓</span>' : ''}</button>`).join('')}</div>`);
 }
 function setLoc(l){ S.loc = l; localStorage.setItem('ops-loc', l); drawLocSeg(); go(S.tab); }
 
@@ -787,13 +904,13 @@ async function loadCars(){
 
 async function renderCars(){
   $('#view').innerHTML = `
-    <section class="owed" id="cars-hero"><div class="loading">Loading cars…</div></section>
-    <div class="toolbar">
-      <input id="car-search" type="search" placeholder="Search stock #, VIN, model, dealer" value="${esc(S.carSearch)}" oninput="S.carSearch=this.value;drawCarList()">
-      <button class="btn btn-gold" onclick="openAddCar()">Add car</button>
-    </div>
-    <div class="chips" id="car-chips"></div>
-    <div class="list" id="car-list"></div>`;
+    <div class="cv-head"><h1 class="cv-title">Cars</h1>
+      <button class="cv-ic" onclick="document.querySelector('.cv-search').classList.toggle('open');document.getElementById('car-search').focus()" aria-label="Search cars"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button>
+      <button class="cv-ic" onclick="openAddCar()" aria-label="Add car"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div class="cv-search ${S.carSearch ? 'open' : ''}"><input id="car-search" type="search" placeholder="Search car, VIN, stock #, dealer" value="${esc(S.carSearch)}" oninput="S.carSearch=this.value;drawCarList()"></div>
+    <section class="cv-stats" id="cars-hero"><div class="loading">Loading cars…</div></section>
+    <div class="cv-seg" id="car-chips"></div>
+    <div id="car-list"></div>`;
   await Promise.all([loadAccounts(), loadCars()]);
   drawCars();
 }
@@ -806,15 +923,21 @@ function drawCars(){
   unpaid.forEach(c => { const n = c.accounts?.name || 'Unknown'; by[n] ||= {t:0, n:0}; by[n].t += Number(c.quote_amount)||0; by[n].n++; });
   S.owedRows = Object.entries(by).sort((a,b) => b[1].t - a[1].t);
   const ready = sumAmt(toInv);
-  $('#cars-hero').innerHTML = `
-    <div class="owed-label">Owed by dealers${S.loc==='both'?'':' in '+LOC_NAME[S.loc]}</div>
-    <div class="owed-num num">${fmtMoney(sumAmt(unpaid))}</div>
-    <div class="owed-sub">${unpaid.length} invoiced ${plural(unpaid.length,'car')} waiting on payment.${toInv.length ? ` ${toInv.length} more ${plural(toInv.length,'car')} (${fmtMoney(ready)}) ready to invoice.` : ''}</div>
-    ${S.owedRows.length ? `<div class="owed-list">${S.owedRows.map(([n,v],i) =>
+  const working = S.cars.filter(c => c.status === 'in_shop'), quoted = S.cars.filter(c => c.status === 'quoted' || c.status === 'needs_quote');
+  $('#cars-hero').innerHTML = carsHeroHtml();
+  S.carsHeroExtra = `
+    ${S.owedRows.length && S.carFilter === 'unpaid' ? `<div class="owed-list">${S.owedRows.map(([n,v],i) =>
       `<button class="owed-row" onclick="filterDealer(${i})"><span class="nm">${esc(n)}</span><span class="ct">${v.n} ${plural(v.n,'car')}</span><span class="num">${fmtMoney(v.t)}</span></button>`).join('')}</div>` : ''}`;
-  $('#car-chips').innerHTML = CAR_FILTERS.map(f =>
-    `<button class="chip ${S.carFilter===f.id?'on':''}" onclick="setCarFilter('${f.id}')">${f.label}<span class="c">${S.cars.filter(f.test).length}</span></button>`).join('');
+  $('#cars-hero').insertAdjacentHTML('beforeend', S.carsHeroExtra);
+  const cnt = t => S.cars.filter(c => t.includes(c.status)).length;
+  $('#car-chips').innerHTML = [['open','All open', null],['in_shop','In shop',['in_shop']],['quoted','Quoted',['quoted','needs_quote']],['paid','Paid',['paid']]].map(([id, l, t]) =>
+    `<button class="${S.carFilter===id ? 'on' : ''}" onclick="setCarFilter('${id}')">${l}${t ? ` <span>${cnt(t)}</span>` : ''}</button>`).join('');
   drawCarList();
+}
+function carsHeroHtml(){
+  const ready = S.cars.filter(c => c.status === 'done' || c.status === 'picked_up'), unpaid = S.cars.filter(c => c.status === 'invoiced');
+  const tile = (f, k, list) => `<button class="sq-t ${S.carFilter===f?'on':''}" onclick="setCarFilter(S.carFilter==='${f}'?'open':'${f}')"><span>${k}</span><b class="num">${fmtMoney(sumAmt(list))}</b><small>${list.length} ${plural(list.length, 'car')}</small></button>`;
+  return `<div class="sq-tiles">${tile('to_invoice', 'Ready to bill', ready)}${tile('unpaid', 'Waiting on payment', unpaid)}</div>`;
 }
 function setCarFilter(id){ S.carFilter = id; drawCars(); }
 function filterDealer(i){
@@ -828,8 +951,11 @@ function drawCarList(){
   let list = S.cars.filter(f.test);
   if(s) list = list.filter(c => [c.year_make_model,c.stock_no,c.vin_last6,c.color,c.service,c.accounts?.name,c.square_invoice_no]
     .some(v => (v||'').toLowerCase().includes(s)));
-  $('#car-list').innerHTML = list.length ? list.map(carRow).join('') :
-    `<div class="empty">${s ? 'No cars match that search.' : S.carFilter==='open' ? 'No open cars. Tap Add car when one comes in.' : 'Nothing here right now.'}</div>`;
+  if(!list.length){ $('#car-list').innerHTML = `<p class="cv-empty">${s ? 'No cars match that search.' : S.carFilter==='open' ? 'No open cars. Tap + when one comes in.' : 'Nothing here right now.'}</p>`; return; }
+  const GROUPS = [['in_shop','In the shop'],['needs_quote','Needs a quote'],['quoted','Quoted'],['done','Ready to bill'],['picked_up','Ready to bill'],['invoiced','Waiting on payment'],['paid','Paid'],['cancelled','Cancelled']];
+  const order = []; const by = {};
+  GROUPS.forEach(([st, label]) => { const g = list.filter(c => c.status === st); if(!g.length) return; if(!by[label]){ by[label] = []; order.push(label); } by[label].push(...g); });
+  $('#car-list').innerHTML = order.map(label => `<div class="cv-group"><div class="cv-gh"><span>${label}</span><span>${by[label].length}</span></div>${by[label].map(carRow).join('')}</div>`).join('');
 }
 
 function ageLabel(c){
@@ -844,19 +970,13 @@ function ageLabel(c){
 
 function carRow(c){
   const st = STATUS[c.status]; const age = ageLabel(c);
-  const sub = [c.accounts?.name, c.stock_no && '#'+c.stock_no, c.vin_last6 && 'VIN '+c.vin_last6].filter(Boolean).map(esc).join('  ·  ');
-  return `<button class="row" onclick="openCar('${c.id}')">
-    <span class="row-bar" style="background:var(--${st.color==='text3'?'bg4':st.color})"></span>
-    <span class="row-main">
-      <span class="row-title">${esc(c.year_make_model || 'Car')}${c.color ? ` <span class="muted">${esc(c.color)}</span>` : ''}</span>
-      <span class="row-sub">${sub}</span>
-      ${c.service ? `<span class="row-sub">${esc(c.service)}</span>` : ''}
-    </span>
-    <span class="row-end">
-      <span class="row-amt num">${c.quote_amount != null ? fmtMoney(c.quote_amount) : '<span class="muted">No price</span>'}</span>
-      <span class="pill pill-${st.color}">${st.label}</span>
-      <span class="row-age ${age.late?'late':''}">${age.t}</span>
-    </span>
+  const vin = c.vin_last6 ? (c.vin_last6.length > 8 ? '…' + c.vin_last6.slice(-6) : c.vin_last6) : '';
+  const sub = [c.accounts?.name, c.service, c.stock_no && '#' + c.stock_no, vin && 'VIN ' + vin].filter(Boolean).map(esc).join(', ');
+  const showAge = age.late || !/today/.test(age.t);
+  return `<button class="cvr" onclick="openCar('${c.id}')">
+    <span class="ub-ic">${esc(((c.accounts?.name || c.year_make_model || '?').trim()[0] || '?').toUpperCase())}<i class="ub-dot d-${age.late ? 'red' : st.color}"></i></span>
+    <span class="cvr-m"><b>${esc(c.year_make_model || 'Car')}${c.color ? ` <em>${esc(c.color)}</em>` : ''}</b><small>${sub}</small></span>
+    <span class="cvr-e"><b class="num">${c.quote_amount != null ? fmtMoney(c.quote_amount) : '—'}</b><small class="${age.late ? 't-red' : ''}">${st.label}${showAge ? ' · ' + esc(age.t.replace(/^In /, '').replace(/^Invoiced /, '')) : ''}</small></span>
   </button>`;
 }
 
@@ -1272,7 +1392,8 @@ async function renderToday(){
   const m = isMgmt(), locs = locList(), today = todayIn(locs[0]);
   const hr = Number(new Intl.DateTimeFormat('en-US', {hour:'numeric', hour12:false, timeZone: TZ[locs[0]]}).format(new Date()));
   const hi = hr < 12 ? 'Morning' : hr < 17 ? 'Afternoon' : 'Evening';
-  const first = (S.profile.full_name || '').split(' ')[0];
+  let first = (S.profile.full_name || '').trim().split(/\s+/)[0] || '';
+  if(/\d|@/.test(first)) first = ''; else if(first) first = first[0].toUpperCase() + first.slice(1);
   const dayName = new Date(today + 'T12:00:00').toLocaleDateString('en-US', {weekday:'long'});
   const head = `<div class="today-head"><div><p class="today-sub">${dayName} · ${S.loc === 'both' ? 'Both shops' : LOC_NAME[S.loc]}</p><h1 class="today-hi">${hi}${first ? ', ' + esc(first) : ''}</h1></div></div>`;
   $('#view').innerHTML = head + '<div class="loading">Getting your day ready…</div>';
@@ -1343,7 +1464,8 @@ async function renderToday(){
     ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.8-5"/></svg>',
     send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg>',
     alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.2v.1"/></svg>'};
-  const task = t => `<button class="task" onclick="${t.onclick}"><span class="task-ic tone-${t.tone}">${TI[t.icon]}</span><span class="task-t"><b>${t.title}</b>${t.sub ? `<small>${t.sub}</small>` : ''}</span><span class="task-go">›</span></button>`;
+  const TG = {labor:['clock','gold'], shop:['cam','gold'], cars:['car','orange'], checks:['bill','green'], ok:['check','blue'], send:['send','green'], alert:['alert','red']};
+  const task = t => `<button class="task" onclick="${t.onclick}">${glyph(...(TG[t.icon] || ['check', 'blue']))}<span class="task-t"><b>${t.title}</b>${t.sub ? `<small>${t.sub}</small>` : ''}</span><span class="task-go">›</span></button>`;
 
   S.laborToday = pct; S.laborRevToday = rev; S.laborHasSheet = days.length > 0;
   const ring = m ? `<div class="hero lh-card" id="labor-hero">${laborHeroHtml()}</div>` : '';
