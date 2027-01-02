@@ -950,6 +950,18 @@ body.shC .sheet .locpick button,body.shC .sheet .loc-opt{background:#e7e3db !imp
 .lf-money input{padding-left:16px !important}
 .lab-r .cvr-m small span{color:var(--text2)}
 .cv-title-sm{font-size:30px !important;white-space:nowrap}
+
+.lh-tap{cursor:pointer;transition:transform .12s ease}
+.lh-tap:active{transform:scale(.985)}
+.lh-top{display:block;width:100%;text-align:left}
+.lh-k{display:flex;justify-content:space-between;align-items:center}
+.lh-go{font-size:13px;font-weight:600;color:var(--gold2)}
+.lh-vals text{font-size:9px;font-weight:700;fill:var(--text2);font-variant-numeric:tabular-nums}
+.lh-vals.month text{font-size:6.5px}
+.lh-gk{display:inline-block;width:14px;height:0;border-top:2px dashed var(--gold);vertical-align:middle;margin-right:6px}
+.lh-vals.month text{font-size:7.5px}
+.lh-vals text{paint-order:stroke;stroke:#15140f;stroke-width:3px;stroke-linejoin:round}
+.lh-vals text{fill:#ff7a8f}
 </style>
 </head>
 <body class="shC">
@@ -2024,7 +2036,7 @@ async function renderToday(){
   const task = t => `<button class="task" onclick="${t.onclick}">${glyph(...(TG[t.icon] || ['check', 'blue']))}<span class="task-t"><b>${t.title}</b>${t.sub ? `<small>${t.sub}</small>` : ''}</span><span class="task-go">›</span></button>`;
 
   S.laborToday = pct; S.laborRevToday = rev; S.laborHasSheet = days.length > 0;
-  const ring = m ? `<div class="hero lh-card" id="labor-hero">${laborHeroHtml()}</div>` : '';
+  const ring = m ? `<div class="hero lh-card lh-tap" id="labor-hero" role="button" tabindex="0" aria-label="Open the labor sheet" onclick="go('labor')" onkeydown="if(event.key==='Enter')go('labor')">${laborHeroHtml()}</div>` : '';
 
   const unpaid = dl.filter(d => d.kind === 'invoice' && d.status === 'sent'), unpaidT = unpaid.reduce((a, d) => a + Number(d.total), 0);
   const readyT = ready.reduce((a, c) => a + (Number(c.quote_amount) || 0), 0);
@@ -2058,7 +2070,7 @@ function laborHeroHtml(){
     : diff >= 0 ? `${diff} ${diff === 1 ? 'point' : 'points'} under your ${goal}% goal` : `${Math.abs(diff)} ${Math.abs(diff) === 1 ? 'point' : 'points'} over your ${goal}% goal`;
   const avg = pts.length ? Math.round(pts.reduce((a, p) => a + p.pct, 0) / pts.length * 10) / 10 : null;
   // chart
-  const W = 340, H = 120, padL = 4, padR = 4, top = 14, bot = 22;
+  const W = 340, H = 132, padL = 10, padR = 10, top = 22, bot = 22;
   const maxY = Math.max(goal * 1.6, ...pts.map(p => p.pct)) , y = v => top + (H - top - bot) * (1 - v / maxY);
   const n = range === 'week' ? 7 : 30, x0 = range === 'week' ? weekStart(today) : addDays(today, -29);
   const idx = d => Math.round((new Date(d + 'T12:00:00') - new Date(x0 + 'T12:00:00')) / 864e5);
@@ -2071,16 +2083,22 @@ function laborHeroHtml(){
     : [0, 10, 20, 29].map(i => { const d = new Date(addDays(x0, i) + 'T12:00:00'); return `<text x="${x(i).toFixed(1)}" y="${H - 4}" text-anchor="${i === 0 ? 'start' : i === 29 ? 'end' : 'middle'}">${i === 29 ? 'Today' : d.toLocaleDateString('en-US', {month:'short', day:'numeric'})}</text>`; }).join('');
   const chart = `<svg class="lh-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Labor percent by day, ${range === 'week' ? 'this week' : 'last 30 days'}, goal ${goal} percent">
     <line x1="0" y1="${y(goal).toFixed(1)}" x2="${W}" y2="${y(goal).toFixed(1)}" stroke="var(--gold)" stroke-width="1" stroke-dasharray="3 4"/>
-    <text x="${W}" y="${(y(goal) - 5).toFixed(1)}" text-anchor="end" class="lh-goal">${goal}% goal</text>
     ${pts.length > 1 ? `<polyline fill="none" stroke="${col}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${line}"/>` : ''}
     ${pts.map(p => p === last ? '' : `<circle cx="${x(idx(p.d)).toFixed(1)}" cy="${y(Math.min(p.pct, maxY)).toFixed(1)}" r="2.5" fill="${pctClass(p.pct) === 'green' ? 'var(--green)' : pctClass(p.pct) === 'amber' ? 'var(--amber)' : 'var(--red)'}"/>`).join('')}
     ${last ? `<circle cx="${x(idx(last.d)).toFixed(1)}" cy="${y(Math.min(last.pct, maxY)).toFixed(1)}" r="5" fill="${col}"/>` : ''}
+    <g class="lh-vals ${range}">${(() => {
+      // only days over the goal get a number. On Month, one number per stretch of over-goal days (its highest day), so they don't overlap
+      let show = pts.filter(p => p.pct > goal);
+      if(range !== 'week'){ const runs = []; show.forEach(p => { const r = runs[runs.length - 1]; if(r && idx(p.d) - idx(r[r.length - 1].d) <= 2) r.push(p); else runs.push([p]); });
+        show = runs.map(r => r.reduce((m, p) => p.pct > m.pct ? p : m)); }
+      return show.map(p => { const cx = x(idx(p.d)), cy = y(Math.min(p.pct, maxY));
+        return `<text x="${cx.toFixed(1)}" y="${(cy - (p === last ? 9 : 6)).toFixed(1)}" text-anchor="middle">${range === 'week' ? Math.round(p.pct * 10) / 10 : Math.round(p.pct)}%</text>`; }).join(''); })()}</g>
     <g class="lh-x">${labels}</g></svg>`;
-  return `<button class="lh-top" onclick="go('labor')"><span class="lh-k">Labor today</span>
+  return `<div class="lh-top"><span class="lh-k">Labor today <span class="lh-go">Open labor sheet ›</span></span>
       <span class="lh-num ${cls}">${pct == null ? '—' : (Math.round(pct * 10) / 10) + '%'}</span>
-      <span class="lh-msg t-${cls === 'green' ? 'green' : cls ? cls : 'text3'}">${msg}</span></button>
+      <span class="lh-msg t-${cls === 'green' ? 'green' : cls ? cls : 'text3'}">${msg}</span></div>
     ${chart}
-    <div class="lh-range"><button class="${range==='week'?'on':''}" onclick="S.laborRange='week';$('#labor-hero').innerHTML=laborHeroHtml()">Week</button><button class="${range==='month'?'on':''}" onclick="S.laborRange='month';$('#labor-hero').innerHTML=laborHeroHtml()">Month</button>${avg != null ? `<span class="lh-avg">Average ${avg}%</span>` : ''}</div>`;
+    <div class="lh-range"><button class="${range==='week'?'on':''}" onclick="event.stopPropagation();S.laborRange='week';$('#labor-hero').innerHTML=laborHeroHtml()">Week</button><button class="${range==='month'?'on':''}" onclick="event.stopPropagation();S.laborRange='month';$('#labor-hero').innerHTML=laborHeroHtml()">Month</button><span class="lh-avg"><i class="lh-gk"></i>${goal}% goal${avg != null ? ` · Average ${avg}%` : ''}</span></div>`;
 }
 
 // ═══════════════════════════════════════════════════════════════
