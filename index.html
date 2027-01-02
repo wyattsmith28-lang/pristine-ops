@@ -311,6 +311,21 @@ details.edit summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--t
 .qa-t .gl{width:62px;height:62px;border-radius:19px}.qa-t .gl svg{width:30px;height:30px}
 .qa-t:active .gl{transform:scale(.92)}.qa-t .gl{transition:transform .12s ease}
 .tab svg{stroke-width:2}.tab.on svg{stroke-width:2.3}
+/* iOS-style grouped lists for Today */
+.sec-h{display:flex;align-items:center;justify-content:center;gap:10px;font-size:23px;font-weight:700;letter-spacing:-.02em;color:var(--text);margin:34px 0 14px;text-align:center}
+.sec-h::before,.sec-h::after{content:'';flex:1;height:1px;max-width:90px;background:linear-gradient(90deg,transparent,var(--gold))}
+.sec-h::after{background:linear-gradient(90deg,var(--gold),transparent)}
+.sec-n{min-width:22px;height:22px;padding:0 7px;border-radius:99px;background:var(--red);color:#fff;font-size:12px;font-weight:700;display:inline-grid;place-items:center}
+.sec-n.quiet{background:var(--bg4);color:var(--text2)}
+.tasks{gap:0;background:var(--bg2);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.tasks .task{background:transparent;border:0;border-radius:0;padding:13px 14px;position:relative}
+.tasks .task+.task::before{content:'';position:absolute;top:0;left:70px;right:0;height:1px;background:var(--line)}
+.tasks .task:active{background:var(--bg3);transform:none}
+.tasks .task-t b{font-size:16px;font-weight:600}
+.tasks .task-t small{font-size:13.5px;color:var(--text2)}
+.tasks .task-go{font-size:20px;color:var(--text3)}
+.tasks .appt .appt-time{width:auto;min-width:66px;font-size:13px;font-weight:700;color:var(--text);background:var(--bg4);border-radius:10px;padding:8px 0;text-align:center}
+.tasks .appt+.appt::before{left:94px}
 .qa-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 6px;margin:18px 0 4px}
 .qa-t{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;color:var(--text2);text-align:center}
 .qa-c{width:60px;height:60px;border-radius:50%;background:var(--bg3);display:grid;place-items:center;color:var(--text);transition:transform .12s ease,background .12s ease}
@@ -1472,19 +1487,19 @@ async function renderToday(){
 
   const unpaid = dl.filter(d => d.kind === 'invoice' && d.status === 'sent'), unpaidT = unpaid.reduce((a, d) => a + Number(d.total), 0);
   const readyT = ready.reduce((a, c) => a + (Number(c.quote_amount) || 0), 0);
-  const money = m ? `<p class="today-label">Money</p><div class="kpis">
+  const money = m ? `<h2 class="sec-h">Money</h2><div class="kpis">
       <button class="kpi" onclick="S.billView='invoices';S.docOpen=null;go('checks')"><span class="k">Unpaid invoices</span><span class="v num">${fmtMoney(unpaidT)}</span><span class="s">${unpaid.length} ${plural(unpaid.length, 'invoice')}</span></button>
       <button class="kpi" onclick="S.carFilter='to_invoice';S.carSearch='';go('cars')"><span class="k">Ready to bill</span><span class="v num">${fmtMoney(readyT)}</span><span class="s">${ready.length} ${plural(ready.length, 'car')}</span></button>
     </div>` : '';
 
   const ap = [...(S.appts || [])].sort((x, y) => new Date(x.starts_at) - new Date(y.starts_at));
-  const apptList = ap.length ? `<p class="today-label" id="appts-today">Today’s appointments · ${ap.length}</p><div class="tasks">${ap.map(a => {
+  const apptList = ap.length ? `<h2 class="sec-h" id="appts-today">Today’s appointments<span class="sec-n quiet">${ap.length}</span></h2><div class="tasks">${ap.map(a => {
       const st = apptState(a), i = apptInfo(a);
       const t = new Date(a.starts_at).toLocaleTimeString('en-US', {timeZone: TZ[a.location], hour:'numeric', minute:'2-digit'});
       return `<button class="task appt ${a.marked ? 'is-marked' : ''}" onclick="openAppt('${a.id}')"><span class="appt-time">${esc(t)}</span><span class="task-t"><b>${esc(a.customer_name || 'Customer')}</b><small>${[i.ymm, i.svc].filter(Boolean).map(esc).join(' · ') || '&nbsp;'}</small></span><span class="pill pill-${st.tone}">${st.label}</span></button>`;
     }).join('')}</div>` : '';
   $('#view').innerHTML = head + ring +
-    `<p class="today-label">${T.length ? `Needs you · ${T.length}` : 'Needs you'}</p>` +
+    `<h2 class="sec-h">Needs you${T.length ? `<span class="sec-n">${T.length}</span>` : ''}</h2>` +
     (T.length ? `<div class="tasks">${T.map(task).join('')}</div>`
       : `<div class="allclear"><span class="allclear-ic">${TI.ok}</span><b>All caught up</b><small>Nothing needs you right now.</small></div>`) +
     apptList + money;
