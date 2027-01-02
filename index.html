@@ -890,6 +890,51 @@ body.shC .sheet .locpick button,body.shC .sheet .loc-opt{background:#e7e3db !imp
 .an-u{font-style:normal;font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--amber-lt);color:var(--amber)}
 .an-u.u-high,.an-u.u-critical{background:var(--red-lt);color:var(--red)}.an-u.u-low{background:var(--green-lt);color:var(--green)}
 .an-o{font-size:14px;color:var(--text2);margin:0}
+
+.lab-src{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 4px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);font-size:13px;color:var(--text3)}
+
+.lab-flag{display:block;font-size:11.5px;font-weight:600;margin-top:2px}
+
+.lab-ro{background:transparent !important;border-color:transparent !important;color:var(--text) !important;text-align:right;pointer-events:none}
+.lab-ro::placeholder{color:var(--text3)}
+
+/* labor sheet: silicon valley */
+.lab-day label{position:relative;display:block;cursor:pointer}
+.lab-day label input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.lab-shop{margin:-2px 0 12px}
+.lab-pass .dv-amt{font-size:56px}
+.lab-pass .pass-bot b{font-size:20px;font-weight:700}
+.lab-pass .pass-bot em{display:block;font-style:normal;font-size:12px;color:var(--text3);margin-top:2px}
+.lab-rev{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.lf{display:block;border-radius:16px;padding:10px 14px 8px;background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.09);transition:border-color .15s,box-shadow .15s;cursor:text}
+.lf:focus-within{border-color:rgba(212,175,55,.75);box-shadow:0 0 0 3px rgba(212,175,55,.14)}
+.lf>span{display:block;font-size:12px;font-weight:700;color:var(--text2)}
+.lf:focus-within>span{color:var(--gold2)}
+.lf input,.lf textarea{border:0 !important;background:transparent !important;box-shadow:none !important;padding:2px 0 0 !important;font-size:22px;font-weight:700;color:var(--text);min-height:0}
+.lf textarea{font-size:15px;font-weight:500;min-height:60px}
+.lf-area{margin-top:14px}
+.lab-crew{margin-top:0}
+.lab-cols{display:grid;grid-template-columns:1fr 64px 64px 26px;gap:8px;padding:0 0 4px 52px;font-size:11.5px;font-weight:700;color:var(--text3)}
+.lab-cols span:nth-child(2),.lab-cols span:nth-child(3){text-align:center}
+.lab-r{display:grid !important;grid-template-columns:40px 1fr 64px 64px 26px;gap:8px;align-items:center;cursor:default}
+.lab-r .ub-ic{width:40px;height:40px;font-size:15px}
+.lab-r .cvr-m small{white-space:normal}
+.lab-in{height:42px;min-height:0;padding:0 8px !important;text-align:center;font-size:17px !important;font-weight:700;border-radius:12px !important;background:rgba(255,255,255,.06) !important;border:1px solid rgba(255,255,255,.09) !important}
+.lab-in:focus{border-color:rgba(212,175,55,.75) !important;box-shadow:0 0 0 3px rgba(212,175,55,.14) !important}
+.lab-act.lab-ro{background:transparent !important;border-color:transparent !important;text-align:center}
+.lab-x{width:26px;height:26px;border-radius:50%;color:var(--text3);font-size:18px;line-height:1}
+.lab-add{display:flex;gap:8px;padding:10px 0 12px;border-top:1px solid rgba(255,255,255,.06)}
+.lab-add select{flex:1;height:40px;min-height:0;padding:0 12px;font-size:15px;border-radius:12px}
+.lab-src{margin-top:12px}
+.lab-close{width:100%;min-height:54px;margin-top:16px;border-radius:18px;font-size:17px;font-weight:700}
+.lab-empty{padding:22px 18px;text-align:center}.lab-empty p{color:var(--text2);margin:0 0 14px}
+.lab-empty-b{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.lab-hh{display:flex;gap:10px;font-size:12px;color:var(--text3)}.lab-hh span{width:58px;text-align:center}
+.lab-h{display:grid !important;grid-template-columns:1fr 58px 58px;gap:10px;align-items:center}
+.lab-p{display:block;text-align:center;font-size:14px;font-weight:700;padding:4px 0;border-radius:99px;background:rgba(255,255,255,.05);color:var(--text3)}
+.lab-p.t-green{background:var(--green-lt)}.lab-p.t-amber{background:var(--amber-lt)}.lab-p.t-red{background:var(--red-lt)}
+#view>.sv-list+.sv-list,#view .lab-close+.sv-list{margin-top:16px}
+.lab-r .cvr-m small.t-red{color:var(--red) !important}.lab-r .cvr-m small.t-green{color:var(--green) !important}.lab-r .cvr-m small.t-amber{color:var(--amber) !important}
 </style>
 </head>
 <body class="shC">
@@ -1590,82 +1635,96 @@ async function renderLabor(){
   drawLabor();
 }
 
+// timecard problems a manager should fix in Square
+// Actual hours come only from Square timecards. If a timecard is missing or left open, the owners fix it in
+// Square (managers can't), and until then the sheet uses the planned hours as an estimate.
+function shiftFlag(s, date, loc){
+  const past = date < todayIn(loc);
+  if(s.manual) return null;   // an owner typed these
+  if(s.clocked_in) return past ? {t:'Forgot to clock out', c:'red', fix:true} : {t:'Clocked in now', c:'green'};
+  if(s.actual_hours == null && Number(s.expected_hours) > 0 && (past || new Date().getHours() >= 12)) return {t:'No timecard · using planned hrs', c:'red', fix:true};
+  return null;
+}
 const pctClass = p => p == null ? '' : p <= CONFIG.laborTarget ? 'green' : p <= CONFIG.laborTarget + 5 ? 'amber' : 'red';
 
 function drawLabor(){
-  const loc = S.laborLoc, d = S.laborDay;
-  const head = `<h1 class="h1">Labor</h1>
-    <p class="lede">${fmtDay(S.laborDate)}${S.loc==='both' ? '' : ', '+LOC_NAME[loc]}</p>
-    <div class="lab-head">
-      <input type="date" value="${S.laborDate}" onchange="S.laborDate=this.value||todayIn(S.laborLoc);renderLabor()" aria-label="Day">
-      ${S.laborDate !== todayIn(loc) ? `<button class="btn btn-sm" onclick="S.laborDate=todayIn(S.laborLoc);renderLabor()">Today</button>` : ''}
-      ${S.loc==='both' ? `<div class="seg">${['oahu','tucson'].map(l => `<button class="${loc===l?'on':''}" onclick="S.laborLoc='${l}';renderLabor()">${LOC_NAME[l]}</button>`).join('')}</div>` : ''}
-    </div>`;
+  const loc = S.laborLoc, d = S.laborDay, isToday = S.laborDate === todayIn(loc);
+  const dayLbl = new Date(S.laborDate + 'T12:00:00').toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'});
+  const head = `<div class="cv-head"><h1 class="cv-title">Labor</h1>
+      <div class="cash-mo lab-day"><button onclick="S.laborDate=addDays(S.laborDate,-1);renderLabor()" aria-label="Day before">‹</button>
+        <label><span>${isToday ? 'Today' : esc(dayLbl)}</span><input type="date" value="${S.laborDate}" onchange="S.laborDate=this.value||todayIn(S.laborLoc);renderLabor()" aria-label="Pick a day"></label>
+        <button onclick="S.laborDate=addDays(S.laborDate,1);renderLabor()" ${isToday ? 'disabled' : ''} aria-label="Next day">›</button></div></div>
+    ${S.loc==='both' ? `<div class="cv-seg lab-shop">${['oahu','tucson'].map(l => `<button class="${loc===l?'on':''}" onclick="S.laborLoc='${l}';renderLabor()">${LOC_NAME[l]}</button>`).join('')}</div>` : ''}`;
   if(!d){
-    $('#view').innerHTML = head + `<div class="empty">No sheet for this day yet.<div style="margin-top:14px"><button class="btn btn-gold" onclick="startLaborDay()">Start the sheet</button></div></div>` + histHtml();
+    $('#view').innerHTML = head + `<div class="sv-list lab-empty"><p>No sheet for ${isToday ? 'today' : esc(dayLbl)} yet.</p>
+      <div class="lab-empty-b"><button class="btn btn-gold" onclick="startLaborDay()">Start the sheet</button><button class="btn" onclick="pullLaborSquare(this)">Pull timecards</button></div></div>` + histHtml();
     return;
   }
   const active = S.laborStaff.filter(s => s.active && !S.laborShifts.some(x => x.staff_id === s.id));
   $('#view').innerHTML = head + `
-    <div class="lab-compare">
-      <div class="lab-col"><div class="k">Expected</div><div class="lab-pct num" id="lab-exp-pct">—</div><div class="d num" id="lab-exp-d"></div></div>
-      <div class="lab-col"><div class="k">Actual</div><div class="lab-pct num" id="lab-act-pct">—</div><div class="d num" id="lab-act-d"></div></div>
+    <div class="pass lab-pass" id="lab-pass">
+      <div class="pass-top"><span class="dv-badge b-green" id="lab-badge"><i></i>Goal ${CONFIG.laborTarget}% or less</span><span class="pass-no">${d.closed ? 'Closed' : isToday ? 'Live' : 'Open'}</span></div>
+      <div class="pass-k" id="lab-big-k">Labor</div>
+      <div class="dv-amt num" id="lab-big">—</div>
+      <div class="pass-bot">
+        <span><small>Expected</small><b class="num" id="lab-exp-pct">—</b><em id="lab-exp-d"></em></span>
+        <span style="text-align:right"><small>Actual</small><b class="num" id="lab-act-pct">—</b><em id="lab-act-d"></em></span>
+      </div>
     </div>
-    <p class="lab-target">Goal: ${CONFIG.laborTarget}% or less. ${d.closed ? 'This day is closed.' : ''}</p>
-    <div class="grid2">
-      <div><label class="f" for="rev-exp">Expected revenue (morning)</label>
-        <input id="rev-exp" inputmode="decimal" value="${d.expected_revenue ?? ''}" placeholder="$0" oninput="updateLaborNums()" onchange="saveLaborDay('expected_revenue', num(this.value))"></div>
-      <div><label class="f" for="rev-act">Actual revenue (end of day)</label>
-        <input id="rev-act" inputmode="decimal" value="${d.actual_revenue ?? ''}" placeholder="$0" oninput="updateLaborNums()" onchange="saveLaborDay('actual_revenue', numOrNull(this.value))"></div>
+    <div class="lab-rev">
+      <label class="lf"><span>Expected revenue</span><input id="rev-exp" inputmode="decimal" value="${d.expected_revenue || ''}" placeholder="$0" oninput="updateLaborNums()" onchange="saveLaborDay('expected_revenue', num(this.value))"></label>
+      <label class="lf"><span>Actual revenue</span><input id="rev-act" inputmode="decimal" value="${d.actual_revenue ?? ''}" placeholder="End of day" oninput="updateLaborNums()" onchange="saveLaborDay('actual_revenue', numOrNull(this.value))"></label>
     </div>
-    <h2 class="h2">Crew</h2>
-    ${S.laborShifts.length ? `<div class="panel" style="padding:10px 8px;overflow-x:auto"><table class="crew">
-      <thead><tr><th>Name</th><th class="w">Rate</th><th class="w">Planned hrs</th><th class="w">Actual hrs</th><th class="x"></th></tr></thead>
-      <tbody>${S.laborShifts.map(s => `<tr>
-        <td>${esc(s.staff?.name || '—')}</td>
-        <td class="w num muted">${fmtMoney(s.hourly_rate)}</td>
-        <td class="w"><input id="sh-exp-${s.id}" inputmode="decimal" value="${s.expected_hours ?? ''}" oninput="updateLaborNums()" onchange="saveShift('${s.id}','expected_hours',num(this.value))" aria-label="Planned hours"></td>
-        <td class="w"><input id="sh-act-${s.id}" inputmode="decimal" value="${s.actual_hours ?? ''}" oninput="updateLaborNums()" onchange="saveShift('${s.id}','actual_hours',numOrNull(this.value))" aria-label="Actual hours"></td>
-        <td class="x"><button onclick="removeShift('${s.id}')" aria-label="Remove">×</button></td>
-      </tr>`).join('')}</tbody></table></div>`
-      : `<div class="empty">Nobody on the sheet yet.${S.laborStaff.length ? '' : ' Add your crew and their wages in Settings first.'}</div>`}
-    <div class="add-row">
-      ${active.length ? `<select id="add-staff" aria-label="Add person">${active.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select>
-        <button class="btn" onclick="addShift()">Add</button>` : ''}
-      ${!S.laborShifts.length ? `<button class="btn" onclick="copyLastCrew()">Copy last crew</button>` : ''}
+    <div class="sv-list lab-crew"><div class="sv-lh"><span>Crew</span><b class="num" id="lab-crew-n">${S.laborShifts.length ? S.laborShifts.length + (S.laborShifts.length === 1 ? ' person' : ' people') : ''}</b></div>
+      ${S.laborShifts.length ? `<div class="lab-cols"><span></span><span>Planned</span><span>Actual</span></div>` : ''}
+      <div class="sv-rows">${S.laborShifts.map(s => { const f = shiftFlag(s, S.laborDate, loc); return `<div class="cvr lab-r">
+        <span class="ub-ic">${esc(((s.staff?.name || '?').trim()[0] || '?').toUpperCase())}</span>
+        <span class="cvr-m"><b>${esc(s.staff?.name || '—')}</b><small class="${f ? 't-' + f.c : ''}">${f ? f.t : `${fmtMoney(s.hourly_rate)}/hr${s.from_square ? ' · timecard' : s.manual ? ' · typed by an owner' : ''}`}</small></span>
+        <input class="lab-in" id="sh-exp-${s.id}" inputmode="decimal" value="${s.expected_hours || ''}" placeholder="0" oninput="updateLaborNums()" onchange="saveShift('${s.id}','expected_hours',num(this.value))" aria-label="Planned hours">
+        ${isOwner()
+          ? `<input class="lab-in lab-act" id="sh-act-${s.id}" inputmode="decimal" value="${s.actual_hours ?? ''}" placeholder="${s.expected_hours ? s.expected_hours + ' est' : '—'}" oninput="updateLaborNums()" onchange="saveShift('${s.id}','actual_hours',numOrNull(this.value))" aria-label="Actual hours">`
+          : `<input class="lab-in lab-act lab-ro" id="sh-act-${s.id}" value="${s.actual_hours ?? ''}" placeholder="${s.expected_hours ? s.expected_hours + ' est' : '—'}" readonly tabindex="-1" aria-label="Actual hours from Square">`}
+        <button class="lab-x" onclick="removeShift('${s.id}')" aria-label="Remove ${esc(s.staff?.name || '')}">×</button>
+      </div>`; }).join('') || `<p class="cv-empty">Nobody on the sheet yet.${S.laborStaff.length ? '' : ' Add your crew and wages in Settings first.'}</p>`}</div>
+      <div class="lab-add">
+        ${active.length ? `<select id="add-staff" aria-label="Add person">${active.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select><button class="btn btn-sm" onclick="addShift()">Add</button>` : ''}
+        ${!S.laborShifts.length ? `<button class="btn btn-sm" onclick="copyLastCrew()">Copy last crew</button>` : ''}
+      </div>
     </div>
-    <label class="f" for="lab-notes">Notes (who went home early, no-shows)</label>
-    <textarea id="lab-notes" onchange="saveLaborDay('notes', this.value.trim() || null)">${esc(d.notes||'')}</textarea>
-    <div class="sheet-foot" style="max-width:320px">
-      <button class="btn ${d.closed ? '' : 'btn-gold'}" onclick="closeLaborDay(${!d.closed})">${d.closed ? 'Reopen day' : 'Close out the day'}</button>
-    </div>` + histHtml();
-  updateLaborNums();
+    <div class="lab-src" id="lab-src"></div>
+    <label class="lf lf-area"><span>Notes</span><textarea id="lab-notes" placeholder="Who went home early, no-shows" onchange="saveLaborDay('notes', this.value.trim() || null)">${esc(d.notes||'')}</textarea></label>
+    <button class="btn ${d.closed ? '' : 'btn-gold'} lab-close" onclick="closeLaborDay(${!d.closed})">${d.closed ? 'Reopen day' : 'Close out the day'}</button>` + histHtml();
+  updateLaborNums(); drawLaborSrc();
 }
 
 function histHtml(){
   if(!S.laborHist.length) return '';
-  const cell = p => p == null ? '<span class="muted">—</span>' : `<span class="t-${pctClass(p)}">${p}%</span>`;
-  return `<h2 class="h2">Last two weeks</h2><div class="hist">
-    <div class="hist-row h"><span>Day</span><span class="r">Expected</span><span class="r">Actual</span></div>
-    ${S.laborHist.map(h => `<button class="hist-row" onclick="S.laborDate='${h.work_date}';renderLabor()">
-      <span>${fmtDay(h.work_date)}</span><span class="r num">${cell(h.expected_labor_pct)}</span><span class="r num">${cell(h.actual_labor_pct)}</span></button>`).join('')}
-  </div>`;
+  const pill = p => p == null ? '<span class="lab-p">—</span>' : `<span class="lab-p t-${pctClass(p)}">${p}%</span>`;
+  return `<div class="sv-list"><div class="sv-lh"><span>Last two weeks</span><b class="lab-hh"><span>Exp</span><span>Act</span></b></div><div class="sv-rows">
+    ${S.laborHist.map(h => `<button class="cvr lab-h" onclick="S.laborDate='${h.work_date}';renderLabor();window.scrollTo(0,0)">
+      <span class="cvr-m"><b>${fmtDay(h.work_date)}</b></span>${pill(h.expected_labor_pct)}${pill(h.actual_labor_pct)}</button>`).join('')}
+  </div></div>`;
 }
 
 function updateLaborNums(){
   if(!$('#lab-exp-pct')) return;
   const expRev = num(val('rev-exp')), actRevRaw = val('rev-act'), actRev = num(actRevRaw);
-  let expLab = 0, actLab = 0, anyAct = false;
+  let expLab = 0, actLab = 0, anyAct = false, estLab = 0, est = 0;
   S.laborShifts.forEach(s => {
     expLab += num(val('sh-exp-'+s.id)) * Number(s.hourly_rate);
-    const a = val('sh-act-'+s.id); if(a !== ''){ anyAct = true; actLab += num(a) * Number(s.hourly_rate); }
+    const a = val('sh-act-'+s.id); if(a !== ''){ anyAct = true; actLab += num(a) * Number(s.hourly_rate); } else { estLab += num(val('sh-exp-'+s.id)) * Number(s.hourly_rate); if(num(val('sh-exp-'+s.id)) > 0) est++; }
   });
+  if(anyAct) actLab += estLab;
   const ep = expRev > 0 ? Math.round(expLab / expRev * 1000) / 10 : null;
   const ap = actRev > 0 && anyAct ? Math.round(actLab / actRev * 1000) / 10 : null;
-  $('#lab-exp-pct').textContent = ep == null ? '—' : ep + '%'; $('#lab-exp-pct').className = 'lab-pct num ' + pctClass(ep);
-  $('#lab-act-pct').textContent = ap == null ? '—' : ap + '%'; $('#lab-act-pct').className = 'lab-pct num ' + pctClass(ap);
-  $('#lab-exp-d').textContent = `${fmtMoney(expLab)} labor on ${fmtMoney(expRev)}`;
-  $('#lab-act-d').textContent = anyAct || actRevRaw ? `${fmtMoney(actLab)} labor on ${fmtMoney(actRev)}` : 'Fill in at end of day';
+  $('#lab-exp-pct').textContent = ep == null ? '—' : ep + '%'; $('#lab-exp-pct').className = 'num t-' + (pctClass(ep) || 'x');
+  $('#lab-act-pct').textContent = ap == null ? '—' : ap + '%'; $('#lab-act-pct').className = 'num t-' + (pctClass(ap) || 'x');
+  $('#lab-exp-d').textContent = `${fmtMoney(expLab)} of ${fmtMoney(expRev)}`;
+  const big = ap ?? ep, bc = pctClass(big) || 'text3';
+  if($('#lab-big')){ $('#lab-big').textContent = big == null ? '—' : big + '%'; $('#lab-big-k').textContent = ap != null ? 'Actual labor' : ep != null ? 'Expected labor' : 'Labor';
+    $('#lab-pass').className = 'pass lab-pass pass-' + (bc === 'amber' ? 'amber' : bc === 'red' ? 'red' : bc === 'green' ? 'green' : 'text3');
+    $('#lab-badge').className = 'dv-badge b-' + (bc === 'text3' ? 'green' : bc); }
+  $('#lab-act-d').textContent = anyAct || actRevRaw ? `${fmtMoney(actLab)} of ${fmtMoney(actRev)}${anyAct && est ? ` · ${est} est` : ''}` : 'Hours fill in from Square';
 }
 
 async function startLaborDay(){
@@ -1679,13 +1738,37 @@ async function closeLaborDay(closing){
   if(!isNaN(pct) && pct <= CONFIG.laborTarget) celebrate(`Day closed at ${pct}% labor. Nice work.`);
   else toast('Day closed');
 }
-async function saveLaborDay(field, value){
-  await q(sb.from('labor_days').update({[field]: value}).eq('id', S.laborDay.id));
-  S.laborDay[field] = value;
+async function saveLaborDay(field, value, manualFlag){
+  const patch = {[field]: value};
+  if(manualFlag) patch[manualFlag] = value != null && value !== 0;   // typed a number = keep it; cleared it = let Square fill it again
+  await q(sb.from('labor_days').update(patch).eq('id', S.laborDay.id));
+  Object.assign(S.laborDay, patch);
+  if(manualFlag) drawLaborSrc();
 }
 async function saveShift(id, field, value){
-  await q(sb.from('labor_shifts').update({[field]: value}).eq('id', id));
-  const s = S.laborShifts.find(x => x.id === id); if(s) s[field] = value;
+  const patch = {[field]: value};
+  if(field === 'actual_hours') patch.manual = value != null;   // typed actual hours = keep them; cleared = Square fills them again
+  await q(sb.from('labor_shifts').update(patch).eq('id', id));
+  const s = S.laborShifts.find(x => x.id === id); if(s) Object.assign(s, patch);
+}
+async function pullLaborSquare(btn){
+  if(btn){ btn.disabled = true; btn.textContent = 'Pulling…'; }
+  try{
+    const {data, error} = await sb.functions.invoke('square-labor', {body: {location: S.laborLoc, date: S.laborDate}});
+    if(error) throw error;
+    const r = (data?.results || [])[0] || {};
+    if(r.error) throw new Error(r.error);
+    const d = (r.days || [])[0] || {};
+    if(d.skipped) toast('No timecards in Square for this day yet.');
+    else toast(`Timecards pulled: ${d.crew || 0} ${plural(d.crew || 0, 'person')}${d.clockedIn ? `, ${d.clockedIn} still clocked in` : ''}`);
+    renderLabor();
+  }catch(e){ toast('Couldn’t pull timecards: ' + (e.message || 'try again'), true); if(btn){ btn.disabled = false; btn.textContent = 'Pull timecards'; } }
+}
+function drawLaborSrc(){
+  const el = $('#lab-src'); if(!el || !S.laborDay) return;
+  const d = S.laborDay, t = d.square_synced_at ? new Date(d.square_synced_at).toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'}) : null;
+  el.innerHTML = `<span>Actual hours come straight from Square timecards${t ? ` · updated ${t}` : ''}.${isOwner() ? '' : ' A missing or wrong timecard gets fixed in Square by an owner.'}</span>
+    <button class="btn btn-sm" onclick="pullLaborSquare(this)">Pull timecards</button>`;
 }
 async function addShift(){
   const st = S.laborStaff.find(s => s.id === val('add-staff')); if(!st) return;
@@ -1842,7 +1925,7 @@ async function renderToday(){
   ]);
   if(S.tab !== 'today') return;
   const allDays = labD.data || [], days = allDays.filter(d => d.work_date === today);
-  const shifts = allDays.length ? ((await sb.from('labor_shifts').select('labor_day_id,hourly_rate,expected_hours,actual_hours').in('labor_day_id', allDays.map(d => d.id))).data || []) : [];
+  const shifts = allDays.length ? ((await sb.from('labor_shifts').select('labor_day_id,hourly_rate,expected_hours,actual_hours,clocked_in,manual,square_hours,staff(name)').in('labor_day_id', allDays.map(d => d.id))).data || []) : [];
   if(S.tab !== 'today') return;
   // labor % per day (actuals when filled in, planned otherwise), both shops added together
   const byDate = {};
@@ -1871,6 +1954,13 @@ async function renderToday(){
     if(missing.length && hr >= 8 && hr < 18) add('labor', 'gold', 'Start today’s labor sheet', missing.length === 2 ? 'Both shops' : LOC_NAME[missing[0]], `S.laborLoc='${missing[0]}';S.laborDate=todayIn('${missing[0]}');go('labor')`);
     const open = days.filter(d => !d.closed);
     if(open.length && hr >= 16) add('labor', 'amber', 'Close out the labor sheet', 'Enter actual hours and revenue', `S.laborLoc='${open[0].location}';S.laborDate='${today}';go('labor')`);
+  }
+  if(isOwner()){   // timecards to fix in Square (last 7 days)
+    const probs = [];
+    allDays.filter(d => d.work_date >= addDays(today, -6)).forEach(d => shifts.filter(x => x.labor_day_id === d.id).forEach(x => { const f = shiftFlag(x, d.work_date, d.location); if(f?.fix) probs.push({d, x, f}); }));
+    if(probs.length) add('labor', 'red', `Fix ${probs.length} ${plural(probs.length, 'timecard')} in Square`,
+      probs.slice(0, 3).map(p => `${esc((p.x.staff?.name || '').split(' ')[0])} ${fmtDate(p.d.work_date)}: ${p.f.t.split(' ·')[0].toLowerCase()}`).join(' · '),
+      `S.laborLoc='${probs[0].d.location}';S.laborDate='${probs[0].d.work_date}';go('labor')`);
   }
   const needCi = (S.appts || []).filter(a => !apptCheckin(a) && !a.marked);
   if(needCi.length) add('shop', 'gold', `Check in ${needCi.length} ${plural(needCi.length, 'appointment')}`, needCi.slice(0, 3).map(a => esc((a.customer_name || 'Customer').split(' ')[0])).join(' · '), needCi.length === 1 ? `openAppt('${needCi[0].id}')` : `document.getElementById('appts-today')?.scrollIntoView({behavior:'smooth'})`);
