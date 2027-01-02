@@ -689,6 +689,22 @@ input:focus,select:focus,textarea:focus{border-color:rgba(201,162,74,.6) !import
 .fx-st span i{width:7px;height:7px}
 .fx-st b{font-size:24px;margin-top:3px;line-height:1.1}
 .fx-st small{font-size:12px;margin-top:1px}
+
+/* cash: silicon valley */
+.cash-mo{display:flex;align-items:center;gap:2px;height:38px;padding:0 4px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+.cash-mo span{font-size:14px;font-weight:600;color:var(--text);padding:0 6px;white-space:nowrap}
+.cash-mo button{width:30px;height:30px;border-radius:50%;font-size:20px;line-height:1;color:var(--text2)}
+.cash-mo button:disabled{opacity:.25}
+.fx-red{--c:var(--red)}
+.cash-board{margin-top:12px}
+.cash-dh{padding:14px 0 4px}.cash-dh span{font-size:15px}.cash-dh b{font-size:14px}
+.cash-dh+.sv-rows .cvr:first-child{border-top:0}
+.cash-ic{width:38px!important;height:38px!important;font-size:17px!important;font-weight:700}
+.cash-ic.in{color:var(--green);background:color-mix(in srgb,var(--green) 16%,transparent)!important;border-color:color-mix(in srgb,var(--green) 35%,transparent)!important}
+.cash-ic.out{color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent)!important;border-color:color-mix(in srgb,var(--red) 35%,transparent)!important}
+.cash-r .cvr-m b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cash-root .sv-list+.sv-list{margin-top:14px}
+.cash-r .cvr-e b.amt-in{color:var(--green)}.cash-r .cvr-e b.amt-out{color:var(--text)}
 </style>
 </head>
 <body>
@@ -1520,31 +1536,40 @@ async function renderCash(){
   const months = {}; hist.forEach(h => { const k = h.month.slice(0,7); months[k] ||= {i:0, o:0}; months[k].i += Number(h.cash_in); months[k].o += Number(h.cash_out); });
   const past = Object.entries(months).filter(([k]) => k !== S.cashMonth).sort((a,b) => b[0].localeCompare(a[0]));
   const atNow = S.cashMonth >= thisMonth();
+  const cs = (S.cashSearch || '').trim().toLowerCase();
+  const shown = cs ? entries.filter(e => [e.description, e.category, who(e.logged_by), String(e.amount)].some(v => (v || '').toLowerCase().includes(cs))) : entries;
+  const byDayS = {}; shown.forEach(e => (byDayS[e.entry_date] ||= []).push(e));
+  const sign = v => (v < 0 ? '−' : '') + fmtMoney(Math.abs(v));
+  const mname = new Date(S.cashMonth + '-15T12:00:00').toLocaleDateString('en-US', {month:'long'});
   $('#cash-root').innerHTML = `
-    <div class="month-nav">
-      <button onclick="S.cashMonth=shiftMonth(S.cashMonth,-1);renderCash()" aria-label="Previous month">‹</button>
-      <div class="lbl">${monthLabel(S.cashMonth)}</div>
-      <button onclick="S.cashMonth=shiftMonth(S.cashMonth,1);renderCash()" ${atNow?'disabled':''} aria-label="Next month">›</button>
+    <div class="cv-head"><h1 class="cv-title">Cash</h1>
+      <div class="cash-mo"><button onclick="S.cashMonth=shiftMonth(S.cashMonth,-1);renderCash()" aria-label="Previous month">‹</button><span>${esc(monthLabel(S.cashMonth))}</span><button onclick="S.cashMonth=shiftMonth(S.cashMonth,1);renderCash()" ${atNow?'disabled':''} aria-label="Next month">›</button></div></div>
+    <div class="pass pass-${net < 0 ? 'red' : 'green'}">
+      <div class="pass-top"><span class="dv-badge b-${net < 0 ? 'red' : 'green'}"><i></i>Cash on hand${S.loc==='both' ? '' : ' · ' + LOC_NAME[S.loc]}</span><span class="pass-no">${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}</span></div>
+      <div class="pass-k">${esc(mname)} so far</div>
+      <div class="dv-amt num">${sign(net)}</div>
     </div>
-    <div class="owed-label">Cash on hand this month${S.loc==='both'?'':', '+LOC_NAME[S.loc]}</div>
-    <div class="cash-net num" style="color:${net<0?'var(--red)':'var(--text)'}">${net<0?'−':''}${fmtMoney(Math.abs(net))}</div>
-    <div class="cash-split num"><span><span class="amt-in">+${fmtMoney(tin)}</span> in</span><span><span class="amt-out">−${fmtMoney(tout)}</span> out</span></div>
-    <div class="cash-btns">
-      <button class="btn btn-gold" onclick="openCashForm('in')">Cash in</button>
-      <button class="btn" onclick="openCashForm('out')">Cash out</button>
+    <div class="fx-board cash-board">
+      <button class="fx-st fx-green" onclick="openCashForm('in')"><span><i></i>Cash in</span><b class="num">${fmtMoney(tin)}</b><small>Tap to log cash in</small></button>
+      <button class="fx-st fx-red" onclick="openCashForm('out')"><span><i></i>Cash out</span><b class="num">${fmtMoney(tout)}</b><small>Tap to log cash out</small></button>
     </div>
-    ${entries.length ? Object.entries(byDay).map(([d, list]) => `<div class="day-h">${fmtDay(d)}</div>` + list.map(e => `
-      <${isMgmt()?'button':'div'} class="cash-row" ${isMgmt()?`onclick="openCashForm('${e.direction}','${e.id}')"`:''}>
-        <span class="m"><span class="d1">${esc(e.description)}</span><br>
-          <span class="d2">${[e.category, who(e.logged_by), S.loc==='both' ? LOC_NAME[e.location] : null].filter(Boolean).map(esc).join('  ·  ')}</span></span>
-        <span class="num ${e.direction==='in'?'amt-in':'amt-out'}">${e.direction==='in'?'+':'−'}${fmtMoney(e.amount)}</span>
-      </${isMgmt()?'button':'div'}>`).join('')).join('')
-      : `<div class="empty" style="margin-top:12px">No cash logged for ${monthLabel(S.cashMonth)}. ${atNow ? 'If cash was left in the drawer from last month, log it as Cash in, “Carried over.”' : ''}</div>`}
-    ${past.length ? `<h2 class="h2">Past months</h2><div class="hist">
-      <div class="hist-row h" style="grid-template-columns:1fr 90px 90px"><span>Month</span><span class="r">In</span><span class="r">Net</span></div>
-      ${past.map(([k,v]) => `<button class="hist-row" style="grid-template-columns:1fr 90px 90px" onclick="S.cashMonth='${k}';renderCash();window.scrollTo(0,0)">
-        <span>${monthLabel(k)}</span><span class="r num amt-in">${fmtMoney(v.i)}</span><span class="r num">${fmtMoney(v.i - v.o)}</span></button>`).join('')}
-    </div>` : ''}`;
+    ${entries.length ? `<label class="fx-search" style="margin-top:14px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+      <input id="cash-search" type="search" placeholder="Find an entry" value="${esc(S.cashSearch || '')}" oninput="S.cashSearch=this.value;keepFocus('cash-search',renderCash)">
+      <button class="fx-x" onclick="event.preventDefault();S.cashSearch='';renderCash()" aria-label="Clear">×</button></label>` : ''}
+    ${shown.length ? `<div class="sv-list fx-${net < 0 ? 'red' : 'green'}">${Object.entries(byDayS).map(([d, list]) => {
+        const dn = list.reduce((x, e) => x + (e.direction === 'in' ? 1 : -1) * Number(e.amount), 0);
+        return `<div class="sv-lh cash-dh"><span>${fmtDay(d)}</span><b class="num">${dn >= 0 ? '+' : ''}${sign(dn)}</b></div><div class="sv-rows">${list.map(e => `
+      <${isMgmt()?'button':'div'} class="cvr cash-r" ${isMgmt()?`onclick="openCashForm('${e.direction}','${e.id}')"`:''}>
+        <span class="ub-ic cash-ic ${e.direction}">${e.direction === 'in' ? '↓' : '↑'}</span>
+        <span class="cvr-m"><b>${esc(e.description)}</b><small>${[e.category, who(e.logged_by), S.loc==='both' ? LOC_NAME[e.location] : null].filter(Boolean).map(esc).join(' · ')}</small></span>
+        <span class="cvr-e"><b class="num ${e.direction==='in'?'amt-in':'amt-out'}">${e.direction==='in'?'+':'−'}${fmtMoney(e.amount)}</b></span>
+      </${isMgmt()?'button':'div'}>`).join('')}</div>`; }).join('')}</div>`
+      : `<p class="cv-empty">${cs ? 'No entries match.' : `No cash logged for ${esc(monthLabel(S.cashMonth))}.${atNow ? ' If cash was left in the drawer from last month, log it as Cash in, “Carried over.”' : ''}`}</p>`}
+    ${past.length ? `<div class="sv-list"><div class="sv-lh"><span>Past months</span><b></b></div><div class="sv-rows">
+      ${past.map(([k,v]) => `<button class="cvr" onclick="S.cashMonth='${k}';S.cashSearch='';renderCash();window.scrollTo(0,0)">
+        <span class="cvr-m"><b>${esc(monthLabel(k))}</b><small><span class="amt-in">+${fmtMoney(v.i)}</span> in · <span class="amt-out">−${fmtMoney(v.o)}</span> out</small></span>
+        <span class="cvr-e"><b class="num">${sign(v.i - v.o)}</b><small>on hand</small></span></button>`).join('')}
+    </div></div>` : ''}`;
 }
 
 function openCashForm(dir, id){
@@ -2004,11 +2029,16 @@ function shopTab(k){ S.shopView = k; S.ciOpen = null; S.formOpen = null; remembe
 
 // ── check-in list ──
 // Ask the server to pull fresh GoHighLevel appointments (at most every 3 minutes), then redraw if anything changed
+// keep appointments fresh while the app is open: every 2 minutes, and right away when you come back to it
+setInterval(() => { if(document.visibilityState === 'visible' && S.user && ['today','shop'].includes(S.tab)) syncGhl(); }, 60000);
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && S.user && ['today','shop'].includes(S.tab)) syncGhl(); });
 function syncGhl(){
-  if(S.ghlSyncing || Date.now() - (S.lastGhlSync || 0) < 180000) return;
+  if(S.ghlSyncing || Date.now() - (S.lastGhlSync || 0) < 120000) return;
   S.ghlSyncing = true; S.lastGhlSync = Date.now();
   sb.functions.invoke('ghl-sync', {body: {}}).then(({data}) => {
     const n = (data?.results || []).reduce((a, r) => a + (r.appointments || 0) + (r.removed || 0), 0);
+    const busy = !$('#sheet-wrap').classList.contains('hidden') || ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName);
+    if(busy) return;
     if(n && S.tab === 'today') renderToday();
     else if(n && S.tab === 'shop' && S.shopView === 'checkins' && !S.ciOpen && !S.formOpen) renderShop();
   }).catch(() => {}).finally(() => { S.ghlSyncing = false; });
