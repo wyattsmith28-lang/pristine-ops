@@ -504,7 +504,7 @@ body.hc .sec-h::before,body.hc .sec-h::after{display:none}
 .dv-ev b{display:block;font-size:15px;font-weight:600}
 .dv-ev small{display:block;font-size:13px;color:var(--text3);margin-top:2px}
 .dv-ev small a{color:var(--gold2)}
-.sq-range{display:flex;gap:8px;margin:0 0 14px}
+.sq-range{display:flex;gap:8px;margin:0 0 14px;overflow-x:auto;scrollbar-width:none}.sq-range::-webkit-scrollbar{display:none}.sq-range button{flex:none}
 .sq-range button{padding:9px 15px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);font-size:14px;font-weight:600;color:var(--text)}
 .sq-range button.on{background:linear-gradient(180deg,#f4f1ea,#d9d4c8);color:#000;border-color:transparent}
 .sq-chart{display:block;width:100%;height:auto;margin:14px 0 0}
@@ -1660,14 +1660,16 @@ function laborHeroHtml(){
 async function renderSquare(){
   if(!isMgmt()){ go('today'); return; }
   const range = S.sqRange || 'today', loc0 = locList()[0], today = todayIn(loc0);
-  const start = range === 'today' ? today : range === 'week' ? weekStart(today) : today.slice(0, 8) + '01';
+  const lmEnd = addDays(today.slice(0, 8) + '01', -1);
+  const start = {today: today, week: addDays(today, -6), month: today.slice(0, 8) + '01', d30: addDays(today, -29), last: lmEnd.slice(0, 8) + '01'}[range] || today;
+  const end = range === 'last' ? lmEnd : today;
   const key = `${S.loc}|${range}|${today}`;
-  const seg = `<div class="sq-range">${[['today','Today'],['week','This week'],['month','This month']].map(([k, l]) => `<button class="${range===k?'on':''}" onclick="S.sqRange='${k}';renderSquare()">${l}</button>`).join('')}</div>`;
+  const seg = `<div class="sq-range">${[['today','Today'],['week','7 days'],['month','This month'],['d30','30 days'],['last', new Date(lmEnd + 'T12:00:00').toLocaleDateString('en-US', {month:'long'})]].map(([k, l]) => `<button class="${range===k?'on':''}" onclick="S.sqRange='${k}';renderSquare()">${l}</button>`).join('')}</div>`;
   $('#view').innerHTML = `<div class="cv-head"><h1 class="cv-title">Square</h1>
       <button class="cv-ic" onclick="S.sqCache=null;renderSquare()" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>${seg}<div class="loading">Getting sales from Square…</div>`;
   let data = S.sqCache?.key === key && Date.now() - S.sqCache.at < 60000 ? S.sqCache.data : null;
   if(!data){
-    const {data: r, error} = await sb.functions.invoke('square-sales', {body: {shops: locList(), start, end: today}});
+    const {data: r, error} = await sb.functions.invoke('square-sales', {body: {shops: locList(), start, end}});
     if(S.tab !== 'square') return;
     if(error){ let m = error.message; try{ m = (await error.context.json()).error || m; }catch(e){}
       $('#view').innerHTML = `<div class="cv-head"><h1 class="cv-title">Square</h1></div>${seg}<div class="empty">Couldn’t get Square sales: ${esc(m)}</div>`; return; }
@@ -1677,7 +1679,7 @@ async function renderSquare(){
   const $$ = c => fmtMoney(Math.round(c) / 100), t = data.totals;
   const net = t.gross - t.refunds, deposit = t.gross + t.tips - t.refunds - t.fees, avg = t.count ? (t.gross + t.tips) / t.count : 0;
   // chart: one bar per day
-  const days = []; for(let d = start; d <= today; d = addDays(d, 1)) days.push(d);
+  const days = []; for(let d = start; d <= end; d = addDays(d, 1)) days.push(d);
   const vals = days.map(d => ((data.days[d] || {}).gross || 0) + ((data.days[d] || {}).tips || 0));
   const max = Math.max(1, ...vals), W = 340, H = 120, bw = Math.max(4, Math.min(34, (W - 8) / days.length - 4));
   const bars = days.length > 1 ? `<svg class="sq-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Square sales by day">
@@ -1687,7 +1689,7 @@ async function renderSquare(){
       ${days.length <= 7 ? days.map((d, i) => `<text x="${(4 + i * ((W - 8) / days.length) + (W - 8) / days.length / 2).toFixed(1)}" y="${H - 4}" text-anchor="middle" class="sq-x">${d === today ? 'Today' : new Date(d + 'T12:00:00').toLocaleDateString('en-US', {weekday:'short'})}</text>`).join('')
         : [0, Math.floor(days.length / 2), days.length - 1].map(i => `<text x="${(4 + i * ((W - 8) / days.length) + (W - 8) / days.length / 2).toFixed(1)}" y="${H - 4}" text-anchor="${i === 0 ? 'start' : i === days.length - 1 ? 'end' : 'middle'}" class="sq-x">${days[i] === today ? 'Today' : fmtDate(days[i])}</text>`).join('')}</svg>` : '';
   const methods = Object.entries(data.methods || {}).sort((a, b) => b[1].total - a[1].total), mTot = methods.reduce((a, [, m]) => a + m.total, 0) || 1;
-  const label = {today:'today', week:'this week', month:'this month'}[range];
+  const label = {today:'today', week:'last 7 days', month:'this month', d30:'last 30 days', last:'in ' + new Date(lmEnd + 'T12:00:00').toLocaleDateString('en-US', {month:'long'})}[range];
   $('#view').innerHTML = `<div class="cv-head"><h1 class="cv-title">Square</h1>
       <button class="cv-ic" onclick="S.sqCache=null;renderSquare()" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>
     ${seg}
