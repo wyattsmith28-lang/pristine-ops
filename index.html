@@ -670,6 +670,25 @@ input:focus,select:focus,textarea:focus{border-color:rgba(201,162,74,.6) !import
 .sv-rows .cvr-m b,.sv-rows .cvr-e b{font-size:16px}
 .sv-rows .cvr-m small,.sv-rows .cvr-e small{font-size:13px}
 .sv-rows .cvr-e b{font-variant-numeric:tabular-nums}
+
+/* check-ins: silicon valley */
+.cv-ic.cv-gold{background:linear-gradient(180deg,#f0d27a,#c99a2e)!important;color:#1a1204;border-color:rgba(255,220,140,.5)!important;box-shadow:0 8px 24px -8px rgba(212,175,55,.7)}
+.ci-r{align-items:center}
+.ci-th{position:relative;width:56px;height:56px;border-radius:14px;overflow:visible;margin-left:0;background:rgba(255,255,255,.06)}
+.ci-th img{width:100%;height:100%;object-fit:cover;border-radius:14px}
+.ci-th svg{width:24px;height:24px}
+.ci-th .ub-dot{right:-3px;bottom:-3px}
+.ci-r .cvr-m small.ci-svc{margin-top:2px;color:var(--text3)}
+.ci-r .cvr-e b.ci-when{font-size:14px;font-weight:600;color:var(--text2)}
+.sv-rows .cv-empty{padding:18px 0 14px;margin:0}
+
+/* smaller status tiles */
+.fx-board{gap:8px}
+.fx-st{padding:10px 13px 10px;border-radius:16px}
+.fx-st span{font-size:12.5px;gap:6px}
+.fx-st span i{width:7px;height:7px}
+.fx-st b{font-size:24px;margin-top:3px;line-height:1.1}
+.fx-st small{font-size:12px;margin-top:1px}
 </style>
 </head>
 <body>
@@ -2070,19 +2089,32 @@ function apptsHtml(){
         <span class="row-end"><span class="pill pill-${st.tone}">${st.label === 'Check in' ? 'Needs check-in' : st.label}</span></span>
       </button>`; }).join('')}</div>`;
 }
+const CI_STAT = [
+  ['before','Before photos','blue', c => ciStatus(c).t === 'Before photos'],
+  ['work','In progress','gold', c => ciStatus(c).t === 'In progress'],
+  ['approve','Needs approval','amber', c => ciStatus(c).t === 'Needs approval'],
+  ['done','Approved','green', c => !!c.approved_at && Date.now() - new Date(c.approved_at) < 7*864e5],
+];
 function drawCheckinList(){
   const s = S.ciSearch.trim().toLowerCase();
-  const list = S.ciList.filter(c => !s || [c.ymm, c.customer_name, c.customer_phone, c.plate, c.service, c.tech_name].some(v => (v||'').toLowerCase().includes(s)));
-  const waiting = S.ciList.filter(c => ciStatus(c).t === 'Needs approval').length;
+  if(!CI_STAT.some(x => x[0] === S.ciFilter)) S.ciFilter = (['approve','work','before'].map(k => CI_STAT.find(x => x[0] === k)).find(x => S.ciList.some(x[3])) || CI_STAT[3])[0];
+  const fx = CI_STAT.find(x => x[0] === S.ciFilter);
+  let list = s ? S.ciList.filter(c => [c.ymm, c.customer_name, c.customer_phone, c.plate, c.service, c.tech_name].some(v => (v||'').toLowerCase().includes(s))) : S.ciList.filter(fx[3]);
+  const tiles = `<div class="fx-board">${CI_STAT.map(([id, l, col, test]) => {
+    const n = S.ciList.filter(test).length;
+    return `<button class="fx-st fx-${col} ${!s && S.ciFilter === id ? 'on' : ''}" onclick="S.ciFilter='${id}';S.ciSearch='';drawCheckinList()"><span><i></i>${l}</span><b class="num">${n}</b><small>${id === 'done' ? 'last 7 days' : id === 'approve' ? (n ? 'waiting on a manager' : 'nothing waiting') : id === 'before' ? 'photos not done' : 'being worked on'}</small></button>`;
+  }).join('')}</div>`;
+  const head = s ? `${list.length} ${plural(list.length, 'match')}` : fx[1];
   $('#view').innerHTML = shopTabs() + `
-    <div class="toolbar">
-      <input id="ci-search" type="search" placeholder="Search customer, car, plate" value="${esc(S.ciSearch)}" oninput="S.ciSearch=this.value;keepFocus('ci-search',drawCheckinList)">
-      <button class="btn btn-gold" onclick="openNewCheckin()">New check-in</button>
-    </div>
-    ${waiting && isMgmt() ? `<p class="lede warn">${waiting} ${plural(waiting,'check-in')} waiting for your approval.</p>` : ''}
+    <div class="cv-head"><h1 class="cv-title">Check-ins</h1>
+      <button class="cv-ic cv-gold" onclick="openNewCheckin()" aria-label="New check-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <label class="fx-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+      <input id="ci-search" type="search" placeholder="Find a check-in: customer, car, plate" value="${esc(S.ciSearch)}" oninput="S.ciSearch=this.value;keepFocus('ci-search',drawCheckinList)">
+      <button class="fx-x" onclick="event.preventDefault();S.ciSearch='';drawCheckinList()" aria-label="Clear">×</button></label>
     ${s ? '' : apptsHtml()}
-    ${S.appts?.length && !s ? '<h2 class="h2" style="margin-top:0">Check-ins</h2>' : ''}
-    <div class="list">${list.map(ciRow).join('') || `<div class="empty">${s ? 'No check-ins match.' : 'No check-ins yet. Tap New check-in when a car comes in.'}</div>`}</div>`;
+    ${s ? '' : tiles}
+    <div class="sv-list ${s ? '' : 'fx-' + fx[2]}"><div class="sv-lh"><span>${esc(head)}</span><b class="num">${s ? '' : list.length}</b></div>
+      <div class="sv-rows">${list.map(ciRow).join('') || `<p class="cv-empty">${s ? 'No check-ins match.' : S.ciList.length ? 'Nothing here right now.' : 'No check-ins yet. Tap + when a car comes in.'}</p>`}</div></div>`;
   loadThumbs(list.slice(0, 40)).catch(() => {});
 }
 async function loadThumbs(list){
@@ -2101,21 +2133,19 @@ async function loadThumbs(list){
     if(url && el && !el.querySelector('img')) el.innerHTML = `<img src="${url}" alt="" loading="lazy" onload="this.classList.add('in')">`;
   });
 }
+function ciWhen(c){
+  const d = new Date(c.created_at), tz = TZ[c.location];
+  const day = new Intl.DateTimeFormat('en-CA', {timeZone: tz}).format(d);
+  return day === todayIn(c.location) ? d.toLocaleTimeString('en-US', {timeZone: tz, hour:'numeric', minute:'2-digit'}) : d.toLocaleDateString('en-US', {timeZone: tz, month:'short', day:'numeric'});
+}
 function ciRow(c){
-  const st = ciStatus(c);
-  return `<button class="row row-thumb" onclick="S.ciOpen='${c.id}';S.ciStep=null;renderShop()">
-    <span class="row-bar" style="background:var(--${st.c})"></span>
-    <span class="thumb" data-thumb="${c.id}">${(c.before_count || 0) && !c.photos_deleted_at ? '' : ICONS.shop}</span>
-    <span class="row-main">
-      <span class="row-title">${esc(c.ymm || 'Vehicle')}</span>
-      <span class="row-sub">${[c.customer_name, c.plate].filter(Boolean).map(esc).join('  ·  ')}</span>
-      <span class="row-sub">${[c.service, c.tech_name, S.loc==='both' ? LOC_NAME[c.location] : null].filter(Boolean).map(esc).join('  ·  ')}</span>
-    </span>
-    <span class="row-end">
-      <span class="pill pill-${st.c}">${st.t}</span>
-      <span class="row-age">${fmtStamp(c.created_at)}</span>
-      <span class="row-age">${c.photos_deleted_at ? 'Photos cleared' : `Before ${c.before_count||0}/8 · After ${c.after_count||0}/8`}</span>
-    </span>
+  const st = ciStatus(c), b = c.before_count || 0, a = c.after_count || 0;
+  const prog = c.photos_deleted_at ? 'Photos cleared' : b < 8 ? `Before ${b}/8` : !c.approved_at && a < 8 ? `After ${a}/8` : '';
+  const searching = !!S.ciSearch.trim();
+  return `<button class="cvr ci-r" onclick="S.ciOpen='${c.id}';S.ciStep=null;renderShop()">
+    <span class="thumb ci-th" data-thumb="${c.id}">${b && !c.photos_deleted_at ? '' : ICONS.shop}<i class="ub-dot d-${st.c}"></i></span>
+    <span class="cvr-m"><b>${esc(niceYmm(c.ymm) || 'Vehicle')}</b><small>${[c.customer_name, c.plate && String(c.plate).toUpperCase(), S.loc==='both' ? LOC_NAME[c.location] : null].filter(Boolean).map(esc).join(' · ')}</small>${c.service ? `<small class="ci-svc">${esc(niceSvc(c.service))}</small>` : ''}</span>
+    <span class="cvr-e"><b class="ci-when">${esc(ciWhen(c))}</b><small class="${searching ? 't-' + st.c : ''}">${searching ? st.t : esc(prog || (c.tech_name ? c.tech_name.split(/[\s.@]/)[0] : ''))}</small></span>
   </button>`;
 }
 
