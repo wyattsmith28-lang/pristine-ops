@@ -315,6 +315,13 @@ details.edit summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--t
 .sec-h{display:flex;align-items:center;justify-content:center;gap:10px;font-size:23px;font-weight:700;letter-spacing:-.02em;color:var(--text);margin:34px 0 14px;text-align:center}
 .sec-h::before,.sec-h::after{content:'';flex:1;height:1px;max-width:90px;background:linear-gradient(90deg,transparent,var(--gold))}
 .sec-h::after{background:linear-gradient(90deg,var(--gold),transparent)}
+/* title option B: gold bar underneath */
+body.hb .sec-h{position:relative;padding-bottom:14px}
+body.hb .sec-h::before{display:none}
+body.hb .sec-h::after{position:absolute;bottom:0;left:50%;transform:translateX(-50%);flex:none;width:34px;max-width:none;height:3px;border-radius:2px;background:var(--gold)}
+/* title option C: gold title, no lines */
+body.hc .sec-h{color:var(--gold2);font-size:25px}
+body.hc .sec-h::before,body.hc .sec-h::after{display:none}
 .sec-n{min-width:22px;height:22px;padding:0 7px;border-radius:99px;background:var(--red);color:#fff;font-size:12px;font-weight:700;display:inline-grid;place-items:center}
 .sec-n.quiet{background:var(--bg4);color:var(--text2)}
 .tasks{gap:0;background:var(--bg2);border:1px solid var(--line);border-radius:20px;overflow:hidden}
@@ -445,6 +452,58 @@ details.edit summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--t
 .cvr-m small,.cvr-e small{font-size:14px}
 .sq-t{border-radius:16px}
 .top{border-bottom:0;background:rgba(8,8,7,.82)}
+.qk-row{display:flex;gap:8px;overflow-x:auto;margin:0 0 14px;scrollbar-width:none}.qk-row::-webkit-scrollbar{display:none}
+.qk{flex:none;display:inline-flex;align-items:center;gap:8px;padding:10px 16px 10px 10px;border-radius:99px;background:var(--bg2);border:1px solid var(--line2);font-size:14px;font-weight:600;color:var(--text)}
+.qk-plus{width:24px;height:24px;border-radius:50%;background:var(--gold);color:#17150f;display:grid;place-items:center;font-size:17px;font-weight:700;line-height:1}
+.qk:active{background:var(--bg3)}
+.cvr-e small.t-x{color:var(--text3)}
+.sq-t small .t-red{color:var(--red);font-size:12px}
+.approved-by-x{}
+.pass{position:relative;overflow:hidden;margin:10px 0 4px;padding:18px 20px 20px;border-radius:24px;
+  background:radial-gradient(120% 90% at 100% 0%,var(--glow,rgba(201,162,74,.28)) 0%,transparent 55%),linear-gradient(160deg,#1c1b17 0%,#0e0d0b 100%);
+  border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 20px 50px -20px var(--glow,rgba(201,162,74,.35))}
+.pass::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.045) 50%,transparent 60%);pointer-events:none}
+.pass-red{--glow:rgba(224,85,112,.3)}.pass-green{--glow:rgba(61,184,112,.28)}.pass-blue{--glow:rgba(90,154,224,.28)}.pass-amber{--glow:rgba(212,130,58,.3)}.pass-text3{--glow:rgba(255,255,255,.08)}
+.pass-top{display:flex;justify-content:space-between;align-items:center}
+.pass-no{font-size:13px;font-weight:600;color:var(--text2);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.pass-k{font-size:13px;color:var(--text2);margin-top:26px}
+.pass .dv-amt{margin-top:2px;font-size:50px;text-align:left}
+.pass-bot{display:flex;justify-content:space-between;gap:12px;margin-top:22px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08)}
+.pass-bot small{display:block;font-size:12px;color:var(--text3)}.pass-bot b{display:block;font-size:15px;font-weight:600;margin-top:2px}
+.dv-badge i{display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:7px;vertical-align:1px;box-shadow:0 0 8px currentColor}
+.dv-main{background:linear-gradient(180deg,#e0bc5e,#c29a3e) !important;border:0 !important;color:#1a1408 !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 28px -10px rgba(201,162,74,.7)}
+.dv-rc{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.dv-tl{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.07)}
+.dv-ev i{box-shadow:0 0 0 4px rgba(201,162,74,.12),0 0 10px rgba(201,162,74,.6)}
+.dv-ev.done i{box-shadow:0 0 0 4px rgba(61,184,112,.12),0 0 10px rgba(61,184,112,.6)}
+.sq-t{position:relative;overflow:hidden;background:linear-gradient(160deg,#1a1915,#0f0e0c);border:1px solid rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.sq-t::before{content:'';position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,rgba(201,162,74,.22),transparent 70%)}
+.sq-t.on{background:linear-gradient(160deg,#f4f1ea,#d9d4c8);border-color:transparent}
+.dv-hero{text-align:center;padding:14px 0 6px}
+.dv-badge{display:inline-block;padding:5px 12px;border-radius:99px;font-size:13px;font-weight:700}
+.b-amber{background:var(--amber-lt);color:var(--amber)}.b-red{background:var(--red-lt);color:var(--red)}.b-green{background:var(--green-lt);color:var(--green)}
+.b-blue{background:var(--blue-lt);color:var(--blue)}.b-gold{background:var(--gold-lt);color:var(--gold2)}.b-text3{background:var(--bg3);color:var(--text2)}
+.dv-amt{font-size:54px;font-weight:700;letter-spacing:-.04em;line-height:1.1;margin-top:12px}
+.dv-who{font-size:18px;font-weight:600;margin-top:4px}
+.dv-no{font-size:14px;color:var(--text3);margin-top:3px}
+.dv-act{margin:22px 0 6px}
+.dv-main{height:54px;border-radius:16px;font-size:16px;font-weight:700}
+.dv-rs{display:flex;justify-content:center;gap:22px;margin-top:20px}
+.dv-r{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px;color:var(--text2);min-width:58px}
+.dv-rc{width:52px;height:52px;border-radius:50%;background:var(--bg3);display:grid;place-items:center;color:var(--text);transition:transform .12s ease}
+.dv-rc svg{width:22px;height:22px;fill:currentColor}
+.dv-rc.danger{color:var(--red)}
+.dv-r:active .dv-rc{transform:scale(.92)}
+.dv-hint{text-align:center;font-size:13px;color:var(--text3);margin-top:14px}
+.dv-h{font-size:20px;font-weight:700;letter-spacing:-.015em;margin:30px 0 12px}
+.dv-tl{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:6px 16px}
+.dv-ev{position:relative;display:flex;gap:14px;padding:12px 0}
+.dv-ev i{flex:none;width:11px;height:11px;border-radius:50%;background:var(--gold);margin-top:5px;position:relative;z-index:1}
+.dv-ev.done i{background:var(--green)}
+.dv-ev:not(.last)::before{content:'';position:absolute;left:5px;top:28px;bottom:-6px;width:1px;background:var(--line2)}
+.dv-ev b{display:block;font-size:15px;font-weight:600}
+.dv-ev small{display:block;font-size:13px;color:var(--text3);margin-top:2px}
+.dv-ev small a{color:var(--gold2)}
 .cv-empty{color:var(--text3);padding:30px 0;font-size:15px}
 .dash-more{display:block;width:100%;margin:14px 0 4px;padding:14px;border:1px solid var(--line2);border-radius:var(--r);color:var(--text2);font-size:15px;font-weight:500;text-align:center}
 @media(min-width:700px){.kpis{grid-template-columns:repeat(3,1fr)}}
@@ -2657,14 +2716,12 @@ function drawBilling(){ if(S.billView === 'payments') drawPayments(); else drawD
 function docRow(d){
   const st = docStatus(d), first = (d.lines || [])[0];
   const more = (d.lines || []).length > 1 ? ` + ${(d.lines.length - 1)} more` : '';
-  return `<button class="row" onclick="openDoc('${d.id}')">
-    <span class="row-bar" style="background:var(--${st.c==='text3'?'bg4':st.c})"></span>
-    <span class="row-main">
-      <span class="row-title">${esc(d.number || '')} · ${esc(custName(d))}</span>
-      <span class="row-sub">${first ? esc((first.desc || '').split('\n')[0]) + more : 'No line items yet'}</span>
-      <span class="row-sub">${fmtDateY(d.doc_date)}${d.due_date && d.kind==='invoice' ? ' · due ' + fmtDateY(d.due_date) : ''}${S.loc==='both' ? ' · ' + LOC_NAME[d.location] : ''}</span>
-    </span>
-    <span class="row-end"><span class="row-amt num">${fmtMoney(d.total)}</span><span class="pill pill-${st.c}">${st.t}</span></span>
+  const nm = custName(d);
+  const when = d.status === 'paid' ? 'Paid' : d.due_date && d.kind === 'invoice' ? 'Due ' + fmtDate(d.due_date) : fmtDate(d.doc_date);
+  return `<button class="cvr" onclick="openDoc('${d.id}')">
+    <span class="ub-ic">${esc((nm.trim()[0] || '?').toUpperCase())}<i class="ub-dot d-${st.c}"></i></span>
+    <span class="cvr-m"><b>${esc(nm)}</b><small>${esc(d.number || '')}${first ? ', ' + esc((first.ymm || (first.desc || '').split('\n')[0].split(' · ')[0])) + more : ''}</small></span>
+    <span class="cvr-e"><b class="num">${fmtMoney(d.total)}</b><small class="t-${st.c === 'text3' ? 'x' : st.c}">${st.t === 'Sent' || st.t === 'Unpaid' ? when : st.t}</small></span>
   </button>`;
 }
 function drawDocList(kind){
@@ -2681,24 +2738,27 @@ function drawDocList(kind){
   const unpaid = scoped.filter(d => d.status === 'sent'), overdue = unpaid.filter(d => docStatus(d).t === 'Overdue');
   const waiting = scoped.filter(d => d.status === 'draft').length, ready = scoped.filter(d => d.status === 'approved').length;
   const sum = a => a.reduce((x, d) => x + Number(d.total || 0), 0);
+  const paidMo = scoped.filter(d => d.status === 'paid' && (d.paid_at || '').slice(0, 7) === todayIn(locList()[0]).slice(0, 7));
+  const tile = (f, k, v, sub) => `<button class="sq-t ${S.billStatus===f?'on':''}" onclick="S.billStatus=S.billStatus==='${f}'?'all':'${f}';drawBilling()"><span>${k}</span><b class="num">${v}</b><small>${sub}</small></button>`;
+  const tiles = kind === 'invoice'
+    ? tile('sent', 'Unpaid', fmtMoney(sum(unpaid)), overdue.length ? `<span class="t-red">${fmtMoney(sum(overdue))} overdue</span>` : `${unpaid.length} ${plural(unpaid.length, 'invoice')}`) + tile('paid', 'Paid this month', fmtMoney(sum(paidMo)), `${paidMo.length} ${plural(paidMo.length, 'invoice')}`)
+    : tile('draft', 'Need approval', waiting, plural(waiting, 'quote')) + tile('approved', 'Ready to send', ready, plural(ready, 'quote'));
+  const quick = quickAccts(kind);
   $('#view').innerHTML = billTabs() + `
-    <section class="owed" style="padding-bottom:14px">
-      ${kind === 'invoice' ? `<div class="owed-label">Unpaid invoices</div><div class="owed-num num">${fmtMoney(sum(unpaid))}</div>
-        <div class="owed-sub">${unpaid.length} sent and not paid${overdue.length ? ` · <span class="t-red">${fmtMoney(sum(overdue))} overdue</span>` : ''}${waiting || ready ? ` · ${waiting} draft, ${ready} approved to send` : ''}</div>`
-      : `<div class="owed-label">Quotes</div><div class="owed-sub" style="margin-top:4px">${waiting} draft (waiting on approval) · ${ready} approved, not sent yet</div>`}
-    </section>
-    <div class="toolbar">
-      <select id="bill-cust" onchange="S.billCust=this.value;drawBilling()" aria-label="Customer" style="flex:1">
+    <div class="cv-head"><h1 class="cv-title">${kind === 'invoice' ? 'Invoices' : 'Quotes'}</h1>
+      <button class="cv-ic" onclick="document.querySelector('.cv-search').classList.toggle('open');document.getElementById('bill-search').focus()" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button>
+      <button class="cv-ic" onclick="newDoc('${kind}')" aria-label="New ${kind}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    <div class="cv-search ${S.billSearch || S.billCust !== 'all' ? 'open' : ''}">
+      <input id="bill-search" type="search" placeholder="Search number, customer, car, amount" value="${esc(S.billSearch)}" oninput="S.billSearch=this.value;keepFocus('bill-search',drawBilling)">
+      <select id="bill-cust" onchange="S.billCust=this.value;drawBilling()" aria-label="Customer" style="margin-top:8px">
         <option value="all">All customers</option>
         ${custIds.map(id => id === 'oneoff' ? `<option value="oneoff" ${S.billCust==='oneoff'?'selected':''}>One-time customers</option>`
           : `<option value="${id}" ${S.billCust===id?'selected':''}>${esc(S.accounts.find(a => a.id === id)?.name || 'Unknown')}</option>`).join('')}
-      </select>
-      <button class="btn ${quickAccts(kind).length ? '' : 'btn-gold'}" onclick="newDoc('${kind}')">New ${kind}</button>
-    </div>
-    ${quickAccts(kind).length ? `<div class="quick-row">${quickAccts(kind).map(a => `<button class="btn btn-gold" onclick="openQuick('${a.id}')">+ ${esc(a.name)} ${kind}</button>`).join('')}</div>` : ''}
-    <div class="chips">${chips.map(([k, l]) => `<button class="chip ${S.billStatus===k?'on':''}" onclick="S.billStatus='${k}';drawBilling()">${l}<span class="c">${k==='all' ? scoped.length : scoped.filter(d => d.status===k).length}</span></button>`).join('')}</div>
-    <div class="toolbar"><input id="bill-search" type="search" placeholder="Search number, customer, car, amount" value="${esc(S.billSearch)}" oninput="S.billSearch=this.value;keepFocus('bill-search',drawBilling)"></div>
-    <div class="list">${list.map(docRow).join('') || `<div class="empty">${s ? 'Nothing matches.' : `No ${kind}s here yet. Tap New ${kind}.`}</div>`}</div>`;
+      </select></div>
+    <div class="sq-tiles">${tiles}</div>
+    ${quick.length ? `<div class="qk-row">${quick.map(a => `<button class="qk" onclick="openQuick('${a.id}')"><span class="qk-plus">+</span>${esc(a.name)}</button>`).join('')}</div>` : ''}
+    <div class="cv-seg">${chips.map(([k, l]) => `<button class="${S.billStatus===k?'on':''}" onclick="S.billStatus='${k}';drawBilling()">${l}${k==='all' ? '' : ` <span>${scoped.filter(d => d.status===k).length}</span>`}</button>`).join('')}</div>
+    <div class="cv-group">${list.map(docRow).join('') || `<p class="cv-empty">${s ? 'Nothing matches.' : `No ${kind}s here yet. Tap + to make one.`}</p>`}</div>`;
 }
 
 // ── create ──
@@ -2771,11 +2831,26 @@ function docActions(d){
   } else if(d.status === 'paid'){
     side = [b('Print / download', 'docPrint()'), b('Mark unpaid', 'docUnpay()')];
   }
-  const sqLine = d.square_url ? `<p class="msg" style="margin:6px 0 0">Square: ${d.square_status === 'PAID' ? 'paid online' : 'sent through Square'} · <a href="${esc(d.square_url)}" target="_blank" rel="noopener" style="color:var(--gold2)">open</a></p>` : '';
-  const who2 = d.approved_at ? `<p class="msg" style="margin:8px 0 0">Approved by ${esc(who(d.approved_by))} · ${fmtStamp(d.approved_at)}${d.sent_at ? ` · sent ${fmtStamp(d.sent_at)}` : ''}${d.paid_at ? ` · paid ${fmtStamp(d.paid_at)}${d.paid_note ? ' (' + esc(d.paid_note) + ')' : ''}` : ''}</p>` : '';
-  const hint = d.status === 'draft' ? '<p class="msg" style="margin:8px 0 0">Drafts can’t be sent. Approve it when it’s ready to go.</p>' : '';
-  return `<div class="act">${main ? `<div style="display:flex">${main.replace('class="btn ', 'class="btn btn-block ')}</div>` : ''}
-    <div class="doc-side">${side.join('')}</div>${hint}${who2}${sqLine}</div>`;
+  // round icon buttons for the secondary actions
+  const IC = {send: GLYPH.send, print: '<svg viewBox="0 0 24 24"><path d="M7 3h10v4H7zM5 8h14a2 2 0 0 1 2 2v6h-4v4H7v-4H3v-6a2 2 0 0 1 2-2zm4 7v3h6v-3z"/></svg>',
+    edit: '<svg viewBox="0 0 24 24"><path d="M15.7 3.3a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L9.5 19.5 4 20l.5-5.5z"/></svg>',
+    trash: '<svg viewBox="0 0 24 24"><path d="M9 3h6l1 2h4v2H4V5h4zM6 9h12l-1 11a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/></svg>',
+    eye: '<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 5c5 0 9 4.5 10 7-1 2.5-5 7-10 7S3 14.5 2 12c1-2.5 5-7 10-7zm0 3.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/></svg>',
+    check: GLYPH.check, undo: '<svg viewBox="0 0 24 24"><path d="M9 5 3 10.5 9 16v-4h5a4 4 0 0 1 0 8h-2v2h2a6 6 0 0 0 0-12H9z"/></svg>'};
+  const iconFor = t => /send|email/i.test(t) ? 'send' : /print|download/i.test(t) ? 'print' : /preview/i.test(t) ? 'eye' : /delete/i.test(t) ? 'trash' : /accepted|mark as sent/i.test(t) ? 'check' : /edit|draft|unpaid|back/i.test(t) ? (/edit/i.test(t) ? 'edit' : 'undo') : 'check';
+  const short = t => t.replace('Print / download', 'PDF').replace('Edit (back to draft)', 'Edit').replace('Back to draft', 'Edit').replace('Send again', 'Resend').replace('Preview PDF', 'Preview').replace('Delete draft', 'Delete').replace('Customer accepted', 'Accepted').replace('Mark as sent', 'Sent').replace('Mark unpaid', 'Unpaid').replace('Back to sent', 'Undo').replace('Email it', 'Email');
+  const round = side.map(h => { const m = h.match(/onclick="([^"]*)">([^<]*)</); if(!m) return ''; const danger = /danger/.test(h);
+    return `<button class="dv-r" onclick="${m[1]}"><span class="dv-rc ${danger ? 'danger' : ''}">${IC[iconFor(m[2])]}</span><span>${short(m[2])}</span></button>`; }).join('');
+  const ev = [];
+  ev.push({t: 'Created', at: d.created_at});
+  if(d.approved_at) ev.push({t: `Approved by ${esc(who(d.approved_by))}`, at: d.approved_at});
+  if(d.sent_at) ev.push({t: d.square_url ? 'Sent through Square' : 'Sent', at: d.sent_at, link: d.square_url});
+  if(d.paid_at) ev.push({t: `Paid${d.paid_note ? ', ' + esc(d.paid_note) : ''}`, at: d.paid_at, done: true});
+  const tl = `<div class="dv-tl">${ev.map((e, i) => `<div class="dv-ev ${i === ev.length - 1 ? 'last' : ''} ${e.done ? 'done' : ''}"><i></i><span><b>${e.t}</b><small>${e.at ? fmtStamp(e.at) : ''}${e.link ? ` · <a href="${esc(e.link)}" target="_blank" rel="noopener">Open in Square</a>` : ''}</small></span></div>`).join('')}</div>`;
+  const hint = d.status === 'draft' ? '<p class="dv-hint">Drafts can’t be sent. Approve it when it’s ready.</p>' : '';
+  return `<div class="dv-act">${main ? main.replace('class="btn ', 'class="btn btn-block dv-main ') : ''}
+    ${round ? `<div class="dv-rs">${round}</div>` : ''}${hint}</div>
+    <h2 class="dv-h">Activity</h2>${tl}`;
 }
 
 function drawDoc(){
@@ -2785,12 +2860,16 @@ function drawDoc(){
   const cars = d.account_id ? (S.cars || []).filter(c => c.account_id === d.account_id && !['paid','cancelled'].includes(c.status) && !d.lines.some(l => l.vehicle_id === c.id)) : [];
   $('#view').innerHTML = `
     <button class="back" onclick="closeDoc()">‹ ${d.kind === 'quote' ? 'Quotes' : 'Invoices'}</button>
-    <h1 class="h1">${DOC_KIND[d.kind]} ${esc(d.number || '')}</h1>
-    <p class="lede" style="margin-bottom:8px">${esc(custName(d))} · <span class="num">${fmtMoney(d.total)}</span></p>
-    <span class="pill pill-${st.c}">${st.t}</span>
+    <div class="pass pass-${st.c}">
+      <div class="pass-top"><span class="dv-badge b-${st.c}"><i></i>${st.t}</span><span class="pass-no">${esc(d.number || '')}</span></div>
+      <div class="pass-k">${d.kind === 'quote' ? 'Quote total' : d.status === 'paid' ? 'Paid' : 'Amount due'}</div>
+      <div class="dv-amt num">${fmtMoney(d.total)}</div>
+      <div class="pass-bot"><span><small>Bill to</small><b>${esc(custName(d))}</b></span>
+        <span style="text-align:right"><small>${d.kind === 'invoice' && d.status !== 'paid' ? 'Due' : 'Date'}</small><b>${fmtDateY(d.kind === 'invoice' && d.status !== 'paid' && d.due_date ? d.due_date : d.doc_date)}</b></span></div>
+    </div>
     ${docActions(d)}
 
-    <h2 class="h2">Customer</h2>
+    <h2 class="dv-h">Customer</h2>
     <select id="dc-acct" ${dis} onchange="docPickCust(this.value)">
       <option value="">One-time customer</option>
       ${accts.map(a => `<option value="${a.id}" ${a.id===d.account_id?'selected':''}>${esc(a.name)}${S.loc==='both' ? ' (' + LOC_NAME[a.location] + ')' : ''}</option>`).join('')}
