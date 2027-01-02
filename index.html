@@ -572,6 +572,46 @@ details.more summary{cursor:pointer;font-weight:600;font-size:16px;padding:6px 0
 @media (prefers-reduced-motion: reduce){.toast{animation:none}.row,.kpi,.btn,.chip{transition:none}}
 .toast.err{border-color:rgba(224,85,112,.5);color:#ffb3c1}
 @media(min-width:900px){.toast{bottom:28px}}
+/* ── GLOW LAYER: same look as the invoice card, everywhere ── */
+:root{--glass:linear-gradient(160deg,#1a1915 0%,#0f0e0c 100%);--glass-b:rgba(255,255,255,.075);--glass-hi:inset 0 1px 0 rgba(255,255,255,.06)}
+/* hero cards get the glowing pass treatment */
+.hero,.lh-card{position:relative;overflow:hidden;border-radius:24px !important;
+  background:radial-gradient(120% 90% at 100% 0%,var(--glow,rgba(201,162,74,.24)) 0%,transparent 55%),var(--glass) !important;
+  border:1px solid var(--glass-b) !important;box-shadow:var(--glass-hi),0 20px 50px -24px var(--glow,rgba(201,162,74,.35))}
+.hero::after,.lh-card::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.04) 50%,transparent 60%);pointer-events:none}
+.lh-card:has(.lh-num.red){--glow:rgba(224,85,112,.26)}.lh-card:has(.lh-num.green){--glow:rgba(61,184,112,.24)}.lh-card:has(.lh-num.amber){--glow:rgba(212,130,58,.26)}
+/* panels, rows, tiles: dark glass */
+.tasks,.kpi,.row,.panel,.card,.allclear,.empty,.me-row,.hist-row,.owed-list{background:var(--glass) !important;border:1px solid var(--glass-b) !important;box-shadow:var(--glass-hi)}
+.tasks .task,.tasks .prow{background:transparent !important;border:0 !important;box-shadow:none}
+.kpi{position:relative;overflow:hidden;border-radius:18px}
+.kpi::before{content:'';position:absolute;right:-30px;top:-30px;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle,rgba(201,162,74,.18),transparent 70%);pointer-events:none}
+.row{border-radius:18px}
+.list{gap:8px}
+/* buttons */
+.btn-gold,.fab,.rail-add{background:linear-gradient(180deg,#e0bc5e,#c29a3e) !important;border-color:transparent !important;color:#1a1408 !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 26px -12px rgba(201,162,74,.75)}
+.fab{border:4px solid #080807 !important}
+.btn:not(.btn-gold):not(.btn-danger){background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);box-shadow:var(--glass-hi)}
+.cv-ic,.qa-c,.ub-ic,.dv-rc,.locpick button,.gear{background:rgba(255,255,255,.06) !important;border:1px solid rgba(255,255,255,.08);box-shadow:var(--glass-hi)}
+/* segmented controls + tabs */
+.seg{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.seg button.on{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.cv-seg button{background:rgba(255,255,255,.06);box-shadow:var(--glass-hi)}
+.cv-seg button.on{background:linear-gradient(180deg,#f4f1ea,#d9d4c8)}
+.chip{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.09)}
+.chip.on{background:var(--gold-lt);border-color:rgba(201,162,74,.5);box-shadow:0 0 18px -6px rgba(201,162,74,.6)}
+.toptab.on{text-shadow:0 0 18px rgba(201,162,74,.35)}
+/* pills glow a little */
+.pill{box-shadow:0 0 14px -6px currentColor}
+/* bars and sheets */
+.tabbar{background:rgba(10,10,9,.72) !important;backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);border-top:1px solid rgba(255,255,255,.07)}
+.top{background:rgba(8,8,7,.7) !important;backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4)}
+.sheet{background:linear-gradient(180deg,#171612,#0c0b09) !important;border-top:1px solid rgba(255,255,255,.1) !important;box-shadow:0 -20px 60px -20px rgba(0,0,0,.8)}
+.tab.on svg{filter:drop-shadow(0 0 6px rgba(201,162,74,.55))}
+/* inputs */
+input,select,textarea{background:rgba(255,255,255,.04) !important;border:1px solid rgba(255,255,255,.09) !important}
+input:focus,select:focus,textarea:focus{border-color:rgba(201,162,74,.6) !important;box-shadow:0 0 0 4px rgba(201,162,74,.12)}
+/* big numbers get a faint glow */
+.lh-num,.dv-amt,.owed-num,.kpi .v,.sq-t b{text-shadow:0 0 30px rgba(255,255,255,.08)}
 </style>
 </head>
 <body>
