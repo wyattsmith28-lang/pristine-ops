@@ -983,6 +983,26 @@ body.shC .sheet .locpick button,body.shC .sheet .loc-opt{background:#e7e3db !imp
 .cp-board{grid-template-columns:repeat(3,1fr)}
 .cp-r .cvr-m small.cp-d{color:var(--text3);margin-top:2px}
 .cp-r .cvr-e{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+
+/* manager checklist */
+.mc-wrap{display:grid;gap:12px;margin-bottom:6px}
+.mc-card{border-radius:24px;padding:16px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.mc-red{border-color:rgba(224,85,112,.35);box-shadow:0 14px 40px -20px rgba(224,85,112,.6),inset 0 1px 0 rgba(255,255,255,.06)}
+.mc-green{border-color:rgba(61,184,112,.35)}
+.mc-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.mc-h b{display:block;font-size:18px;font-weight:700}.mc-h small{display:block;font-size:13px;color:var(--text3);margin-top:2px}.mc-h em{font-style:normal;font-weight:700}
+.mc-ring{--c:var(--gold2);flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(255,255,255,.08) 0)}
+.mc-green .mc-ring{--c:var(--green)}.mc-red .mc-ring{--c:var(--red)}
+.mc-ring i{font-style:normal;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#15140f;font-size:13px;font-weight:700}
+.mc-i{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid rgba(255,255,255,.06)}
+.mc-i b{display:block;font-size:15px;font-weight:600}.mc-i small{display:block;font-size:12.5px;color:var(--text3);margin-top:1px}
+.mc-c{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.18);display:grid;place-items:center;font-size:13px;font-weight:800}
+.mc-i.ok .mc-c{background:var(--green);border-color:var(--green);color:#0b1a10}
+.mc-i.ok b{color:var(--text2)}
+.mc-i.late .mc-c{background:var(--red);border-color:var(--red);color:#fff}
+.mc-i.late small{color:var(--red)}
+.mc-i.na{opacity:.45}
+.ti-ic.tone-green{background:var(--green-lt);color:var(--green);font-size:20px;font-weight:700}
 </style>
 </head>
 <body class="shC">
@@ -1966,7 +1986,7 @@ async function renderToday(){
 
   const [ciL, labD, cars, docs, cps, auds] = await Promise.all([
     loadCheckinList().catch(() => null),
-    m ? sb.from('labor_days').select('id,location,work_date,expected_revenue,actual_revenue,closed').in('location', locs).gte('work_date', addDays(today, -30)).lt('work_date', addDays(today, 1)) : {data: []},
+    m ? sb.from('labor_days').select('*').in('location', locs).gte('work_date', addDays(today, -30)).lt('work_date', addDays(today, 1)) : {data: []},
     m ? sb.from('vehicles').select('id,status,quote_amount,location').in('location', locs).in('status', ['done','picked_up','needs_quote']) : {data: []},
     m ? sb.from('documents').select('id,kind,number,status,total,doc_date,customer_name,accounts(name)').in('location', locs).in('status', ['approved','sent']).limit(300) : {data: []},
     m ? sb.from('complaints').select('id', {count:'exact', head:true}).in('location', locs).neq('status', 'resolved') : {count: 0},
@@ -2047,6 +2067,11 @@ async function renderToday(){
       add('buy', 'violet', `Audit: ${nb} to order${nf ? `, ${nf} to fix` : ''}`, fresh.map(x => LOC_NAME[x.a.location]).join(' · ') + ' · tap for the list', 'openAuditNeeds()');
     }
   }
+  if(m && hr >= 15){   // afternoon nudge: log any cash before you leave
+    const {data: cashT} = await sb.from('cash_entries').select('location').in('location', locs).eq('entry_date', today);
+    const need = locs.filter(l => !(cashT || []).some(c => c.location === l) && !days.find(d => d.location === l)?.no_cash);
+    if(need.length) add('cash', 'green', 'Any cash today? Log it', `${need.length === 2 ? 'Both shops' : LOC_NAME[need[0]]} · tap if nothing came in`, `openCashNudge('${need.join(',')}')`);
+  }
   if(m && cps.count) add('alert', 'red', `${cps.count} open ${plural(cps.count, 'complaint')}`, 'Follow up and resolve', `S.shopView='complaints';S.ciOpen=null;S.formOpen=null;go('shop')`);
 
   const TI = {labor: ICONS.labor, shop: ICONS.shop, cars: ICONS.cars, checks: ICONS.checks,
@@ -2054,7 +2079,7 @@ async function renderToday(){
     send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg>',
     alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.2v.1"/></svg>'};
   TI.audit = ICONS.shop;
-  const TG = {buy:['bill','violet'], audit:['check','violet'], labor:['clock','gold'], shop:['cam','gold'], cars:['car','orange'], checks:['bill','green'], ok:['check','blue'], send:['send','green'], alert:['alert','red']};
+  const TG = {cash:['cin','teal'], buy:['bill','violet'], audit:['check','violet'], labor:['clock','gold'], shop:['cam','gold'], cars:['car','orange'], checks:['bill','green'], ok:['check','blue'], send:['send','green'], alert:['alert','red']};
   const task = t => `<button class="task" onclick="${t.onclick}">${glyph(...(TG[t.icon] || ['check', 'blue']))}<span class="task-t"><b>${t.title}</b>${t.sub ? `<small>${t.sub}</small>` : ''}</span><span class="task-go">›</span></button>`;
 
   S.laborToday = pct; S.laborRevToday = rev; S.laborHasSheet = days.length > 0;
@@ -2073,7 +2098,9 @@ async function renderToday(){
       const t = new Date(a.starts_at).toLocaleTimeString('en-US', {timeZone: TZ[a.location], hour:'numeric', minute:'2-digit'});
       return `<button class="task appt ${a.marked ? 'is-marked' : ''}" onclick="openAppt('${a.id}')"><span class="appt-time">${esc(t)}</span><span class="task-t"><b>${esc(a.customer_name || 'Customer')}</b><small>${[i.ymm, i.svc].filter(Boolean).map(esc).join(' · ') || '&nbsp;'}</small></span><span class="pill pill-${st.tone}">${st.label}</span></button>`;
     }).join('')}</div>` : '';
-  $('#view').innerHTML = head + ring +
+  const mc = m ? await mgrChecklistHtml(locs, days, auds?.data || []) : '';
+  if(S.tab !== 'today') return;
+  $('#view').innerHTML = head + ring + mc +
     `<h2 class="sec-h">Needs you${T.length ? `<span class="sec-n">${T.length}</span>` : ''}</h2>` +
     (T.length ? `<div class="tasks">${T.map(task).join('')}</div>`
       : `<div class="allclear"><span class="allclear-ic">${TI.ok}</span><b>All caught up</b><small>Nothing needs you right now.</small></div>`) +
@@ -3204,6 +3231,72 @@ async function fPhotoDel(id){
   await q(sb.from(S.form.cfg.photoTable).delete().eq('id', id), 'Photo removed');
   S.form.photos = S.form.photos.filter(x => x.id !== id); drawForm();
 }
+
+function openCashNudge(list){
+  const locs = list.split(',');
+  sheet(`<h2>Any cash today?</h2><p class="sub">Log any cash that came in or went out at ${esc(locs.map(l => LOC_NAME[l]).join(' and '))} before you leave.</p>
+    <div class="me-list" style="margin-top:12px">
+      <button class="me-row" onclick="closeSheet();fabGo('cash',()=>openCashForm('in'))"><span class="ti-ic tone-green">↓</span><span><b>Log cash in</b><small>A customer or dealer paid cash</small></span></button>
+      <button class="me-row" onclick="closeSheet();fabGo('cash',()=>openCashForm('out'))"><span class="ti-ic tone-red">↑</span><span><b>Log cash out</b><small>Paid for something with shop cash</small></span></button>
+      <button class="me-row" onclick="cashNone('${list}')"><span class="ti-ic">✓</span><span><b>No cash today</b><small>Hide this until tomorrow</small></span></button>
+    </div>`);
+}
+async function cashNone(list){
+  for(const l of list.split(',')){
+    const d = todayIn(l);
+    const {data: day} = await sb.from('labor_days').select('id').eq('location', l).eq('work_date', d).maybeSingle();
+    if(day) await q(sb.from('labor_days').update({no_cash: true}).eq('id', day.id));
+    else await q(sb.from('labor_days').insert({work_date: d, location: l, no_cash: true}));
+  }
+  toast('Marked: no cash today'); closeSheet(); renderToday();
+}
+
+// ── manager's daily checklist: built from what the app already knows, so owners can see it got done ──
+async function mgrChecklistHtml(locs, days, audits){
+  const [{data: hours}, {data: cash}] = await Promise.all([
+    sb.from('shop_settings').select('location,timezone,open_time,close_time,open_days').in('location', locs),
+    sb.from('cash_entries').select('location,created_at').in('location', locs).in('entry_date', locs.map(l => todayIn(l))).order('created_at'),
+  ]);
+  const hm = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
+  const cards = locs.map(l => {
+    const sh = (hours || []).find(h => h.location === l); if(!sh) return '';
+    const today = todayIn(l), dow = new Date(today + 'T12:00:00').getDay();
+    if(!(sh.open_days || []).includes(dow)) return '';
+    const p = new Intl.DateTimeFormat('en-US', {timeZone: TZ[l], hour:'numeric', minute:'numeric', hour12:false}).formatToParts(new Date());
+    const now = (+p.find(x => x.type === 'hour').value % 24) * 60 + +p.find(x => x.type === 'minute').value;
+    const open = hm(sh.open_time), close = hm(sh.close_time);
+    const day = days.find(d => d.location === l);
+    const at = iso => iso ? new Date(iso).toLocaleTimeString('en-US', {timeZone: TZ[l], hour:'numeric', minute:'2-digit'}) : '';
+    const appts = (S.appts || []).filter(a => a.location === l);
+    const pastAppts = appts.filter(a => Date.now() - new Date(a.starts_at) > 30 * 60000);
+    const handled = appts.filter(a => apptCheckin(a) || a.marked), lateUnhandled = pastAppts.filter(a => !apptCheckin(a) && !a.marked);
+    const cis = (S.ciList || []).filter(c => c.location === l && new Intl.DateTimeFormat('en-CA', {timeZone: TZ[l]}).format(new Date(c.created_at)) === today);
+    const photosOk = cis.filter(c => (c.before_count || 0) >= 8), approved = cis.filter(c => c.approved_at);
+    const wk = weekStart(today), audit = audits.find(a => a.location === l && a.audit_date >= wk);
+    // state: done / late (should be done by now) / wait (not due yet)
+    const items = [
+      {t:'Start the labor sheet', done: !!day, sub: day ? at(day.created_at) : now > open + 30 ? 'not started' : `by ${fmtClock(open + 30)}`, late: !day && now > open + 30},
+      {t:'Handle every appointment', done: appts.length > 0 && handled.length === appts.length, sub: appts.length ? `${handled.length} of ${appts.length} checked in or marked` : 'none booked today', late: lateUnhandled.length > 0, na: !appts.length},
+      {t:'Before photos on every car', done: cis.length > 0 && photosOk.length === cis.length, sub: cis.length ? `${photosOk.length} of ${cis.length} check-ins` : 'no check-ins yet', late: cis.some(c => (c.before_count || 0) < 8 && Date.now() - new Date(c.created_at) > 45 * 60000), na: !cis.length},
+      {t:'Finish and approve check-ins', done: cis.length > 0 && approved.length === cis.length, sub: cis.length ? `${approved.length} of ${cis.length} approved` : '—', late: now > close && approved.length < cis.length, na: !cis.length},
+      (() => { const ce = (cash || []).filter(c => c.location === l);
+        return {t:'Log cash (or mark no cash)', done: ce.length > 0 || !!day?.no_cash,
+          sub: ce.length ? `${ce.length} ${ce.length === 1 ? 'entry' : 'entries'} · first at ${at(ce[0].created_at)}` : day?.no_cash ? 'marked no cash today' : now >= close - 120 ? 'not done yet' : `before ${fmtClock(close)}`,
+          late: !ce.length && !day?.no_cash && now >= close + 30}; })(),
+      {t:'Close out the labor sheet', done: !!day?.closed, sub: day?.closed ? 'closed' : now >= close ? 'not closed yet' : `at ${fmtClock(close)}`, late: !day?.closed && now >= close + 30},
+    ];
+    if(dow >= 4 || dow === 0) items.push({t:'Weekly audit', done: !!audit, sub: audit ? (audit.approved_at ? 'signed off' : 'started') : dow === 4 ? 'due today' : 'overdue', late: !audit && dow !== 4});
+    const real = items.filter(i => !i.na), nDone = real.filter(i => i.done).length, nLate = real.filter(i => i.late && !i.done).length;
+    const mgr = Object.values(S.team || {}).find(p => p.role === 'manager' && p.location === l);
+    const name = isOwner() ? ((mgr?.full_name || '').split(' ')[0] || 'Manager') + '’s day' : 'Your checklist';
+    const tone = nLate ? 'red' : nDone === real.length ? 'green' : 'gold';
+    return `<div class="mc-card mc-${tone}"><div class="mc-h"><span><b>${esc(name)}</b><small>${esc(LOC_NAME[l])} · ${nDone} of ${real.length} done${nLate ? ` · <em class="t-red">${nLate} behind</em>` : ''}</small></span>
+        <span class="mc-ring" style="--p:${real.length ? Math.round(nDone / real.length * 100) : 0}"><i>${nDone}/${real.length}</i></span></div>
+      <div class="mc-list">${items.map(i => `<div class="mc-i ${i.na ? 'na' : i.done ? 'ok' : i.late ? 'late' : ''}"><span class="mc-c">${i.done ? '✓' : i.late ? '!' : ''}</span><span><b>${esc(i.t)}</b><small>${esc(i.sub)}</small></span></div>`).join('')}</div></div>`;
+  }).join('');
+  return cards ? `<h2 class="sec-h">${isOwner() ? 'Manager checklist' : 'Your checklist'}</h2><div class="mc-wrap">${cards}</div>` : '';
+}
+const fmtClock = mins => { const h = Math.floor(mins / 60) % 24, m = mins % 60; return `${h % 12 || 12}${m ? ':' + String(m).padStart(2, '0') : ''} ${h < 12 ? 'AM' : 'PM'}`; };
 
 // ── what the audit says we need (owners) ──
 function auditNeeds(a){
