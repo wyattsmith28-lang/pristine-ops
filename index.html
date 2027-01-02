@@ -879,6 +879,17 @@ body.shC .sheet .locpick button,body.shC .sheet .loc-opt{background:#e7e3db !imp
 .fx-board+.fx-dealers{margin-top:12px}
 .qk-row+.fx-board{margin-top:12px}
 .fx-search+.fx-board{margin-top:0}
+
+.an-shop{margin-top:16px;padding:14px;border-radius:18px;background:var(--bg2);border:1px solid var(--line)}
+.an-h b{display:block;font-size:17px}.an-h small{display:block;font-size:13px;color:var(--text3);margin-top:2px}
+.an-k{margin:14px 0 6px;font-size:12px;font-weight:700;color:var(--text3)}
+.an-list{border-top:1px solid var(--line)}
+.an-r{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.an-r b{display:block;font-size:15px;font-weight:600}.an-r small{display:block;font-size:13px;color:var(--text3);margin-top:2px}
+.an-e{flex:none;text-align:right;font-size:14px;color:var(--text2);font-variant-numeric:tabular-nums}
+.an-u{font-style:normal;font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--amber-lt);color:var(--amber)}
+.an-u.u-high,.an-u.u-critical{background:var(--red-lt);color:var(--red)}.an-u.u-low{background:var(--green-lt);color:var(--green)}
+.an-o{font-size:14px;color:var(--text2);margin:0}
 </style>
 </head>
 <body class="shC">
@@ -1821,12 +1832,13 @@ async function renderToday(){
   const head = `<div class="today-head"><div><p class="today-sub">${dayName} · ${S.loc === 'both' ? 'Both shops' : LOC_NAME[S.loc]}</p><h1 class="today-hi">${hi}${first ? ', ' + esc(first) : ''}</h1></div></div>`;
   $('#view').innerHTML = head + '<div class="loading">Getting your day ready…</div>';
 
-  const [ciL, labD, cars, docs, cps] = await Promise.all([
+  const [ciL, labD, cars, docs, cps, auds] = await Promise.all([
     loadCheckinList().catch(() => null),
     m ? sb.from('labor_days').select('id,location,work_date,expected_revenue,actual_revenue,closed').in('location', locs).gte('work_date', addDays(today, -30)).lt('work_date', addDays(today, 1)) : {data: []},
     m ? sb.from('vehicles').select('id,status,quote_amount,location').in('location', locs).in('status', ['done','picked_up','needs_quote']) : {data: []},
     m ? sb.from('documents').select('id,kind,number,status,total,doc_date,customer_name,accounts(name)').in('location', locs).in('status', ['approved','sent']).limit(300) : {data: []},
     m ? sb.from('complaints').select('id', {count:'exact', head:true}).in('location', locs).neq('status', 'resolved') : {count: 0},
+    sb.from('audits').select('id,location,audit_date,employee,items,item_notes,requests,equipment_concerns,approved_at').in('location', locs).gte('audit_date', addDays(today, -6)),
   ]);
   if(S.tab !== 'today') return;
   const allDays = labD.data || [], days = allDays.filter(d => d.work_date === today);
@@ -1881,13 +1893,29 @@ async function renderToday(){
   if(m && ready.length) add('checks', 'green', `Bill ${ready.length} finished ${plural(ready.length, 'car')}`, fmtMoney(ready.reduce((a, c) => a + (Number(c.quote_amount) || 0), 0)) + ' ready to invoice', `S.carFilter='to_invoice';S.carSearch='';go('cars')`);
   const needQ = cl.filter(c => c.status === 'needs_quote');
   if(m && needQ.length) add('cars', 'amber', `Quote ${needQ.length} ${plural(needQ.length, 'car')}`, 'Waiting on a price', `S.carFilter='needs_quote';S.carSearch='';go('cars')`);
+  // weekly audit: due Thursday; shows on Thursday, and stays (red) until it's done that week
+  const dow = new Date(today + 'T12:00:00').getDay();   // 0 Sun … 4 Thu
+  const noAudit = locs.filter(l => !(auds?.data || []).some(a => a.location === l && a.audit_date >= weekStart(today)));
+  if(noAudit.length && (dow >= 4 || dow === 0)) add('audit', dow === 4 ? 'amber' : 'red', dow === 4 ? 'Weekly audit is due today' : 'Weekly audit is overdue',
+    `${noAudit.length === 2 ? 'Both shops' : LOC_NAME[noAudit[0]]} · chemicals, supplies, equipment`, `S.shopView='audits';S.ciOpen=null;S.formOpen=null;go('shop')`);
+  // owners: the audit's shopping list, so nobody has to read the whole report
+  if(isOwner()){
+    S.auditNeeds = (auds?.data || []).map(auditNeeds).filter(x => x.buy.length || x.fix.length || x.other);
+    let seen = {}; try{ seen = JSON.parse(localStorage.getItem('ops-audit-seen') || '{}'); }catch(e){}
+    const fresh = S.auditNeeds.filter(x => !seen[x.a.id]);
+    if(fresh.length){
+      const nb = fresh.reduce((n, x) => n + x.buy.length, 0), nf = fresh.reduce((n, x) => n + x.fix.length, 0);
+      add('buy', 'violet', `Audit: ${nb} to order${nf ? `, ${nf} to fix` : ''}`, fresh.map(x => LOC_NAME[x.a.location]).join(' · ') + ' · tap for the list', 'openAuditNeeds()');
+    }
+  }
   if(m && cps.count) add('alert', 'red', `${cps.count} open ${plural(cps.count, 'complaint')}`, 'Follow up and resolve', `S.shopView='complaints';S.ciOpen=null;S.formOpen=null;go('shop')`);
 
   const TI = {labor: ICONS.labor, shop: ICONS.shop, cars: ICONS.cars, checks: ICONS.checks,
     ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 12.2l2.4 2.4 4.8-5"/></svg>',
     send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10 14"/><path d="M21 3l-7 18-4-7-7-4z"/></svg>',
     alert:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.2v.1"/></svg>'};
-  const TG = {labor:['clock','gold'], shop:['cam','gold'], cars:['car','orange'], checks:['bill','green'], ok:['check','blue'], send:['send','green'], alert:['alert','red']};
+  TI.audit = ICONS.shop;
+  const TG = {buy:['bill','violet'], audit:['check','violet'], labor:['clock','gold'], shop:['cam','gold'], cars:['car','orange'], checks:['bill','green'], ok:['check','blue'], send:['send','green'], alert:['alert','red']};
   const task = t => `<button class="task" onclick="${t.onclick}">${glyph(...(TG[t.icon] || ['check', 'blue']))}<span class="task-t"><b>${t.title}</b>${t.sub ? `<small>${t.sub}</small>` : ''}</span><span class="task-go">›</span></button>`;
 
   S.laborToday = pct; S.laborRevToday = rev; S.laborHasSheet = days.length > 0;
@@ -3026,6 +3054,39 @@ async function fPhotoDel(id){
   await sb.storage.from(BUCKET).remove([p.path]);
   await q(sb.from(S.form.cfg.photoTable).delete().eq('id', id), 'Photo removed');
   S.form.photos = S.form.photos.filter(x => x.id !== id); drawForm();
+}
+
+// ── what the audit says we need (owners) ──
+function auditNeeds(a){
+  const it = a.items || {}, notes = a.item_notes || {}, reqs = (a.requests || []).filter(r => r.product);
+  const have = new Set(reqs.map(r => r.product.toLowerCase()));
+  const buy = reqs.map(r => ({n: r.product, qty: r.qty, cost: r.cost, urg: r.urgency, why: r.reason}))
+    .concat([...CHEMS, ...SUPPLIES].filter(n => it[n] === 'order' && !have.has(n.toLowerCase())).map(n => ({n, why: 'Running low'})));
+  const fix = EQUIP.filter(n => EQ_ISSUE.includes(it[n]) && !have.has(n.toLowerCase())).map(n => ({n, st: EQ_OPTS.find(o => o[0] === it[n])?.[1] || it[n], note: notes[n]}));
+  return {a, buy, fix, other: a.equipment_concerns || ''};
+}
+function auditNeedsText(){
+  return (S.auditNeeds || []).map(x => [`${LOC_NAME[x.a.location]} audit (${fmtDate(x.a.audit_date)})`,
+    ...(x.buy.length ? ['To order:', ...x.buy.map(b => `- ${b.n}${b.qty ? ' x' + b.qty : ''}${b.urg ? ' (' + b.urg + ')' : ''}`)] : []),
+    ...(x.fix.length ? ['To fix:', ...x.fix.map(f => `- ${f.n}: ${f.st}${f.note ? ' (' + f.note + ')' : ''}`)] : []),
+    ...(x.other ? ['Other: ' + x.other] : [])].join('\n')).join('\n\n');
+}
+function openAuditNeeds(){
+  const L = S.auditNeeds || [];
+  sheet(`<h2>What we need</h2><p class="sub">Pulled from this week’s audit${L.length > 1 ? 's' : ''}. Only you and the other owner see this.</p>
+    ${L.map(x => `<div class="an-shop"><div class="an-h"><b>${esc(LOC_NAME[x.a.location])}</b><small>${esc(fmtDay(x.a.audit_date))}${x.a.employee ? ' · ' + esc(x.a.employee) : ''}${x.a.approved_at ? '' : ' · not signed off yet'}</small></div>
+      ${x.buy.length ? `<div class="an-k">To order · ${x.buy.length}</div><div class="an-list">${x.buy.map(b => `<div class="an-r"><span><b>${esc(b.n)}</b>${b.why && b.why !== 'Running low' ? `<small>${esc(b.why)}</small>` : ''}</span><span class="an-e">${b.qty ? 'x' + esc(String(b.qty)) : ''}${b.cost ? ' · ' + fmtMoney(b.cost) : ''}${b.urg ? ` <i class="an-u u-${esc(String(b.urg).toLowerCase())}">${esc(b.urg)}</i>` : ''}</span></div>`).join('')}</div>` : ''}
+      ${x.fix.length ? `<div class="an-k">To fix · ${x.fix.length}</div><div class="an-list">${x.fix.map(f => `<div class="an-r"><span><b>${esc(f.n)}</b>${f.note ? `<small>${esc(f.note)}</small>` : ''}</span><span class="an-e"><i class="an-u ${/broken|missing/i.test(f.st) ? 'u-high' : 'u-medium'}">${esc(f.st)}</i></span></div>`).join('')}</div>` : ''}
+      ${x.other ? `<div class="an-k">Other</div><p class="an-o">${esc(x.other)}</p>` : ''}
+      <button class="btn btn-sm" style="margin-top:10px" onclick="closeSheet();S.shopView='audits';S.ciOpen=null;openForm('audit','${x.a.id}');go('shop')">Open full audit</button></div>`).join('')}
+    <div class="sheet-foot"><button class="btn" onclick="navigator.clipboard?.writeText(auditNeedsText()).then(()=>toast('List copied'))">Copy list</button>
+      <button class="btn btn-gold" onclick="auditNeedsDone()">Got it</button></div>`);
+}
+function auditNeedsDone(){
+  let seen = {}; try{ seen = JSON.parse(localStorage.getItem('ops-audit-seen') || '{}'); }catch(e){}
+  (S.auditNeeds || []).forEach(x => seen[x.a.id] = 1);
+  try{ localStorage.setItem('ops-audit-seen', JSON.stringify(seen)); }catch(e){}
+  closeSheet(); if(S.tab === 'today') renderToday();
 }
 
 // ── weekly audits ──
