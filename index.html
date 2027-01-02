@@ -624,6 +624,52 @@ input,select,textarea{background:rgba(255,255,255,.04) !important;border:1px sol
 input:focus,select:focus,textarea:focus{border-color:rgba(201,162,74,.6) !important;box-shadow:0 0 0 4px rgba(201,162,74,.12)}
 /* big numbers get a faint glow */
 .lh-num,.dv-amt,.owed-num,.kpi .v,.sq-t b{text-shadow:0 0 30px rgba(255,255,255,.08)}
+
+/* cars: find fast */
+.fx-search{display:flex;align-items:center;gap:10px;height:50px;padding:0 14px;margin:4px 0 14px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.09)}
+.fx-search:focus-within{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(212,175,55,.18)}
+.fx-search svg{width:20px;height:20px;color:var(--text3);flex:none}
+.fx-search input{flex:1;min-width:0;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;font-size:17px;color:var(--text);height:100%}
+.fx-search input::-webkit-search-cancel-button{display:none}
+.fx-x{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.12);color:var(--text2);font-size:17px;line-height:1;display:none}
+.fx-search:has(input:not(:placeholder-shown)) .fx-x{display:block}
+.fx-board{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fx-st{position:relative;text-align:left;padding:14px 14px 13px 16px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.08);overflow:hidden}
+.fx-st::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.fx-st span{display:block;font-size:14px;color:var(--text2);font-weight:500}
+.fx-st b{display:block;font-size:30px;font-weight:700;color:var(--text);margin-top:4px;letter-spacing:-.02em;line-height:1.05}
+.fx-st small{display:block;font-size:13px;color:var(--text3);margin-top:2px}
+.fx-st.on{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 26%,transparent),color-mix(in srgb,var(--c) 10%,transparent));border-color:color-mix(in srgb,var(--c) 60%,transparent)}
+.fx-st.on small{color:var(--text2)}
+.fx-gold{--c:var(--gold2)}.fx-blue{--c:var(--blue)}.fx-green{--c:var(--green)}.fx-amber{--c:var(--amber)}
+.fx-dealers{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:14px -2px 4px;padding:0 2px}
+.fx-dealers::-webkit-scrollbar{display:none}
+.fx-dealers button{flex:none;height:36px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:500;color:var(--text2);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+.fx-dealers button span{color:var(--text3);margin-left:3px}
+.fx-dealers button.on{background:var(--text);color:#111;border-color:var(--text)}.fx-dealers button.on span{color:#555}
+
+/* cars: silicon valley */
+.fx-search{height:52px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.04));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 30px -12px rgba(0,0,0,.8)}
+.fx-st{padding:15px 16px 14px;border-radius:22px;background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--c) 14%,transparent),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);transition:transform .15s,border-color .2s,box-shadow .2s}
+.fx-st:active{transform:scale(.97)}
+.fx-st::before{display:none}
+.fx-st span{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text2)}
+.fx-st span i{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.fx-st b{font-size:34px;font-weight:700;margin-top:8px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.fx-st small{font-size:13px;margin-top:3px;font-variant-numeric:tabular-nums}
+.fx-st.on{background:radial-gradient(130% 100% at 100% 0%,color-mix(in srgb,var(--c) 38%,transparent),transparent 65%),linear-gradient(180deg,color-mix(in srgb,var(--c) 14%,rgba(255,255,255,.04)),rgba(255,255,255,.02));border-color:color-mix(in srgb,var(--c) 70%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 30%,transparent),0 14px 40px -14px color-mix(in srgb,var(--c) 70%,transparent),inset 0 1px 0 rgba(255,255,255,.12)}
+.fx-dealers button{height:34px;font-size:13.5px;background:rgba(255,255,255,.05)}
+.fx-dealers button.on{background:linear-gradient(180deg,#fff,#e9e6df);box-shadow:0 6px 18px -8px rgba(255,255,255,.5)}
+.sv-list{--c:var(--text3);margin-top:16px;border-radius:24px;padding:4px 16px 6px;background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 20px 50px -24px rgba(0,0,0,.9);position:relative;overflow:hidden}
+.sv-list::before{content:"";position:absolute;inset:0 0 auto 0;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--c) 80%,transparent),transparent)}
+.sv-lh{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0 6px}
+.sv-lh span{font-size:18px;font-weight:700;letter-spacing:-.01em;color:var(--text)}
+.sv-lh b{font-size:15px;font-weight:600;color:var(--text2)}
+.sv-rows .cvr{padding:13px 0;border-top:1px solid rgba(255,255,255,.06)}
+.sv-rows .ub-ic{width:42px;height:42px;font-size:15px;background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--c) 40%,#2a2a2a),#1a1a1a 70%)!important;border:1px solid color-mix(in srgb,var(--c) 45%,transparent)!important}
+.sv-rows .cvr-m b,.sv-rows .cvr-e b{font-size:16px}
+.sv-rows .cvr-m small,.sv-rows .cvr-e small{font-size:13px}
+.sv-rows .cvr-e b{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -1033,39 +1079,42 @@ async function loadCars(){
 async function renderCars(){
   $('#view').innerHTML = `
     <div class="cv-head"><h1 class="cv-title">Cars</h1>
-      <button class="cv-ic" onclick="document.querySelector('.cv-search').classList.toggle('open');document.getElementById('car-search').focus()" aria-label="Search cars"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg></button>
       <button class="cv-ic" onclick="openAddCar()" aria-label="Add car"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></div>
-    <div class="cv-search ${S.carSearch ? 'open' : ''}"><input id="car-search" type="search" placeholder="Search car, VIN, stock #, dealer" value="${esc(S.carSearch)}" oninput="S.carSearch=this.value;drawCarList()"></div>
-    <section class="cv-stats" id="cars-hero"><div class="loading">Loading cars…</div></section>
-    <div class="cv-seg" id="car-chips"></div>
+    <label class="fx-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+      <input id="car-search" type="search" placeholder="Find a car: model, VIN, stock #" value="${esc(S.carSearch)}" oninput="S.carSearch=this.value;drawCars()">
+      <button class="fx-x" onclick="event.preventDefault();S.carSearch='';$('#car-search').value='';drawCars()" aria-label="Clear">×</button></label>
+    <section id="cars-hero"><div class="loading">Loading cars…</div></section>
+    <div class="fx-dealers" id="car-chips"></div>
     <div id="car-list"></div>`;
   await Promise.all([loadAccounts(), loadCars()]);
   drawCars();
 }
 
+const FX_STAT = [
+  ['in_shop','In shop',['in_shop'],'gold'],
+  ['quoted','Quoted',['quoted','needs_quote'],'blue'],
+  ['to_invoice','Ready to bill',['done','picked_up'],'green'],
+  ['unpaid','Waiting on pay',['invoiced'],'amber'],
+];
 function drawCars(){
   if(!$('#cars-hero')) return;
-  const unpaid = S.cars.filter(c => c.status === 'invoiced');
-  const toInv = S.cars.filter(c => c.status === 'done' || c.status === 'picked_up');
-  const by = {};
-  unpaid.forEach(c => { const n = c.accounts?.name || 'Unknown'; by[n] ||= {t:0, n:0}; by[n].t += Number(c.quote_amount)||0; by[n].n++; });
-  S.owedRows = Object.entries(by).sort((a,b) => b[1].t - a[1].t);
-  const ready = sumAmt(toInv);
-  const working = S.cars.filter(c => c.status === 'in_shop'), quoted = S.cars.filter(c => c.status === 'quoted' || c.status === 'needs_quote');
-  $('#cars-hero').innerHTML = carsHeroHtml();
-  S.carsHeroExtra = `
-    ${S.owedRows.length && S.carFilter === 'unpaid' ? `<div class="owed-list">${S.owedRows.map(([n,v],i) =>
-      `<button class="owed-row" onclick="filterDealer(${i})"><span class="nm">${esc(n)}</span><span class="ct">${v.n} ${plural(v.n,'car')}</span><span class="num">${fmtMoney(v.t)}</span></button>`).join('')}</div>` : ''}`;
-  $('#cars-hero').insertAdjacentHTML('beforeend', S.carsHeroExtra);
-  const cnt = t => S.cars.filter(c => t.includes(c.status)).length;
-  $('#car-chips').innerHTML = [['open','All open', null],['in_shop','In shop',['in_shop']],['quoted','Quoted',['quoted','needs_quote']],['paid','Paid',['paid']]].map(([id, l, t]) =>
-    `<button class="${S.carFilter===id ? 'on' : ''}" onclick="setCarFilter('${id}')">${l}${t ? ` <span>${cnt(t)}</span>` : ''}</button>`).join('');
+  S.carDealer ||= '';
+  if(!S.carSearch.trim() && !['in_shop','quoted','to_invoice','unpaid','paid'].includes(S.carFilter)){
+    const m = {needs_quote:'quoted'}[S.carFilter];
+    S.carFilter = m || (FX_STAT.find(([, , sts]) => S.cars.some(c => sts.includes(c.status) && (!S.carDealer || (c.accounts?.name || 'Other') === S.carDealer)))?.[0]) || 'in_shop';
+  }
+  const base = S.cars.filter(c => !S.carDealer || (c.accounts?.name || 'Other') === S.carDealer);
+  $('#cars-hero').innerHTML = `<div class="fx-board">${FX_STAT.map(([id, l, sts, col]) => {
+    const g = base.filter(c => sts.includes(c.status));
+    return `<button class="fx-st fx-${col} ${S.carFilter === id ? 'on' : ''}" onclick="setCarFilter('${id}')"><span><i></i>${l}</span><b class="num">${g.length}</b><small class="num">${fmtMoney(sumAmt(g))}</small></button>`;
+  }).join('')}</div>`;
+  const open = S.cars.filter(c => !['paid','cancelled'].includes(c.status));
+  const dl = {}; open.forEach(c => { const n = c.accounts?.name || 'Other'; dl[n] = (dl[n] || 0) + 1; });
+  const names = Object.keys(dl).sort((x, y) => dl[y] - dl[x]);
+  $('#car-chips').innerHTML = names.length > 1 ? [['', 'All dealers', open.length], ...names.map(n => [n, n, dl[n]])].map(([v, l, n]) =>
+    `<button class="${S.carDealer === v ? 'on' : ''}" onclick="S.carDealer=${esc(JSON.stringify(v))};drawCars()">${esc(l)} <span>${n}</span></button>`).join('') +
+    `<button class="${S.carFilter === 'paid' ? 'on' : ''}" onclick="setCarFilter('paid')">Paid</button>` : '';
   drawCarList();
-}
-function carsHeroHtml(){
-  const ready = S.cars.filter(c => c.status === 'done' || c.status === 'picked_up'), unpaid = S.cars.filter(c => c.status === 'invoiced');
-  const tile = (f, k, list) => `<button class="sq-t ${S.carFilter===f?'on':''}" onclick="setCarFilter(S.carFilter==='${f}'?'open':'${f}')"><span>${k}</span><b class="num">${fmtMoney(sumAmt(list))}</b><small>${list.length} ${plural(list.length, 'car')}</small></button>`;
-  return `<div class="sq-tiles">${tile('to_invoice', 'Ready to bill', ready)}${tile('unpaid', 'Waiting on payment', unpaid)}</div>`;
 }
 function setCarFilter(id){ S.carFilter = id; drawCars(); }
 function filterDealer(i){
@@ -1076,9 +1125,17 @@ function filterDealer(i){
 function drawCarList(){
   const f = CAR_FILTERS.find(x => x.id === S.carFilter) || CAR_FILTERS[0];
   const s = S.carSearch.trim().toLowerCase();
-  let list = S.cars.filter(f.test);
+  const fx = FX_STAT.find(x => x[0] === S.carFilter);
+  let list = s ? S.cars.slice() : fx ? S.cars.filter(c => fx[2].includes(c.status)) : S.cars.filter(f.test);
+  if(S.carDealer) list = list.filter(c => (c.accounts?.name || 'Other') === S.carDealer);
   if(s) list = list.filter(c => [c.year_make_model,c.stock_no,c.vin_last6,c.color,c.service,c.accounts?.name,c.square_invoice_no]
     .some(v => (v||'').toLowerCase().includes(s)));
+  if(s || S.carFilter !== 'open'){
+    if(!list.length){ $('#car-list').innerHTML = `<p class="cv-empty">${s ? 'No cars match that search.' : 'No cars here right now.'}</p>`; return; }
+    list.sort((x, y) => String(y.date_in || '').localeCompare(String(x.date_in || '')));
+    const head = s ? `${list.length} ${plural(list.length, 'match')}` : (FX_STAT.find(x => x[0] === S.carFilter)?.[1] || f.label);
+    $('#car-list').innerHTML = `<div class="sv-list ${fx ? 'fx-' + fx[3] : ''}"><div class="sv-lh"><span>${esc(head)}</span><b class="num">${s ? '' : fmtMoney(sumAmt(list))}</b></div><div class="sv-rows">${list.map(carRow).join('')}</div></div>`; return;
+  }
   if(!list.length){ $('#car-list').innerHTML = `<p class="cv-empty">${s ? 'No cars match that search.' : S.carFilter==='open' ? 'No open cars. Tap + when one comes in.' : 'Nothing here right now.'}</p>`; return; }
   const GROUPS = [['in_shop','In the shop'],['needs_quote','Needs a quote'],['quoted','Quoted'],['done','Ready to bill'],['picked_up','Ready to bill'],['invoiced','Waiting on payment'],['paid','Paid'],['cancelled','Cancelled']];
   const order = []; const by = {};
@@ -1096,15 +1153,22 @@ function ageLabel(c){
   return {t: d===0 ? 'In today' : `In ${d} ${plural(d,'day')}`, late:false};
 }
 
+function niceYmm(t){
+  return String(t || '').trim().replace(/\s+/g, ' ').split(' ').filter(Boolean).map(w => {
+    if(/\d/.test(w) || /^(bmw|gmc|vw|amg|suv|gt|ss|rs|trd|xle|se|le|lx|ex)$/i.test(w)) return /\d/.test(w) ? w : w.toUpperCase();
+    return w === w.toUpperCase() || w === w.toLowerCase() ? w[0].toUpperCase() + w.slice(1).toLowerCase() : w;
+  }).join(' ');
+}
+function niceSvc(t){ t = String(t || '').trim(); return t.length > 1 && t === t.toUpperCase() ? t[0] + t.slice(1).toLowerCase() : t; }
 function carRow(c){
   const st = STATUS[c.status]; const age = ageLabel(c);
   const vin = c.vin_last6 ? (c.vin_last6.length > 8 ? '…' + c.vin_last6.slice(-6) : c.vin_last6) : '';
-  const sub = [c.accounts?.name, c.service, c.stock_no && '#' + c.stock_no, vin && 'VIN ' + vin].filter(Boolean).map(esc).join(', ');
+  const sub = [c.accounts?.name, niceSvc(c.service), S.carSearch.trim() && vin && 'VIN ' + vin].filter(Boolean).map(esc).join(' · ');
   const showAge = age.late || !/today/.test(age.t);
   return `<button class="cvr" onclick="openCar('${c.id}')">
     <span class="ub-ic">${esc(((c.accounts?.name || c.year_make_model || '?').trim()[0] || '?').toUpperCase())}<i class="ub-dot d-${age.late ? 'red' : st.color}"></i></span>
-    <span class="cvr-m"><b>${esc(c.year_make_model || 'Car')}${c.color ? ` <em>${esc(c.color)}</em>` : ''}</b><small>${sub}</small></span>
-    <span class="cvr-e"><b class="num">${c.quote_amount != null ? fmtMoney(c.quote_amount) : '—'}</b><small class="${age.late ? 't-red' : ''}">${st.label}${showAge ? ' · ' + esc(age.t.replace(/^In /, '').replace(/^Invoiced /, '')) : ''}</small></span>
+    <span class="cvr-m"><b>${esc(niceYmm(c.year_make_model) || 'Car')}${c.color ? ` <em>${esc(niceSvc(c.color))}</em>` : ''}</b><small>${sub}</small></span>
+    <span class="cvr-e"><b class="num">${c.quote_amount != null ? fmtMoney(c.quote_amount) : '—'}</b><small class="${age.late ? 't-red' : ''}">${S.carSearch.trim() ? st.label + (showAge ? ' · ' : '') : ''}${showAge ? esc(age.t.replace(/^In /, '').replace(/^Invoiced /, '')) : S.carSearch.trim() ? '' : 'Today'}</small></span>
   </button>`;
 }
 
