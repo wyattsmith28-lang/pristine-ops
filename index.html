@@ -504,6 +504,18 @@ body.hc .sec-h::before,body.hc .sec-h::after{display:none}
 .dv-ev b{display:block;font-size:15px;font-weight:600}
 .dv-ev small{display:block;font-size:13px;color:var(--text3);margin-top:2px}
 .dv-ev small a{color:var(--gold2)}
+.sq-range{display:flex;gap:8px;margin:0 0 14px}
+.sq-range button{padding:9px 15px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);font-size:14px;font-weight:600;color:var(--text)}
+.sq-range button.on{background:linear-gradient(180deg,#f4f1ea,#d9d4c8);color:#000;border-color:transparent}
+.sq-chart{display:block;width:100%;height:auto;margin:14px 0 0}
+.sq-x{fill:var(--text3);font-size:11px;font-family:var(--sans)}
+.pass-bot span{flex:1}
+.sq-list .task{cursor:default;text-decoration:none;color:inherit}
+.sq-v{flex:none;font-size:16px;font-weight:600}
+.sq-bar{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.07);margin-top:8px;overflow:hidden}
+.sq-bar i{display:block;height:100%;background:linear-gradient(90deg,#b98e2e,#e6c466);border-radius:2px}
+.sq-rank{flex:none;width:28px;height:28px;border-radius:9px;background:rgba(201,162,74,.14);color:var(--gold2);display:grid;place-items:center;font-size:13px;font-weight:700}
+.sq-list .task b em{font-style:normal;font-size:12px;margin-left:6px}
 .cv-empty{color:var(--text3);padding:30px 0;font-size:15px}
 .dash-more{display:block;width:100%;margin:14px 0 4px;padding:14px;border:1px solid var(--line2);border-radius:var(--r);color:var(--text2);font-size:15px;font-weight:500;text-align:center}
 @media(min-width:700px){.kpis{grid-template-columns:repeat(3,1fr)}}
@@ -742,9 +754,10 @@ const TABS = [
   {id:'labor', label:'Labor', mgmt:true},
   {id:'checks', label:'Billing', mgmt:true},
   {id:'cash', label:'Cash', mgmt:true},
+  {id:'square', label:'Square', mgmt:true},
   {id:'settings', label:'Settings'},
 ];
-const NAV_OF = {checks:'money', cash:'money', money:'money'};   // which bottom tab lights up
+const NAV_OF = {checks:'money', cash:'money', square:'money', money:'money'};   // which bottom tab lights up
 
 // ── helpers ────────────────────────────────────────────────────
 const $ = s => document.querySelector(s);
@@ -889,7 +902,7 @@ function drawShell(){
   const fab = `<div class="tab fab-slot"><button class="fab" onclick="openFab()" aria-label="Quick add">${ICONS.plus}</button></div>`;
   $('#tabbar').innerHTML = nav.slice(0, 2).map(btn).join('') + fab + nav.slice(2).map(btn).join('');
   $('#rail').innerHTML = '<img class="wordmark logo-img" src="logo-header.png" alt="Pristine Auto Detail">' + `<button class="rail-add" onclick="openFab()">${ICONS.plus}<span>Quick add</span></button>` +
-    tabs.filter(t => !['checks','cash'].includes(t.id)).map(btn).join('');
+    tabs.filter(t => !['checks','cash','square'].includes(t.id)).map(btn).join('');
   const first = (S.profile.full_name || S.user.email || '?').trim()[0].toUpperCase();
   $('#gear').innerHTML = `<span class="av">${esc(first)}</span>`;
   $('#gear').setAttribute('onclick', 'openMe()'); $('#gear').setAttribute('aria-label', 'Menu');
@@ -959,14 +972,14 @@ function setLoc(l){ S.loc = l; localStorage.setItem('ops-loc', l); drawLocSeg();
 function go(tab){
   if(tab === 'shop' && S.tab === 'shop'){ S.ciOpen = null; S.formOpen = null; rememberCi(); rememberForm(); }   // tapping Shop again goes back to the list
   S.tab = tab; localStorage.setItem('ops-tab', tab);
-  if(tab === 'money') tab = S.tab = S.moneyView === 'cash' ? 'cash' : 'checks';
-  if(tab === 'checks' || tab === 'cash') S.moneyView = tab;
+  if(tab === 'money') tab = S.tab = ['cash','square'].includes(S.moneyView) ? S.moneyView : 'checks';
+  if(['checks','cash','square'].includes(tab)) S.moneyView = tab;
   const lit = NAV_OF[tab] || tab;
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === lit));
-  $('#subnav').innerHTML = (tab === 'checks' || tab === 'cash') ? `<div class="seg money-seg"><button class="${tab==='checks'?'on':''}" onclick="go('checks')">Billing</button><button class="${tab==='cash'?'on':''}" onclick="go('cash')">Cash</button></div>` : '';
+  $('#subnav').innerHTML = ['checks','cash','square'].includes(tab) ? `<div class="seg money-seg">${[['checks','Billing'],['square','Square'],['cash','Cash']].map(([t, l]) => `<button class="${tab===t?'on':''}" onclick="go('${t}')">${l}</button>`).join('')}</div>` : '';
   window.scrollTo(0,0);
   $('#view').classList.remove('enter'); void $('#view').offsetWidth; $('#view').classList.add('enter');
-  return ({today:renderToday, dash:renderDash, cars:renderCars, shop:renderShop, labor:renderLabor, checks:renderChecks, cash:renderCash, settings:renderSettings})[tab]();
+  return ({today:renderToday, square:renderSquare, dash:renderDash, cars:renderCars, shop:renderShop, labor:renderLabor, checks:renderChecks, cash:renderCash, settings:renderSettings})[tab]();
 }
 
 function subscribe(){
@@ -1639,6 +1652,64 @@ function laborHeroHtml(){
       <span class="lh-msg t-${cls === 'green' ? 'green' : cls ? cls : 'text3'}">${msg}</span></button>
     ${chart}
     <div class="lh-range"><button class="${range==='week'?'on':''}" onclick="S.laborRange='week';$('#labor-hero').innerHTML=laborHeroHtml()">Week</button><button class="${range==='month'?'on':''}" onclick="S.laborRange='month';$('#labor-hero').innerHTML=laborHeroHtml()">Month</button>${avg != null ? `<span class="lh-avg">Average ${avg}%</span>` : ''}</div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SQUARE — sales straight from Square (read only)
+// ═══════════════════════════════════════════════════════════════
+async function renderSquare(){
+  if(!isMgmt()){ go('today'); return; }
+  const range = S.sqRange || 'today', loc0 = locList()[0], today = todayIn(loc0);
+  const start = range === 'today' ? today : range === 'week' ? weekStart(today) : today.slice(0, 8) + '01';
+  const key = `${S.loc}|${range}|${today}`;
+  const seg = `<div class="sq-range">${[['today','Today'],['week','This week'],['month','This month']].map(([k, l]) => `<button class="${range===k?'on':''}" onclick="S.sqRange='${k}';renderSquare()">${l}</button>`).join('')}</div>`;
+  $('#view').innerHTML = `<div class="cv-head"><h1 class="cv-title">Square</h1>
+      <button class="cv-ic" onclick="S.sqCache=null;renderSquare()" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>${seg}<div class="loading">Getting sales from Square…</div>`;
+  let data = S.sqCache?.key === key && Date.now() - S.sqCache.at < 60000 ? S.sqCache.data : null;
+  if(!data){
+    const {data: r, error} = await sb.functions.invoke('square-sales', {body: {shops: locList(), start, end: today}});
+    if(S.tab !== 'square') return;
+    if(error){ let m = error.message; try{ m = (await error.context.json()).error || m; }catch(e){}
+      $('#view').innerHTML = `<div class="cv-head"><h1 class="cv-title">Square</h1></div>${seg}<div class="empty">Couldn’t get Square sales: ${esc(m)}</div>`; return; }
+    data = r; S.sqCache = {key, at: Date.now(), data};
+  }
+  if(S.tab !== 'square') return;
+  const $$ = c => fmtMoney(Math.round(c) / 100), t = data.totals;
+  const net = t.gross - t.refunds, deposit = t.gross + t.tips - t.refunds - t.fees, avg = t.count ? (t.gross + t.tips) / t.count : 0;
+  // chart: one bar per day
+  const days = []; for(let d = start; d <= today; d = addDays(d, 1)) days.push(d);
+  const vals = days.map(d => ((data.days[d] || {}).gross || 0) + ((data.days[d] || {}).tips || 0));
+  const max = Math.max(1, ...vals), W = 340, H = 120, bw = Math.max(4, Math.min(34, (W - 8) / days.length - 4));
+  const bars = days.length > 1 ? `<svg class="sq-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Square sales by day">
+      ${vals.map((v, i) => { const x = 4 + i * ((W - 8) / days.length) + ((W - 8) / days.length - bw) / 2, h = Math.max(v ? 3 : 1, (H - 26) * v / max);
+        return `<rect x="${x.toFixed(1)}" y="${(H - 18 - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${days[i] === today ? 'url(#sqg)' : 'rgba(255,255,255,.16)'}"/>`; }).join('')}
+      <defs><linearGradient id="sqg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6c466"/><stop offset="1" stop-color="#b98e2e"/></linearGradient></defs>
+      ${days.length <= 7 ? days.map((d, i) => `<text x="${(4 + i * ((W - 8) / days.length) + (W - 8) / days.length / 2).toFixed(1)}" y="${H - 4}" text-anchor="middle" class="sq-x">${d === today ? 'Today' : new Date(d + 'T12:00:00').toLocaleDateString('en-US', {weekday:'short'})}</text>`).join('')
+        : [0, Math.floor(days.length / 2), days.length - 1].map(i => `<text x="${(4 + i * ((W - 8) / days.length) + (W - 8) / days.length / 2).toFixed(1)}" y="${H - 4}" text-anchor="${i === 0 ? 'start' : i === days.length - 1 ? 'end' : 'middle'}" class="sq-x">${days[i] === today ? 'Today' : fmtDate(days[i])}</text>`).join('')}</svg>` : '';
+  const methods = Object.entries(data.methods || {}).sort((a, b) => b[1].total - a[1].total), mTot = methods.reduce((a, [, m]) => a + m.total, 0) || 1;
+  const label = {today:'today', week:'this week', month:'this month'}[range];
+  $('#view').innerHTML = `<div class="cv-head"><h1 class="cv-title">Square</h1>
+      <button class="cv-ic" onclick="S.sqCache=null;renderSquare()" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>
+    ${seg}
+    <div class="pass pass-green">
+      <div class="pass-top"><span class="dv-badge b-green"><i></i>Sales ${label}</span><span class="pass-no">${t.count} ${plural(t.count, 'sale')}</span></div>
+      <div class="pass-k">Net sales</div>
+      <div class="dv-amt num">${$$(net)}</div>
+      ${bars}
+      <div class="pass-bot"><span><small>Avg sale</small><b class="num">${$$(avg)}</b></span><span style="text-align:center"><small>Tips</small><b class="num">${$$(t.tips)}</b></span><span style="text-align:right"><small>Deposit</small><b class="num">${$$(deposit)}</b></span></div>
+    </div>
+    ${data.missing?.length ? `<p class="msg" style="margin-top:10px">Couldn’t find the Square location for ${data.missing.map(m => LOC_NAME[m]).join(' and ')}.</p>` : ''}
+    <div class="kpis" style="margin-top:14px">
+      <div class="kpi"><span class="k">Gross sales</span><span class="v num">${$$(t.gross)}</span></div>
+      <div class="kpi"><span class="k">Refunds</span><span class="v num ${t.refunds ? 't-red' : ''}">${$$(t.refunds)}</span></div>
+      <div class="kpi"><span class="k">Square fees</span><span class="v num">${$$(t.fees)}</span></div>
+      <div class="kpi"><span class="k">Tips</span><span class="v num">${$$(t.tips)}</span></div>
+    </div>
+    ${methods.length ? `<h2 class="sec-h">How they paid</h2><div class="tasks sq-list">${methods.map(([n, m]) => `<div class="task"><span class="task-t"><b>${esc(n)}</b><small>${m.count} ${plural(m.count, 'sale')}</small><span class="sq-bar"><i style="width:${Math.round(m.total / mTot * 100)}%"></i></span></span><span class="sq-v num">${$$(m.total)}</span></div>`).join('')}</div>` : ''}
+    ${(data.items || []).length ? `<h2 class="sec-h">Top services</h2><div class="tasks sq-list">${data.items.map((it, i) => `<div class="task"><span class="sq-rank">${i + 1}</span><span class="task-t"><b>${esc(it.name)}</b><small>${it.qty} sold</small></span><span class="sq-v num">${$$(it.total)}</span></div>`).join('')}</div>` : ''}
+    <h2 class="sec-h">Recent sales</h2>
+    ${(data.recent || []).length ? `<div class="tasks sq-list">${data.recent.map(p => `<${p.receipt ? `a href="${esc(p.receipt)}" target="_blank" rel="noopener"` : 'div'} class="task"><span class="task-t"><b class="num">${$$(p.total)}${p.refunded ? ' <em class="t-red">refunded</em>' : ''}</b><small>${new Date(p.at).toLocaleString('en-US', {timeZone: TZ[p.shop], month:'short', day:'numeric', hour:'numeric', minute:'2-digit'})}, ${esc(p.method)}${p.note ? ', ' + esc(p.note.slice(0, 40)) : ''}${S.loc === 'both' ? ', ' + LOC_NAME[p.shop] : ''}</small></span>${p.receipt ? '<span class="task-go">›</span>' : ''}</${p.receipt ? 'a' : 'div'}>`).join('')}</div>`
+      : `<div class="empty">No Square sales ${label} yet.</div>`}`;
 }
 
 async function renderDash(){
