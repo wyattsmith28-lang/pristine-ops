@@ -754,7 +754,7 @@ const TABS = [
   {id:'labor', label:'Labor', mgmt:true},
   {id:'checks', label:'Billing', mgmt:true},
   {id:'cash', label:'Cash', mgmt:true},
-  {id:'square', label:'Square', mgmt:true},
+  {id:'square', label:'Square', mgmt:true, owner:true},
   {id:'settings', label:'Settings'},
 ];
 const NAV_OF = {checks:'money', cash:'money', square:'money', money:'money'};   // which bottom tab lights up
@@ -887,7 +887,7 @@ async function startApp(){
   photoCleanup().catch(() => {});
   const want = new URLSearchParams(location.search).get('go');
   if(want){ S.tab = want; if(want === 'shop'){ S.formOpen = null; S.ciOpen = null; S.shopView = 'checkins'; } history.replaceState(null, '', location.pathname); }
-  go(want && TABS.find(t => t.id === S.tab && (!t.mgmt || isMgmt())) ? S.tab : 'today');
+  go(want && TABS.find(t => t.id === S.tab && (!t.mgmt || isMgmt()) && (!t.owner || isOwner())) ? S.tab : 'today');
 }
 
 async function loadTeam(){
@@ -896,7 +896,7 @@ async function loadTeam(){
 }
 
 function drawShell(){
-  const tabs = TABS.filter(t => !t.mgmt || isMgmt());
+  const tabs = TABS.filter(t => (!t.mgmt || isMgmt()) && (!t.owner || isOwner()));
   const btn = t => `<button class="tab" data-tab="${t.id}" onclick="go('${t.id}')">${ICONS[t.id]}<span>${t.label}</span></button>`;
   const nav = tabs.filter(t => t.nav);
   const fab = `<div class="tab fab-slot"><button class="fab" onclick="openFab()" aria-label="Quick add">${ICONS.plus}</button></div>`;
@@ -972,11 +972,12 @@ function setLoc(l){ S.loc = l; localStorage.setItem('ops-loc', l); drawLocSeg();
 function go(tab){
   if(tab === 'shop' && S.tab === 'shop'){ S.ciOpen = null; S.formOpen = null; rememberCi(); rememberForm(); }   // tapping Shop again goes back to the list
   S.tab = tab; localStorage.setItem('ops-tab', tab);
-  if(tab === 'money') tab = S.tab = ['cash','square'].includes(S.moneyView) ? S.moneyView : 'checks';
+  if(tab === 'square' && !isOwner()) tab = S.tab = 'checks';
+  if(tab === 'money') tab = S.tab = ['cash','square'].includes(S.moneyView) && (S.moneyView !== 'square' || isOwner()) ? S.moneyView : 'checks';
   if(['checks','cash','square'].includes(tab)) S.moneyView = tab;
   const lit = NAV_OF[tab] || tab;
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === lit));
-  $('#subnav').innerHTML = ['checks','cash','square'].includes(tab) ? `<div class="seg money-seg">${[['checks','Billing'],['square','Square'],['cash','Cash']].map(([t, l]) => `<button class="${tab===t?'on':''}" onclick="go('${t}')">${l}</button>`).join('')}</div>` : '';
+  $('#subnav').innerHTML = ['checks','cash','square'].includes(tab) ? `<div class="seg money-seg">${[['checks','Billing'],['square','Square'],['cash','Cash']].filter(([t]) => t !== 'square' || isOwner()).map(([t, l]) => `<button class="${tab===t?'on':''}" onclick="go('${t}')">${l}</button>`).join('')}</div>` : '';
   window.scrollTo(0,0);
   $('#view').classList.remove('enter'); void $('#view').offsetWidth; $('#view').classList.add('enter');
   return ({today:renderToday, square:renderSquare, dash:renderDash, cars:renderCars, shop:renderShop, labor:renderLabor, checks:renderChecks, cash:renderCash, settings:renderSettings})[tab]();
@@ -1658,7 +1659,7 @@ function laborHeroHtml(){
 // SQUARE — sales straight from Square (read only)
 // ═══════════════════════════════════════════════════════════════
 async function renderSquare(){
-  if(!isMgmt()){ go('today'); return; }
+  if(!isOwner()){ go('today'); return; }
   const range = S.sqRange || 'today', loc0 = locList()[0], today = todayIn(loc0);
   const lmEnd = addDays(today.slice(0, 8) + '01', -1);
   const start = {today: today, week: addDays(today, -6), month: today.slice(0, 8) + '01', d30: addDays(today, -29), last: lmEnd.slice(0, 8) + '01'}[range] || today;
